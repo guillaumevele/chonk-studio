@@ -4,11 +4,15 @@
 
 **Turn an idea into a pocket platformer.** Chonk Studio is a local MCP server and an offline workshop for Le Chonk. Describe a character and a challenge, test the course, then share a single playable HTML file.
 
-Try “A cat catches stars in space” with [the example request](#from-one-sentence-to-a-visual-direction). To play without an agent, download the ZIP, extract it and open **START.html**.
+<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="Chonk Studio turns a sentence into Cat · Orbite, tests three worlds and exports a playable game"></a></p>
+
+[Watch the 14-second demo with sound](https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4)
+
+**Play the game in the video.** Extract the ZIP and open [examples/orbit.html](examples/orbit.html) in your browser. Press Enter or tap A. To change it, start with the [editable project](examples/orbit.json).
+
+The demo uses [this request](#from-one-sentence-to-a-visual-direction) and a purple shell. The robot finished all three worlds with 163 points. The clip shows a short excerpt.
 
 An independent project inspired by [Le Chonk](https://mistral.ai/news/mistral-large-4-oss/). Works with Mistral Vibe and other MCP clients. No affiliation with Mistral AI.
-
-<p align="center"><img src="docs/console.gif" width="56%" alt="Veille de brume on the rotating handheld"><img src="docs/attack.png" width="38%" alt="A fox launches a light orb at a moth in a slowed replay"></p>
 
 ## First game from the ZIP
 
@@ -45,6 +49,8 @@ In the workshop choose **Block run** to try a jump with Space or A, then **Illus
 Open the [offline gallery](examples/GALERIE.html) and choose [Bassline Express](examples/pulse.html) for rhythm, [Fold the Sky](examples/rift.html) for gravity puzzles or [Reef Patrol](examples/reef.html) for ranged combat. Each game ships with editable JSON. Ask your agent to call `start({"idea":"A night train","mode":"studio","reference":5})`. References 5, 6 and 7 follow the same order as the gallery.
 
 For a transparent sprite sheet and a looping APNG, call `render_creation({"effect":{"kind":"impact","frames":9,"size":48,"seed":1140}})` without a draft. Choose projectile, impact, pickup, aura or dust, 6 to 12 frames, 16 to 96 pixels, an optional three or four tone palette and a separate core colour. [Example projects and parameters](examples/README.md).
+
+<p align="center"><img src="docs/console.gif" width="56%" alt="Veille de brume on the rotating handheld"><img src="docs/attack.png" width="38%" alt="A fox launches a light orb at a moth in a slowed replay"></p>
 
 ## Ask an agent
 

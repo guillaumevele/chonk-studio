@@ -4,11 +4,15 @@
 
 **Crée une cartouche à partir d’une idée.** Chonk Studio réunit un serveur MCP local et un atelier hors ligne pour la console Le Chonk. Décris un personnage et son défi, teste le parcours et partage le jeu dans un seul fichier HTML.
 
-Essaie « Un chat attrape les étoiles dans l’espace » avec [la requête d’exemple](#de-lidée-à-la-direction-artistique). Pour jouer sans agent, télécharge le ZIP, décompresse-le et ouvre **START.html**.
+<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="De la phrase à la cartouche Cat · Orbite, puis au test des trois mondes et à l’export du jeu"></a></p>
+
+[Voir la démo en anglais avec le son · 14 s](https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4)
+
+**Joue au jeu de la vidéo.** Décompresse le ZIP et ouvre [examples/orbit.html](examples/orbit.html) dans ton navigateur. Appuie sur Entrée ou touche A. Pour le modifier, pars du [projet éditable](examples/orbit.json).
+
+La démo reprend [cette idée](#de-lidée-à-la-direction-artistique) en anglais avec une coque violette. Le robot a terminé les trois mondes avec 163 points. La vidéo montre un extrait de sa partie.
 
 Un projet indépendant inspiré du [Chonk de Mistral](https://mistral.ai/news/mistral-large-4-oss/), compatible avec Mistral Vibe et les autres clients MCP. Sans affiliation avec Mistral AI.
-
-<p align="center"><img src="docs/console.gif" width="56%" alt="Veille de brume sur la console 3D"><img src="docs/attack.png" width="38%" alt="Le renard lance un orbe sur le papillon au ralenti"></p>
 
 ## Première partie depuis le ZIP
 
@@ -45,6 +49,8 @@ Dans l’atelier, choisis **Course en blocs** et saute avec Espace ou A. Passe �
 | Examiner la coque | Faire glisser la console 3D |
 
 **Enregistrer le jeu** produit un fichier HTML autonome. **Projet modifiable** conserve le JSON à transmettre à un agent ou à retravailler en local. Passer de la 3D à la vue plate relance la partie.
+
+<p align="center"><img src="docs/console.gif" width="56%" alt="Veille de brume sur la console 3D"><img src="docs/attack.png" width="38%" alt="Le renard lance un orbe sur le papillon au ralenti"></p>
 
 ## Avec un agent
 
