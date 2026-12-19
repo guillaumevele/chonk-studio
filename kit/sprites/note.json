@@ -1,0 +1,30 @@
+{
+  "type": "sprite",
+  "nom": "note",
+  "description": "Note de musique de 6x6 (une seule couleur de contour, 1 ton de remplissage).",
+  "categorie": "effet",
+  "largeur": 6,
+  "hauteur": 6,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 3,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"note\"",
+  "grille": [
+    "..0000",
+    "..0220",
+    "..0..0",
+    "..0..0",
+    "000.00",
+    "000.00"
+  ]
+}

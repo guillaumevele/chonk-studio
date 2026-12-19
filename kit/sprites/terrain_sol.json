@@ -1,0 +1,39 @@
+{
+  "type": "sprite",
+  "nom": "terrain_sol",
+  "description": "Une tuile de sol « # » (8 px de large, 14 de haut montrés ; le jeu remplit en orange jusqu'en bas de l'écran). Liseré noir, herbe crème et jaune, motif tous les 4 px. À répéter horizontalement.",
+  "categorie": "decor",
+  "largeur": 8,
+  "hauteur": 14,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 0,
+    "y": "haut"
+  },
+  "contour": false,
+  "repetition": "horizontale",
+  "source": "index.html, fonction sol(a,t,s) du jeu",
+  "grille": [
+    "00000000",
+    "33333333",
+    "33333333",
+    "23332333",
+    "22322232",
+    "22222222",
+    "22222222",
+    "11111111",
+    "11111111",
+    "22222222",
+    "11111111",
+    "11111111",
+    "11111111",
+    "11111111"
+  ]
+}

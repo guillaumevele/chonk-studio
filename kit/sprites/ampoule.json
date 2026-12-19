@@ -1,0 +1,42 @@
+{
+  "type": "sprite",
+  "nom": "ampoule",
+  "description": "Ampoule suspendue, le fil est tracé à part par le jeu.",
+  "categorie": "decor",
+  "largeur": 15,
+  "hauteur": 18,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 7,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"ampoule\"",
+  "grille": [
+    ".......0.......",
+    ".......0.......",
+    "......000......",
+    ".....11110.....",
+    ".....33320.....",
+    ".....11110.....",
+    ".....33320.....",
+    "....1111111....",
+    "..11222222211..",
+    ".1233222222221.",
+    ".1232122212221.",
+    "122321121122221",
+    "122221111122221",
+    "122221212122211",
+    ".1221112111211.",
+    ".1122222222111.",
+    "..11122222111..",
+    "....1111111...."
+  ]
+}

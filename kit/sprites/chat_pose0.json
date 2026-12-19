@@ -1,0 +1,38 @@
+{
+  "type": "sprite",
+  "nom": "chat_pose0",
+  "description": "Personnage chat, palier 2 : le chat, réduction du jeu à 0,75. Pose 0 (repos) du cycle de repos : le jeu enchaîne les 4 poses toutes les 32 images. Vu de face, queue à droite.",
+  "categorie": "personnage",
+  "largeur": 20,
+  "hauteur": 14,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 8,
+    "y": "bas"
+  },
+  "contour": true,
+  "source": "index.html, u1.poses[0] réduite par MINI(0,0.75)",
+  "grille": [
+    "...11....11.........",
+    "...11....11.........",
+    "...111..111.........",
+    "..1222222221........",
+    "..1222222221........",
+    "11122022022111......",
+    "11222200222211......",
+    "112222002222111.....",
+    "..1111111111..1.....",
+    "..1222222221..1.....",
+    "..1222222221..1.....",
+    "..1112222111..1.....",
+    "111111111111111.....",
+    "111111111111111....."
+  ]
+}

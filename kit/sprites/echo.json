@@ -1,0 +1,42 @@
+{
+  "type": "sprite",
+  "nom": "echo",
+  "description": "Écho, le personnage du niveau Onde bleue (bleu.html) : chat bleu à queue, grille de chiffres fournie par le niveau. Contour noir ajouté au rendu.",
+  "categorie": "personnage",
+  "largeur": 20,
+  "hauteur": 18,
+  "palette": "echo",
+  "couleurs": [
+    "#201b3f",
+    "#486dae",
+    "#76dcca",
+    "#fff3ce"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 10,
+    "y": "bas"
+  },
+  "contour": true,
+  "source": "bleu.html, bande.p.pixels",
+  "grille": [
+    "....22......22......",
+    "....22......22......",
+    "....2222..2222......",
+    "....2332222332......",
+    "..11222222222211....",
+    "..11222222222211....",
+    "1111220022002211..11",
+    "1111220022002211..11",
+    "11222222002222221111",
+    "11222222002222221111",
+    "..11111111111111..11",
+    "..11111000111111..11",
+    "..11220333022211..11",
+    "..112201320222111111",
+    "..1112200022211111..",
+    "..11112222221111....",
+    "..11111....11111....",
+    "..33333....33333...."
+  ]
+}

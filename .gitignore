@@ -1,0 +1,9 @@
+node_modules/
+games/
+sorties/
+.DS_Store
+*.tgz
+.env
+.env.*
+.mcp.json
+.claude/settings.local.json

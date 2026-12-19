@@ -1,0 +1,30 @@
+{
+  "type": "sprite",
+  "nom": "piege",
+  "description": "Piège à pointes : trois pointes noires dont le coeur est jaune, sur un liseré noir. Collision de 20 unités de large (voir physique.json).",
+  "categorie": "piege",
+  "largeur": 14,
+  "hauteur": 6,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 7,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, boucle PIEGES de partie() (géométrie recopiée)",
+  "grille": [
+    "..0...0...0...",
+    ".020.020.020..",
+    ".020.020.020..",
+    ".000.000.000..",
+    ".000.000.000..",
+    "00000000000000"
+  ]
+}

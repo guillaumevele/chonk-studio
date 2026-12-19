@@ -1,0 +1,130 @@
+{
+  "type": "palette",
+  "description": "Palette exacte du jeu « Radio retour » : 4 couleurs par jeu, indexées 0 à 3. Chaque sprite et chaque niveau n'utilise que ces 4 index. Tout est dessiné en aplats : pas de dégradé, pas de transparence partielle, pas de 5e couleur.",
+  "source": "index.html (u1.palette, r1.palette, bande.p.palette) et bleu.html (bande.p.palette). Rôles déduits de l'usage dans le code de rendu.",
+  "regle": "Le caractère d'une grille de sprite est l'index de la couleur ('0' à '3'), '.' = transparent.",
+  "palettes": {
+    "chonk": {
+      "description": "Palette du jeu principal (Radio retour). Quatre encres composent le décor et les personnages.",
+      "niveaux": [
+        "radio-retour"
+      ],
+      "couleurs": [
+        "#1F1F1F",
+        "#FA500F",
+        "#FFAF01",
+        "#FFF3C4"
+      ],
+      "roles": [
+        {
+          "index": 0,
+          "hex": "#1F1F1F",
+          "nom": "encre",
+          "role": "Contour noir de tout sprite, yeux, nez, bandeaux HUD, texte sur fond clair, ombre portée. Le seul noir : rien d'autre n'est plus sombre.",
+          "usages": [
+            "contour 1 px des personnages et de la radio",
+            "yeux et museau de Chonk",
+            "cadre des plateformes",
+            "liseré du sol",
+            "bandeau haut et bas de l'écran"
+          ]
+        },
+        {
+          "index": 1,
+          "hex": "#FA500F",
+          "nom": "orange",
+          "role": "Ton foncé de la matière : ombre du pelage, oreilles, dessous, terre du sol, ligne du HUD. Aussi la couleur d'accent chaude.",
+          "usages": [
+            "ombre et oreilles de Chonk",
+            "terre sous l'herbe",
+            "brique du bas des plateformes",
+            "ombre de la cartouche",
+            "coeurs de vie"
+          ]
+        },
+        {
+          "index": 2,
+          "hex": "#FFAF01",
+          "nom": "jaune",
+          "role": "Ton moyen : le corps du pelage, la brique du décor du matin, le surlignage de menu, les étincelles.",
+          "usages": [
+            "pelage de Chonk (le gros de la surface)",
+            "briques du mur du matin",
+            "herbe, milieu",
+            "étincelles et notes"
+          ]
+        },
+        {
+          "index": 3,
+          "hex": "#FFF3C4",
+          "nom": "crème",
+          "role": "Ton clair : lumière, fond du décor du matin, texte sur fond noir, reflets, museau et poitrail.",
+          "usages": [
+            "fond du mur (matin)",
+            "texte du HUD",
+            "reflet sur l'herbe et les plateformes",
+            "lettres de cartouche",
+            "médaille"
+          ]
+        }
+      ]
+    },
+    "ember": {
+      "description": "Thème facultatif, rangé du contour sombre à la lumière.",
+      "couleurs": ["#C1121F", "#FF6B35", "#FFCA3A", "#FFF3B0"]
+    },
+    "echo": {
+      "description": "Palette de la variante bleue (bleu.html, niveau Onde bleue, personnage Écho). Mêmes rôles que chonk, couleurs bleu nuit, bleu, vert d'eau, crème rosé. Le 0 du sprite de jeu sert aussi de fond sombre.",
+      "niveaux": [
+        "onde-bleue"
+      ],
+      "couleurs": [
+        "#201b3f",
+        "#486dae",
+        "#76dcca",
+        "#fff3ce"
+      ],
+      "roles": [
+        {
+          "index": 0,
+          "hex": "#201b3f",
+          "nom": "encre",
+          "role": "Contour, yeux, bandeaux : même rôle que l'encre de Chonk, bleu nuit."
+        },
+        {
+          "index": 1,
+          "hex": "#486dae",
+          "nom": "bleu",
+          "role": "Ton foncé : ombre, dessous, terre."
+        },
+        {
+          "index": 2,
+          "hex": "#76dcca",
+          "nom": "vert d'eau",
+          "role": "Ton moyen : corps du personnage, briques du décor du soir (observé avec echo)."
+        },
+        {
+          "index": 3,
+          "hex": "#fff3ce",
+          "nom": "crème",
+          "role": "Ton clair : lumière, texte."
+        }
+      ]
+    }
+  },
+  "variantes_observees": [
+    {
+      "fichier": "index.html",
+      "note": "Le ton 0 de la palette du jeu est #1F1F1F (u1.palette et r1.palette identiques)."
+    },
+    {
+      "fichier": "bleu.html",
+      "note": "La même version porte aussi deux palettes orange qui ne servent pas à l'écran de jeu : r1 par défaut #341c2c / #e84b1e / #ffad42 / #fff2c6, et u1 (poses de Chonk) #151524 / #FA500F / #FFAF01 / #FFF3C4. Elles sont listées pour mémoire : le niveau bleu rend avec la palette du niveau."
+    }
+  ],
+  "decors": {
+    "matin": "Mur : fond 3 (crème), briques 17x9 contour 2 (jaune), intérieur 3. Palette chonk. Sol : voir sprites/terrain_sol.json.",
+    "midi": "Non observé dans un niveau réel. Le code du jeu connaît ce nom, mais seul le test « soir ou pas » change le mur ; un niveau en midi se rend comme le matin. À éviter par prudence, utiliser matin ou soir.",
+    "soir": "Mur inversé : briques contour 1 (orange), intérieur 2 (jaune), points 3. Fond 3. Observé dans onde-bleue (palette echo). Avec la palette chonk : non observé dans un niveau réel."
+  }
+}

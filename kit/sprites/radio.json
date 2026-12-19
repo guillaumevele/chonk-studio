@@ -1,0 +1,39 @@
+{
+  "type": "sprite",
+  "nom": "radio",
+  "description": "Radio-cassette : la sortie du niveau. Contour noir ajouté au rendu.",
+  "categorie": "objet",
+  "largeur": 18,
+  "hauteur": 15,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 9,
+    "y": "bas"
+  },
+  "contour": true,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"radio\"",
+  "grille": [
+    "..0...............",
+    "...0..............",
+    "....0.............",
+    ".1111111111111111.",
+    "111111111111111110",
+    "133333333313030310",
+    "133033303313303310",
+    "133003003313303310",
+    "133000003311111110",
+    "133030303312212210",
+    "130003000312212210",
+    "133333333311111110",
+    "111111111111111110",
+    ".0000000000000000.",
+    ".00............00."
+  ]
+}

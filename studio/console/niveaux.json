@@ -1,0 +1,197 @@
+{
+  "niveaux": [
+    {
+      "id": "maison",
+      "titre": "Maison",
+      "stade": "Chaton",
+      "pouvoir": "B  Coup de patte",
+      "fond": [
+        "#ffce72",
+        "#e79a45",
+        "#bb6531",
+        "#fff3c4"
+      ],
+      "fin": 640,
+      "betes": [
+        [
+          120,
+          0
+        ],
+        [
+          336,
+          1
+        ],
+        [
+          522,
+          0
+        ]
+      ],
+      "pieges": [
+        216,
+        440
+      ],
+      "vides": [],
+      "murs": [],
+      "notes": [
+        64,
+        172,
+        332,
+        480,
+        572
+      ]
+    },
+    {
+      "id": "toits",
+      "titre": "Toits de nuit",
+      "stade": "Chat costaud",
+      "pouvoir": "A puis A  Double saut",
+      "fond": [
+        "#172238",
+        "#243c60",
+        "#406084",
+        "#ffe498"
+      ],
+      "fin": 800,
+      "betes": [
+        [
+          96,
+          0
+        ],
+        [
+          370,
+          1
+        ],
+        [
+          690,
+          0
+        ]
+      ],
+      "pieges": [
+        426,
+        730
+      ],
+      "vides": [
+        [
+          180,
+          270
+        ],
+        [
+          504,
+          594
+        ]
+      ],
+      "murs": [],
+      "notes": [
+        60,
+        148,
+        315,
+        470,
+        644
+      ]
+    },
+    {
+      "id": "fabrique",
+      "titre": "Fabrique",
+      "stade": "Gros chat",
+      "pouvoir": "B  Charge",
+      "fond": [
+        "#93b7ab",
+        "#668e87",
+        "#35565a",
+        "#f9d060"
+      ],
+      "fin": 832,
+      "betes": [
+        [
+          110,
+          0
+        ],
+        [
+          328,
+          1
+        ],
+        [
+          492,
+          0
+        ],
+        [
+          704,
+          1
+        ]
+      ],
+      "pieges": [
+        258,
+        564
+      ],
+      "vides": [],
+      "murs": [
+        176,
+        399,
+        645
+      ],
+      "notes": [
+        66,
+        223,
+        362,
+        528,
+        756
+      ]
+    },
+    {
+      "id": "ville",
+      "titre": "Ville",
+      "stade": "Chonk géant",
+      "pouvoir": "B  Piétinement",
+      "fond": [
+        "#fe9150",
+        "#db5833",
+        "#803730",
+        "#ffda79"
+      ],
+      "fin": 820,
+      "betes": [
+        [
+          130,
+          0
+        ],
+        [
+          306,
+          1
+        ],
+        [
+          459,
+          0
+        ],
+        [
+          610,
+          1
+        ]
+      ],
+      "pieges": [
+        214,
+        526
+      ],
+      "vides": [],
+      "murs": [],
+      "notes": [
+        72,
+        170,
+        380,
+        480,
+        656
+      ],
+      "boss": 3
+    }
+  ],
+  "p": {
+    "nom": "Chonk",
+    "accessoire": "medaille",
+    "capacite": "bond",
+    "palette": [
+      "#1F1F1F",
+      "#FA500F",
+      "#FFAF01",
+      "#FFF3C4"
+    ]
+  }
+}

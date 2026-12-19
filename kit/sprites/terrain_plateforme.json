@@ -1,0 +1,33 @@
+{
+  "type": "sprite",
+  "nom": "terrain_plateforme",
+  "description": "Module de plateforme « = » de 4 tuiles (32 px) : 6 px de haut plus un pied de 2 px. Cadre noir, 3 tons de brique. Le jeu tire une plateforme de n tuiles en étirant ce motif (pied tous les 32 px).",
+  "categorie": "decor",
+  "largeur": 32,
+  "hauteur": 8,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 0,
+    "y": "haut"
+  },
+  "contour": false,
+  "repetition": "horizontale",
+  "source": "index.html, partie() : dessin des plateformes (recopié)",
+  "grille": [
+    "00000000000000000000000000000000",
+    "03333333333333333333333333333330",
+    "02222222222222222222222222222220",
+    "01122111111221111112211111122110",
+    "01111111111111111111111111111110",
+    "00000000000000000000000000000000",
+    "...010..........................",
+    "...000.........................."
+  ]
+}

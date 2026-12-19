@@ -1,0 +1,29 @@
+{
+  "type": "sprite",
+  "nom": "etoile",
+  "description": "Étincelle en croix de 5x5, crème.",
+  "categorie": "effet",
+  "largeur": 5,
+  "hauteur": 5,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 2,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"etoile\"",
+  "grille": [
+    "..3..",
+    "..3..",
+    "33333",
+    "..3..",
+    "..3.."
+  ]
+}

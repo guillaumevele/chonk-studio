@@ -1,0 +1,29 @@
+{
+  "type": "sprite",
+  "nom": "medaille_profil",
+  "description": "Médaille de Chonk, vue de profil (5x5).",
+  "categorie": "accessoire",
+  "largeur": 5,
+  "hauteur": 5,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 2,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"medaille_profil\"",
+  "grille": [
+    ".000.",
+    "02320",
+    "03220",
+    "02210",
+    ".000."
+  ]
+}

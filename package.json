@@ -1,0 +1,55 @@
+{
+  "name": "chonk-mcp",
+  "version": "2.2.0",
+  "description": "Local MCP studio for original pocket platformers with an offline 3D console.",
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "main": "src/index.js",
+  "bin": {
+    "chonk-mcp": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "demo": "node src/cli.js build fog",
+    "remix": "node src/cli.js build",
+    "config": "node src/cli.js config",
+    "workshop": "node src/cli.js workshop",
+    "test:workshop": "node test/workshop.mjs",
+    "test": "node src/check-tests.js && node --test test/*.test.js"
+  },
+  "keywords": [
+    "mcp",
+    "pixel-art",
+    "game",
+    "chonk"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "playwright": "^1.66.1",
+    "zod": "^4.6.7"
+  },
+  "files": [
+    "src/*.js",
+    "src/preview.html",
+    "kit/*.mjs",
+    "kit/*.json",
+    "kit/sprites/*.json",
+    "studio/*.js",
+    "studio/console/console.js",
+    "studio/console/THREE-LICENSE.txt",
+    "studio/console/jeu.js",
+    "studio/console/niveaux.json",
+    "studio/console/console-3d-scene.js",
+    "README.md",
+    "README.fr.md",
+    "START.html",
+    "examples/*.json",
+    "examples/*.html",
+    "examples/build.mjs",
+    "examples/*.md",
+    "docs/*.md",
+    "docs/*.png",
+    "docs/*.gif"
+  ]
+}

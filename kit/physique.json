@@ -1,0 +1,140 @@
+{
+  "type": "physique",
+  "description": "Constantes du moteur de Radio retour, telles que codées dans index.html (fonction A1 pour le chat, z1 pour ennemis, pièges, vies). Toute la physique est en UNITÉS MONDE ; l'écran est à moitié : 1 unité = 0,5 px de la console 160x144. Le moteur tourne à pas fixe de 1/60 s.",
+  "source": "index.html : A1 (mouvement), v1 (niveau), z1 (ennemis, pièges, vies), PT (paliers). Aucune valeur n'est inventée : les dérivées sont mesurées par outils/mesurer-physique.mjs sur le vrai code A1.",
+  "unite": {
+    "tuile_unites": 16,
+    "tuile_px_ecran": 8,
+    "unite_vers_px": 0.5,
+    "images_par_seconde": 60,
+    "ecran_px": [
+      160,
+      144
+    ],
+    "zone_de_jeu_px_hauteur": 117
+  },
+  "niveau": {
+    "colonnes_reelles": 90,
+    "lignes_reelles": 15,
+    "chute_mortelle_y": 272,
+    "note": "Le sol « # » le plus bas est ligne 13 (y = 208) ; sous la ligne 14 vide, tomber au-delà de y = 272 fait perdre une vie."
+  },
+  "mouvement": {
+    "vitesse_x_unites_par_image": 2,
+    "vitesse_x_unites_par_seconde": 120,
+    "controle_en_l_air": "total : même vitesse de 2 u/image dans les 2 sens, sans inertie, sans frottement",
+    "limite_x_min": 10,
+    "limite_x_max": "largeur_du_niveau - 10",
+    "murs": "aucun : les tuiles sont des plateformes à sens unique, on les traverse par le côté et par en dessous"
+  },
+  "gravite": {
+    "unites_par_image_carre": 0.29,
+    "vitesse_chute_max": 8
+  },
+  "saut": {
+    "vy_initial": -6.15,
+    "vy_initial_capacite_essor": -6.95,
+    "hauteur_variable": false,
+    "tampon_images": 6,
+    "coyote_images": 5,
+    "note": "Hauteur fixe : relâcher A ne raccourcit pas le saut. Tampon : un appui jusqu'à 6 images avant l'atterrissage déclenche le saut à l'arrivée. Coyote : on peut sauter jusqu'à 5 images après avoir quitté un bord."
+  },
+  "rebond_bol": {
+    "vy": -8.55,
+    "tuile": "B"
+  },
+  "atterrissage": {
+    "sens_unique": true,
+    "tolerance_x_unites": 6,
+    "regle": "Le chat se pose sur un segment s'il descend (vy >= 0), si son x est dans [a - 6, b + 6] et si ses pieds passent de au-dessus (ou égal) à au-dessous du dessus du segment pendant l'image. Premier segment de la liste gagnant (haut vers bas, gauche vers droite)."
+  },
+  "pont": {
+    "tuile": "~",
+    "regle": "Un pont n'est solide qu'une fois au moins une cartouche prise."
+  },
+  "collecte": {
+    "rayon_unites": 18,
+    "rayon_capacite_aimant_unites": 32,
+    "boite": "|dx| <= rayon et |dy| <= rayon entre le chat (pieds) et le bas de la case de la cartouche"
+  },
+  "arrivee": {
+    "regle": "Toutes les cartouches prises ET |x - x_radio| < 17 ET |y - y_radio| < 16",
+    "dx": 17,
+    "dy": 16
+  },
+  "ennemi": {
+    "vitesse_unites_par_image": 0.7,
+    "vitesse_signal_fort": 0.35,
+    "patrouille": "va-et-vient entre a = debut_segment + 24 et b = fin_segment - 24, au niveau du segment, demi-tour aux bornes",
+    "contact": "|dx| < 14 et -4 < (y_ennemi - y_chat) < 24",
+    "ecrasement": "contact avec vy > 0 et (y_ennemi - y_chat) > 8 : l'ennemi meurt, le chat rebondit à vy = -5.2, +1 point. Sinon : perte d'une vie.",
+    "hauteur_zone_contact_unites": 28
+  },
+  "piege": {
+    "regle": "|x_piege - x| < 10 et y_piege - 6 <= y <= y_piege + 1 : perte d'une vie",
+    "largeur_unites": 20,
+    "hauteur_a_franchir_unites": 7
+  },
+  "vies": {
+    "depart": 3,
+    "invincibilite_images_apres_coup": 100,
+    "retour": "après un coup ou une chute, retour au dernier point sûr (sol à au moins 14 u des bords d'un segment), cartouches conservées"
+  },
+  "paliers": {
+    "regle": "points = cartouches + ennemis écrasés. 0-1 : palier 1 Chaton (échelle 0,5) ; 2-3 : palier 2 Chat (échelle 0,75) ; 4 et plus : palier 3 Chonk (échelle 1).",
+    "seuils_points": [
+      0,
+      2,
+      4
+    ],
+    "noms": [
+      "Chaton",
+      "Chat",
+      "Chonk"
+    ],
+    "note": "Le palier ne change ni la physique ni la zone de contact : seulement le dessin."
+  },
+  "mesures": {
+    "saut": {
+      "defaut": {
+        "hauteur_unites": 62.16,
+        "hauteur_tuiles": 3.89,
+        "duree_images": 42
+      },
+      "essor": {
+        "hauteur_unites": 79.81,
+        "hauteur_tuiles": 4.99,
+        "duree_images": 47
+      }
+    },
+    "portee_horizontale_plat_unites": 84,
+    "ecart_max_franchissable_tuiles_selon_denivele": {
+      "lecture": "clé = hauteur de la plateforme d'arrivée au-dessus de celle de départ, en tuiles (négatif = plus bas). Valeur = nombre maximal de colonnes vides entre les deux plateformes. -1 = infranchissable.",
+      "defaut": {
+        "0": 6,
+        "1": 6,
+        "2": 5,
+        "3": 5,
+        "4": -1,
+        "-5": 7,
+        "-4": 7,
+        "-3": 7,
+        "-2": 7,
+        "-1": 6
+      },
+      "essor": {
+        "0": 7,
+        "1": 6,
+        "2": 6,
+        "3": 6,
+        "4": 5,
+        "-5": 8,
+        "-4": 8,
+        "-3": 7,
+        "-2": 7,
+        "-1": 7
+      }
+    },
+    "commande": "node outils/mesurer-physique.mjs --ecrire"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "type": "sprite",
+  "nom": "bol_lait",
+  "description": "Bol de lait de l'écran titre.",
+  "categorie": "decor",
+  "largeur": 15,
+  "hauteur": 12,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 7,
+    "y": "bas"
+  },
+  "contour": true,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"bol_lait\"",
+  "grille": [
+    "...............",
+    ".1111111111111.",
+    "133333333333331",
+    "112333333333211",
+    "211111111111110",
+    "211113111311110",
+    ".2111331331110.",
+    ".2111333331110.",
+    "..21131313110..",
+    "..21333133310..",
+    "...211111110...",
+    "....0000000...."
+  ]
+}

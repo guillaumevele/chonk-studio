@@ -1,0 +1,32 @@
+{
+  "type": "sprite",
+  "nom": "bouton",
+  "description": "Bouton rond 8x8 de l'écran titre.",
+  "categorie": "interface",
+  "largeur": 8,
+  "hauteur": 8,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 4,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"bouton\"",
+  "grille": [
+    "..1111..",
+    ".133331.",
+    "13322331",
+    "13222231",
+    "13222231",
+    "13222231",
+    ".113311.",
+    "..1111.."
+  ]
+}

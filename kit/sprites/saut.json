@@ -1,0 +1,38 @@
+{
+  "type": "sprite",
+  "nom": "saut",
+  "description": "Chonk de profil en saut, pattes arrière tendues. Regarde à droite.",
+  "categorie": "personnage",
+  "largeur": 16,
+  "hauteur": 14,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 8,
+    "y": "bas"
+  },
+  "contour": true,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"saut\"",
+  "grille": [
+    "........1.......",
+    ".11.....11.1....",
+    ".1......1111....",
+    ".1.....122221...",
+    ".11...12222301..",
+    "..11.1122223011.",
+    "..1111222222220.",
+    ".1222211111111..",
+    ".12222222111....",
+    ".12222222221....",
+    ".11222222221....",
+    "..1112211111....",
+    "111.......1111..",
+    "11..........11.."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "sprite",
+  "nom": "monstre_pas0",
+  "description": "Ennemi patrouilleur (10x9), crabe-boule à contour noir, visage crème, frame de marche 1/2 (le jeu alterne toutes les 8 images). Se rend sans contour supplémentaire.",
+  "categorie": "ennemi",
+  "largeur": 10,
+  "hauteur": 9,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 5,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tableau PAR + ligne de pattes dans partie()",
+  "grille": [
+    "..0....0..",
+    "...0..0...",
+    "..000000..",
+    ".01111110.",
+    "0133113310",
+    "0130110310",
+    "0111111110",
+    ".00000000.",
+    ".0.0..0.0."
+  ]
+}

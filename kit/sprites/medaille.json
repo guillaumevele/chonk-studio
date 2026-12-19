@@ -1,0 +1,31 @@
+{
+  "type": "sprite",
+  "nom": "medaille",
+  "description": "Médaille de Chonk, vue de face (7x7), posée sur la poitrine.",
+  "categorie": "accessoire",
+  "largeur": 7,
+  "hauteur": 7,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 3,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"medaille\"",
+  "grille": [
+    "..000..",
+    ".02220.",
+    "0233320",
+    "0232220",
+    "0222210",
+    ".02110.",
+    "..000.."
+  ]
+}

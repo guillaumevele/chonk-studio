@@ -1,0 +1,35 @@
+{
+  "type": "sprite",
+  "nom": "cartouche_small",
+  "description": "Cartouche SMALL à ramasser : boîtier noir, ombre orange, mot en lettres 3x5 crèmes. Dessinée par le code (pas de tuile). Une étincelle jaune clignote en haut à droite dans le jeu.",
+  "categorie": "objet",
+  "largeur": 26,
+  "hauteur": 11,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 13,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, fonction cartouche(\"S\")",
+  "grille": [
+    "0000000000000000000000000.",
+    "02222222222222222222222201",
+    "00000000000000000000000001",
+    "00033303030030030003000001",
+    "00030003330303030003000001",
+    "00033303330333030003000001",
+    "00000303030303030003000001",
+    "00033303030303033303330001",
+    "00000000000000000000000001",
+    "00000000000000000000000001",
+    ".1111111111111111111111111"
+  ]
+}

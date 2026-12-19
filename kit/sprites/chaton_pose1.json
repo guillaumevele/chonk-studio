@@ -1,0 +1,33 @@
+{
+  "type": "sprite",
+  "nom": "chaton_pose1",
+  "description": "Personnage chaton, palier 1 : le chaton, réduction du jeu à 0,5. Pose 1 (queue-haut) du cycle de repos : le jeu enchaîne les 4 poses toutes les 32 images. Vu de face, queue à droite.",
+  "categorie": "personnage",
+  "largeur": 13,
+  "hauteur": 9,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 5,
+    "y": "bas"
+  },
+  "contour": true,
+  "source": "index.html, u1.poses[1] réduite par MINI(1,0.5)",
+  "grille": [
+    "..1...1......",
+    "..11.11......",
+    ".1222221.....",
+    "112020211....",
+    "122202221....",
+    ".1111111..1..",
+    ".1222221.11..",
+    ".1122211.1...",
+    "1111111111..."
+  ]
+}

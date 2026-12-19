@@ -1,0 +1,39 @@
+{
+  "type": "sprite",
+  "nom": "lampe",
+  "description": "Lampe de chevet à abat-jour jaune.",
+  "categorie": "decor",
+  "largeur": 13,
+  "hauteur": 15,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 6,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"lampe\"",
+  "grille": [
+    "....22222....",
+    "...3222221...",
+    "...3222221...",
+    "..322222221..",
+    "..322222221..",
+    ".32222222221.",
+    ".32222222221.",
+    "0111111111110",
+    "......0......",
+    ".....210.....",
+    "....21110....",
+    "...2113110...",
+    "...2131310...",
+    "....11110....",
+    "...0000000..."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "type": "sprite",
+  "nom": "bol",
+  "description": "Gamelle orange rebondissante (tuile B) : fait rebondir le chat plus haut.",
+  "categorie": "objet",
+  "largeur": 16,
+  "hauteur": 8,
+  "palette": "chonk",
+  "couleurs": [
+    "#1F1F1F",
+    "#FA500F",
+    "#FFAF01",
+    "#FFF3C4"
+  ],
+  "transparent": ".",
+  "ancrage": {
+    "x": 8,
+    "y": "bas"
+  },
+  "contour": false,
+  "source": "index.html, tuiles 8x8 (variable Q), sprite \"bol\"",
+  "grille": [
+    "0000000000000000",
+    "0333333333333330",
+    "0123333333333210",
+    ".01111111111110.",
+    ".01113111311110.",
+    "..011333311110..",
+    "...0111111110...",
+    "....00000000...."
+  ]
+}
