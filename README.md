@@ -4,13 +4,15 @@
 
 **Turn an idea into a pocket platformer.** Chonk Studio is a local MCP server and an offline workshop for Le Chonk. Describe a character and a challenge, test the course, then share a single playable HTML file.
 
-<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="Chonk Studio turns a sentence into Cat · Orbite, tests three worlds and exports a playable game"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="Four Chonk Studio games in action, from the rings of Orbite to the rooftops of Neon Pier"></a></p>
 
-[Watch the 14-second demo with sound](https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4)
+[Download the demo with sound · 17 seconds](https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4)
 
-**Play the game in the video.** Extract the ZIP and open [examples/orbit.html](examples/orbit.html) in your browser. Press Enter or tap A. To change it, start with the [editable project](examples/orbit.json).
+**Play all four games.** Unzip the project, open a cartridge in your browser and press Enter or tap A. No server needed.
 
-The demo uses [this request](#from-one-sentence-to-a-visual-direction) and a purple shell. The robot finished all three worlds with 163 points. The clip shows a short excerpt.
+[Cat · Orbite](examples/orbit.html) · [Reef Patrol](examples/reef.html) · [Fold the Sky](examples/rift.html) · [Bassline Express](examples/pulse.html)
+
+The first cartridge started with [a sentence](#from-one-sentence-to-a-visual-direction) and a purple shell. Try changing its [editable project](examples/orbit.json). The video shows excerpts from four robot playtests.
 
 An independent project inspired by [Le Chonk](https://mistral.ai/news/mistral-large-4-oss/). Works with Mistral Vibe and other MCP clients. No affiliation with Mistral AI.
 

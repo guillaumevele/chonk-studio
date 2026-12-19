@@ -4,13 +4,15 @@
 
 **Crée une cartouche à partir d’une idée.** Chonk Studio réunit un serveur MCP local et un atelier hors ligne pour la console Le Chonk. Décris un personnage et son défi, teste le parcours et partage le jeu dans un seul fichier HTML.
 
-<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="De la phrase à la cartouche Cat · Orbite, puis au test des trois mondes et à l’export du jeu"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="Quatre jeux Chonk Studio, des anneaux d’Orbite aux toits de Neon Pier"></a></p>
 
-[Voir la démo en anglais avec le son · 14 s](https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4)
+[Télécharger la démo en anglais avec le son · 17 s](https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4)
 
-**Joue au jeu de la vidéo.** Décompresse le ZIP et ouvre [examples/orbit.html](examples/orbit.html) dans ton navigateur. Appuie sur Entrée ou touche A. Pour le modifier, pars du [projet éditable](examples/orbit.json).
+**Essaie les quatre jeux.** Décompresse le projet, ouvre une cartouche dans ton navigateur et appuie sur Entrée ou touche A. Aucun serveur requis.
 
-La démo reprend [cette idée](#de-lidée-à-la-direction-artistique) en anglais avec une coque violette. Le robot a terminé les trois mondes avec 163 points. La vidéo montre un extrait de sa partie.
+[Cat · Orbite](examples/orbit.html) · [Reef Patrol](examples/reef.html) · [Fold the Sky](examples/rift.html) · [Bassline Express](examples/pulse.html)
+
+La première cartouche reprend [cette idée](#de-lidée-à-la-direction-artistique) en anglais avec une coque violette. Tu peux modifier [son projet](examples/orbit.json). La vidéo montre des extraits de quatre parties jouées par le robot.
 
 Un projet indépendant inspiré du [Chonk de Mistral](https://mistral.ai/news/mistral-large-4-oss/), compatible avec Mistral Vibe et les autres clients MCP. Sans affiliation avec Mistral AI.
 
