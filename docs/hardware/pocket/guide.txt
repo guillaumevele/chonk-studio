@@ -1,0 +1,32 @@
+Pocket 01 / Façade centrée / Centred front
+
+FR
+Utiliser ensemble la nouvelle façade, la croix et deux exemplaires du
+même disque. Ces trois décors restent fixes. Leur saillie est de 2 mm.
+Imprimer à plat, tiges vers le haut. En regardant la façade de face,
+la tige carrée de la croix présente un coin coupé en haut à gauche.
+Les deux tiges rondes sont décalées de 3,5 mm à droite par rapport à
+leur disque. Garder la même orientation pour les deux exemplaires.
+
+Gabarit facultatif. Imprimer guide.stl à plat, à 100 % (25 × 90 × 1,6 mm).
+Placer le guide sur la face visible de la façade nue et hors tension,
+encoche en haut à droite. Passer deux vis M3 provisoires dans les trous
+de droite, sans serrer. Essayer à sec. Les deux disques doivent entrer
+librement et rester séparés. Marquer leur orientation sur du ruban de
+masquage et retirer le guide et les vis avant collage. Le gabarit sert
+uniquement à l'essai. Ne pas le laisser dans la console.
+
+EN
+Use the centred front, matching cross and two copies of the same disc
+together. These three fixed decorations project 2 mm. Print flat with
+pegs up. Viewed from the front, the square peg of the cross has a clipped
+upper left corner. Both round pegs sit 3.5 mm to the right of their cap
+centres. Use the same orientation for both copies.
+
+Optional guide. Print guide.stl flat at 100% (25 × 90 × 1.6 mm).
+With the front panel removed and power disconnected, align the guide on
+the outside face with its notch at the upper right. Use two temporary M3
+screws through the right holes without tightening. Dry fit both discs.
+They should fit freely and stay apart. Mark the alignment on masking tape
+and remove the guide and screws before gluing. The jig stays off the
+finished console.

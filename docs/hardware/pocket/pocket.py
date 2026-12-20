@@ -30,8 +30,21 @@ outline = box(W,H,R) - box(9,4,1.9,-66,50.7)
 for x,y in BOLTS:
     outline = outline - dot(HOLE,x,y)
 # Glue-in decorative keys. Pocket floor is the chassis, never the lens.
-cross = box(12,4,0,-80) + box(4,12,0,-80)
-dots = [dot(8,78,-5),dot(8,84,5)]
+# The keyed square peg has a flat across the upper left corner.
+cross = CS([[(-78.8,-2.5),(-73.8,-2.5),(-73.8,2.5),(-77.5,2.5),(-78.8,1.2)]])
+dots = [dot(6,77.65,-9.2),dot(6,80.85,9.2)]
+# Decorative caps print face down. Use the matching centred front.
+RISE, BEVEL = 2., .55
+CENTRE = (74.15,-9.2)
+def bevelled(p):
+    # Take the hull of two convex profiles, without beveling the mating face.
+    return (thick(p.offset(-BEVEL),0,.01) + thick(p,BEVEL,RISE-BEVEL)).hull()
+
+cross_trim = (bevelled(box(20,6.8,1.1,-75.75)) + bevelled(box(6.8,20,1.1,-75.75))
+              + thick(cross,RISE,SEAT))
+button_trim = bevelled(dot(14,*CENTRE)) + thick(dots[0],RISE,SEAT)
+# Duplicate button, same orientation for the upper hole.
+button_upper = button_trim.translate((3.2,18.4,0))
 # Stepped mark
 mark = box(16,2,0,0,-53) + box(12,2,0,0,-51) + box(6,2,0,0,-49)
 face = outline
@@ -94,12 +107,18 @@ if __name__ == '__main__':
     for x in (-56,56):
         stack.append(foot().transform(((0,0,1,x-14),(s,c,0,-22*c-56),
                                        (c,-s,0,22*s-.6))))
+    # Check trim in installed coordinates, including screw head clearance.
+    for key in (cross_trim,button_trim,button_upper):
+        posed = key.translate((0,0,-RISE))
+        for x,y in BOLTS:
+            assert (posed ^ thick(dot(9,x,y),-RISE,SEAT+RISE)).is_empty()
+        stack.append(posed)
     for i,part in enumerate(stack):
         for j,other in enumerate(stack[:i]):
             assert (part ^ other).volume() < 1e-5, (i,j)
     print('No overlap between',len(stack),'nominal volumes, including both feet')
     for name,p in [('face',front),('chassis',body),('grille',lid),('stand',foot()),
-                   ('cross',thick(cross,0,SEAT+.6)),('button',thick(dots[0],0,SEAT+.6)),
+                   ('cross',cross_trim),('button',button_trim),
                    ('pixel',thick(mark,0,SEAT))]:
         save(name,p)
     # Right upper corner, matched pair for a short M3 dry fit

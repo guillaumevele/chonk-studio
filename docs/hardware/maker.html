@@ -43,9 +43,60 @@ main{display:block}h1{font-size:clamp(31px,8.2vw,45px);margin:18px 0}canvas{heig
 .foot{margin:8px 0 11px}.bar{font-size:10px;top:12px;left:13px;right:13px}
 #project{padding:0 0 9px;margin:0 0 6px}#grid{max-width:240px}#colors{gap:7px}
 h2{font-size:19px}p{margin:2px 0 10px}button{padding:7px 10px}footer{display:block}footer div+div{margin-top:14px}}
+
+body{font-family:"Helvetica Neue",Arial,sans-serif;background:#f8f7f2;color:#1f201f;width:min(1270px,93%);max-width:1270px;padding-inline:0}
+body h1{font-size:clamp(39px,4.4vw,63px);letter-spacing:-.066em;margin-top:30px}
+body h1 span{color:#c54512}
+@media(min-width:851px){body main{grid-template-columns:minmax(0,1fr) clamp(340px,31vw,405px);gap:clamp(24px,3.8vw,60px)}}
+@media(max-width:820px){body{width:min(94%,625px)}body h1{margin-top:20px}}
+</style><style id="chonk-nav-style">/* Same Studio bar at every viewport. It extends beyond the narrower workbenches. */
+#chonk-nav,#chonk-help{box-sizing:border-box;font:15px/1.35 "Helvetica Neue",Arial,sans-serif;letter-spacing:normal;color:#1f201f;background:#f8f7f2}
+#chonk-nav{position:relative;left:calc(50% - min(635px,46.5vw));width:min(1270px,93vw);max-width:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-content:space-between;margin:0;padding:0;gap:0;height:85px;border:0;border-bottom:1px solid #deded6;box-shadow:0 0 0 100vw #f8f7f2;clip-path:inset(0 -100vw)}
+#chonk-nav:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;box-shadow:0 0 0 100vw #deded6;clip-path:inset(0 -100vw);pointer-events:none}
+#chonk-nav [hidden]{display:none!important}
+#chonk-nav a:before,#chonk-nav a:after{content:none}
+#chonk-nav a,#chonk-nav button,#chonk-help button{box-sizing:border-box;color:inherit;font:inherit;letter-spacing:-.02em;cursor:pointer;text-decoration:none;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;border-radius:12px;padding:7px 10px;margin:0;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-transform:none}
+#chonk-nav svg,#chonk-help svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#chonk-nav a.chonk-logo{display:flex;width:max-content;letter-spacing:-1.55px;font-size:26px;font-weight:800;min-height:0;padding:0;gap:0;border-radius:0}
+#chonk-nav .chonk-logo span{margin-left:5px;font-weight:450}
+#chonk-nav .chonk-logo svg{width:34px;height:30px;stroke:none;margin-right:9px}
+#chonk-nav .chonk-tabs{display:flex;align-items:center;border-radius:16px;background:#eae9e2;padding:4px;gap:4px}
+#chonk-nav .chonk-tabs a{padding:9px 18px;font-size:15px;color:#535451}
+#chonk-nav .chonk-tabs [aria-current]{color:#1f201f;background:#fff;box-shadow:0 1px 3px #2017031c,0 1px 0 #1810150a}
+#chonk-nav .chonk-actions{justify-self:end;display:flex;align-items:center;gap:8px}
+#chonk-nav #lang,#chonk-nav #language{font:600 14px monospace;letter-spacing:-.02em}
+#chonk-nav #chonk-info,#chonk-help button{padding:0;width:40px;height:40px}
+#chonk-nav .chonk-actions svg{width:22px;height:22px}
+#chonk-nav :focus-visible,#chonk-help :focus-visible{outline:3px solid #09649b;outline-offset:3px}
+#chonk-help{border:0;border-radius:24px;padding:26px;width:min(92%,460px)}
+#chonk-help::backdrop{background:#18181870}
+#chonk-help>div{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#chonk-help h2{margin:0;font-size:24px;letter-spacing:-.04em}
+#chonk-help p{font-size:15px;margin:16px 0}
+#chonk-help a{color:inherit;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+@media (hover:hover){#chonk-nav .chonk-actions :is(a,button):hover,#chonk-help button:hover{background:#efeee9}}
+@media(max-width:980px){#chonk-nav .chonk-tabs a{padding:8px 11px}#chonk-nav a.chonk-logo{font-size:22px}}
+@media(max-width:820px){
+ #chonk-nav{left:calc(50% - min(315px,48vw));width:min(96vw,630px);height:auto;grid-template-columns:1fr auto;gap:8px;padding:10px 5px 12px}
+ #chonk-nav .chonk-tabs{grid-row:2;grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+ #chonk-nav .chonk-tabs a{padding:7px 4px;font-size:14px}
+}
 </style></head>
 <body>
-<header><a id="home" class="brand" style="color:inherit;text-decoration:none" href="../index.html#build">Chonk Studio</a><div class="row"><small>Maker / 01</small><select id="lang" aria-label="Language / Langue"><option value="en">EN</option><option value="fr">FR</option></select></div></header>
+<!--chonk-nav--><header id="chonk-nav" data-tool="charm" data-studio="../index.html">
+  <a class="chonk-logo" href="../index.html#play" aria-label="Chonk Studio"><svg viewBox="0 0 18 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff6126" d="M1 0h3v2h2v2h6V2h2V0h3v6h1v7h-3v2h-3v1H6v-1H3v-2H0V6h1z"/><path fill="#19191b" d="M4 7h2v3H4zm8 0h2v3h-2zm-4 4h2v1H8z"/></svg>Chonk<span>Studio</span></a>
+  <div class="chonk-tabs" role="navigation" aria-label="Studio">
+    <a id="playtab" data-page="play" href="../index.html#play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10c3 0 4 5 5 11 0 3-2.7 4.2-4.5 2L15 15H9l-2.5 3C4.7 20.2 2 19 2 16 3 10 4 5 7 5Z"/><path d="M6 10h4M8 8v4m7-1h.2M18 9h.2"/></svg><span>Console</span></a>
+    <a id="maketab" data-page="create" href="../index.html#create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 11-11 4 4L7 21zM11 9l4 4m3-11v4m-2-2h4M5 4v5M2.5 6.5h5M19 15v5m-2.5-2.5h5"/></svg><span>Créer</span></a>
+    <a id="home" data-page="build" href="../index.html#build" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg><span>Fabriquer</span></a>
+  </div>
+  <div class="chonk-actions"><div hidden><select id="lang" aria-label="Language / Langue"><option value="en">EN</option><option value="fr">FR</option></select></div><button id="language" type="button">EN</button><button id="chonk-info" type="button" aria-label="Aide" aria-haspopup="dialog" aria-controls="chonk-help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.3 2c-1.6 1-1.8 1.5-1.8 2.6m0 3h.01"/></svg></button></div>
+</header>
+<dialog id="chonk-help" aria-labelledby="chonk-help-title">
+  <div><h2 id="chonk-help-title">Chonk Studio</h2><button type="button" aria-label="Fermer" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <p></p><p></p><a href="../index.html#build"></a>
+</dialog>
+<!--/chonk-nav-->
 <h1 data-fr="Dessine ta breloque">Make your charm</h1>
 <main><section>
 <div class="board"><canvas tabindex="0" id="view" aria-label="3D"></canvas><div class="bar mono"><b id="name"></b><span id="dims"></span></div></div>
@@ -220,4 +271,52 @@ if(/^[.x]{20}$/.test(shape)&&ChonkMesh.ready(shape.match(/.{5}/g)))use({...refer
 else use(reference,'rift.json')
 lang()
 new ResizeObserver(draw).observe($('view'))
+</script><script id="chonk-nav-script">(()=>{
+ const nav=document.getElementById('chonk-nav'),tools=nav.dataset.tool;
+ const lang=document.getElementById('lang'),swap=nav.querySelector('#language')||lang;
+ const help=document.getElementById('chonk-help'),info=nav.querySelector('#chonk-info');
+ function refresh(){
+   const fr=document.documentElement.lang==='fr';
+   const label=(en,trad)=>fr?trad:en;
+   const page=nav.dataset.studio+'?lang='+label('en','fr')+'#';
+   nav.querySelector('.chonk-logo').href=page+'play';
+   const labels={play:'Console',create:label('Create','Créer'),build:label('Build','Fabriquer')};
+   for(const a of nav.querySelectorAll('a[data-page]')){
+     a.href=page+a.dataset.page;
+     a.querySelector('span').textContent=labels[a.dataset.page];
+   }
+   swap.textContent=label('FR','EN');
+   swap.lang=label('fr','en');
+   swap.title=label('Français','English');
+   swap.setAttribute('aria-label',swap.title);
+   info.title=label('Help','Aide');
+   info.setAttribute('aria-label',info.title);
+   help.querySelector('button').setAttribute('aria-label',label('Close','Fermer'));
+   const details={
+     pocket:label('Pocket 01 uses a touchscreen or a separate controller. The printed buttons are decorative. Try the test pieces before printing the case.','Pocket 01 se joue avec l’écran tactile ou une manette séparée. Les boutons imprimés sont décoratifs. Essaie les échantillons avant d’imprimer la coque.'),
+     grip:label('Measure the phone with its case. Check the fit and the cable opening with a dummy before attaching your phone.','Mesure le téléphone avec sa coque. Vérifie le maintien et le passage du câble sur un gabarit avant de fixer ton téléphone.'),
+     charm:label('Draw a connected shape from the hanging point. Preview it on the console or download the printable file.','Dessine une forme continue depuis le point d’attache. Essaie-la sur la console ou télécharge le fichier à imprimer.')
+   };
+   help.querySelector('p').textContent=details[tools];
+   help.querySelector('p+p').textContent=label('Console opens your games. Create a cartridge in Create or find the other projects in Build.','Retrouve tes jeux dans Console, crée une cartouche dans Créer ou découvre les autres objets dans Fabriquer.');
+   const back=help.querySelector('a');
+   back.href=page+'build';
+   back.textContent=label('All hardware projects','Tous les objets');
+ }
+ if(lang!==swap){
+   swap.addEventListener('click',()=>{
+     lang.value=lang.value==='en'?'fr':'en';
+     lang.dispatchEvent(new Event('change',{bubbles:true}));
+   });
+   lang.addEventListener('change',()=>{
+     const url=new URL(location.href);
+     url.searchParams.set('lang',lang.value);
+     try{history.replaceState(history.state,'',url.href)}catch{}
+     refresh();
+   });
+ }
+ info.addEventListener('click',()=>help.showModal());
+ help.querySelector('button').addEventListener('click',()=>help.close());
+ refresh();
+})();
 </script></body></html>
