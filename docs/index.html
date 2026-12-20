@@ -164,6 +164,8 @@ body.focus{--height:100dvh}
 @media(max-height:520px) and (orientation:landscape){
  .focus #device main .console-chonk:not(.en-3d) [data-k=start]{grid-column:3;grid-row:3;justify-self:center;padding:3px;margin-top:18px;font:700 11px Arial;letter-spacing:0}
 }
+#startup{position:absolute;z-index:3;inset:64px 8px 80px;background:var(--stage);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;font-weight:600;letter-spacing:-.03em}
+#quick2d{background:#fff;border-radius:12px;min-height:44px;padding:12px 16px}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -194,7 +196,18 @@ body.focus{--height:100dvh}
 <div id="shell">
 <div class="stage">
  <div class="rail"><div class="switch"><button id="to3d">3D</button><button id="to2d">2D</button></div><div class="rail-end"><button id="sound" class="icon"></button><button id="expand" class="icon"></button></div></div>
- <div id="device"><main></main></div>
+ <div id="device"><div id="startup" role="status"><span>Chonk Studio</span><a id="quick2d" href="?view=flat">2D</a></div>
+ <script>
+ {
+ const settings=new URLSearchParams(location.search)
+ const french=(settings.get('lang')||navigator.language).startsWith('fr')
+ const quick=document.getElementById('quick2d')
+ document.querySelector('#startup span').textContent=french?'Chargement de la console…':'Loading the console…'
+ quick.href='?lang='+(french?'fr':'en')+'&view=flat'+location.hash
+ quick.textContent=french?'Ouvrir en 2D':'Open in 2D'
+ quick.hidden=settings.get('view')==='flat'||location.hash==='#flat'
+ }
+ </script><main></main></div>
  <div class="transport"><nav><button id="talk" hidden></button></nav><button id="launch" disabled></button><button id="strike" hidden></button></div>
  <button type="button" id="radio" hidden><canvas width="13" height="13"></canvas><span><b></b><span id="line"></span><small></small></span></button>
 </div>
@@ -2943,7 +2956,8 @@ if(location.hash.startsWith('#charm=')&&validCharm(code)){
  profile.pendant=code.match(/.{5}/g)
  history.replaceState(null,'','#play')
 }
-let api,controller,current,active,draft,mode='',muted=saved.muted===true,flat=saved.flat===true||location.hash==='#flat',page='play'
+let api,controller,current,active,draft,mode='',muted=saved.muted===true,flat=saved.flat===true||location.hash==='#flat'||query.get('view')==='flat',page='play'
+if(query.get('view')==='flat')history.replaceState(null,'','?lang='+lang+location.hash)
 const norm=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
 // Generated art can be materialised in a different key order after an import.
 const canonical=new WeakMap()
@@ -3013,6 +3027,7 @@ const consoleGame=window.consoleGame=await monter(document.querySelector('main')
  modele:{vue:flat?'plat':'3d',coque:profile.shell,forme:profile.form||'auto'},
  accessoires:{...profile,cartridgeTitle:'Chonk Studio',antenne:true,breloque:true}
 })
+$('startup').hidden=true
 function syncView(){
  flat=consoleGame.etat().vue==='plat'
  $('to2d').setAttribute('aria-pressed',String(flat))
