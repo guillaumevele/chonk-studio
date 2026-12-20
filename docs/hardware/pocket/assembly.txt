@@ -1,0 +1,125 @@
+CHONK POCKET 01  /  FRANÇAIS                            English below
+Prototype de table sur secteur. Aucun essai physique. Toutes les cotes en mm.
+Contrôler les pièces réelles avant impression complète. Usage intérieur à sec.
+Les côtés sont ouverts. Ne rien introduire dans les ouvertures sous tension.
+
+01  Matériel
+Raspberry Pi Touch Display 2 de 5 pouces, Pi 5, refroidisseur actif compatible,
+microSD avec Raspberry Pi OS, nappe DSI et câble GPIO du kit, 4 vis M2,5 du kit,
+alimentation USB-C officielle Pi 5. Pour la coque, 4 vis M3 × 55 à tête basse,
+4 rondelles et écrous borgnes M3 (vérifier profondeur et prise de filetage),
+mousse isolante souple non conductrice, patins antidérapants, colle compatible
+avec le plastique choisi. Aucune batterie. Les M3 ne touchent pas la carte.
+
+02  Mesure et essai
+Verre nominal 143,4 × 91,46 R5, logement 144,6 × 92,66 R5,6. La cote 0,7
+du plan concerne la lentille. Mesurer l'épaisseur réelle de la bordure plane
+aux deux faces, repérer les nappes et tout relief. Imprimer test-face et
+test-rim, angle supérieur droit vu de face. Présenter avec une vis M3 courte
+sur un gabarit d'abord. La butée imprimée de 1,9 doit contenir l'épaisseur
+du bord + deux mousses de 0,6 chacune après légère compression. Tester les
+deux faces aux points d'appui, sans serrer ni courber le verre. Arrêter en
+cas de jeu, point dur ou appui sur la tôle. Corriger GLASS, PAD, SIDE et HOLE
+dans pocket.py d'après les mesures. Les plans officiels sont indicatifs.
+Repère au centre de la façade, x vers la droite, y vers le haut, z vers le dos.
+
+03  Impression proposée
+PETG, buse 0,4, couches 0,2, quatre parois, remplissage 25 %. STL en mm,
+100 %, conserver les orientations et recentrer chaque pièce sur le plateau.
+Ébavurer les portées et vérifier les trous Ø3,5. Façade ivoire face visible
+sur le plateau, châssis anthracite sur son cadre plat, grille ivoire à plat.
+Deux pieds anthracite sur le flanc, une croix anthracite, deux disques
+(orange et anthracite), un pixel orange. Coller les quatre décors dans leurs
+ouvertures, dos affleurant à la façade côté châssis, avant de poser l'écran.
+Laisser durcir à l'écart de l'électronique. Aucune commande mécanique.
+
+04  Montage hors tension
+Raccorder l'écran selon le guide officiel ci-dessous. Fixer le Pi sur les
+entretoises du kit avec les M2,5. En paysage, USB-C en haut et USB-A à gauche
+vu du dos. Vérifier la sortie des câbles sur le montage réel. Poser la façade
+à plat sur un support doux avec évidements pour les décors et têtes de vis.
+Coller les mousses sur les portées imprimées avant et arrière, en vis-à-vis
+sur les marges libres du verre (bandes de 3 × 20 autour de x = ±68,5, y = ±18,
+à déplacer selon les reliefs). Centrer le verre sans colle sur celui-ci.
+Passer le châssis par-dessus le Pi puis présenter la grille. Ne pas coincer la
+nappe, le GPIO ou le ventilateur. Le dessous de la grille est à 41,2 de la
+face du verre. Vérifier la place du refroidisseur, du connecteur et du pli des
+câbles avant fermeture. Ne pas fermer en cas de contact. Serrer progressivement
+en croix sur les butées plastiques. Pour ouvrir, débrancher et maintenir
+ensemble toutes les couches, car les quatre vis retiennent aussi la façade.
+Passage 9 × 4 en haut à gauche pour un fil décoratif léger. Ne pas suspendre.
+
+05  Table et jeu
+Centrer les pieds à x = ±56, lèvre courte devant. Gorge 49,4 pour 48,2 de
+coque, inclinaison 16° par rapport à la verticale. Mettre des patins, caler
+sans forcer, vérifier la stabilité au toucher et détendre les câbles.
+Vérifier ventilation et température en charge avant usage prolongé. Régler
+l'écran et le tactile en paysage, ouvrir START.html dans le navigateur depuis
+le dossier Studio. Jouer avec les commandes à l'écran. Pour une manette USB,
+configurer si nécessaire une correspondance avec les touches clavier du jeu.
+
+CHONK POCKET 01  /  ENGLISH
+Mains-powered desktop prototype. No physical tests. All dimensions in mm.
+Check actual hardware before a full print. Use indoors in dry conditions.
+Sides are open. Keep objects out of the openings while powered.
+
+01  Parts
+Raspberry Pi Touch Display 2 (5-inch), Pi 5, compatible active cooler, microSD
+with Raspberry Pi OS, supplied DSI ribbon, GPIO lead and four M2.5 screws,
+official Pi 5 USB-C supply. Enclosure hardware: four low-head M3 × 55 bolts,
+four washers and M3 cap nuts (check thread engagement and internal depth),
+soft insulating foam, non-slip pads and plastic-compatible glue. No battery.
+The M3 bolts go through the case only.
+
+02  Fit first
+Nominal glass 143.4 × 91.46 R5, recess 144.6 × 92.66 R5.6. The 0.7 drawing
+dimension describes the lens. Measure the actual flat edge thickness and
+locate any protrusions or ribbons. Print test-face and test-rim (upper right
+corner from the front). Test with a short M3 bolt on a dummy first. The 1.9
+printed stop must fit the measured edge plus two foam strips each 0.6 after
+light compression. Check all contact points on both sides. Never bend or
+clamp the glass. Stop if loose, tight or bearing on metal. Update GLASS,
+PAD, SIDE and HOLE in pocket.py as measured. Official drawings are approximate.
+Origin at face centre, x right, y up, z into screen.
+
+03  Suggested print
+PETG, 0.4 nozzle, 0.2 layers, four walls, 25% infill. STL in mm at 100%.
+Keep orientations and centre each part on the bed. Deburr seats and check
+Ø3.5 holes. Ivory face front down, charcoal chassis on flat rim, ivory grille
+flat. Print two charcoal feet on their sides, one charcoal cross, two buttons
+(orange and charcoal), one orange pixel. Glue the four decorative inlays
+flush at the back before installing the screen. Cure away from electronics.
+No mechanical controls.
+
+04  Assemble unplugged
+Follow the official display instructions below. Fit Pi to its standoffs
+with the supplied M2.5 screws. Landscape, USB-C up and USB-A left seen from
+behind. Check cable routes with actual hardware. Lay the face on a soft jig
+with relief for inlays and screw heads. Fit foam to the printed surfaces
+opposite one another on the bare glass margins (3 × 20 strips centred around
+x = ±68.5, y = ±18, adjust to actual clear areas). Centre the glass without
+gluing it. Lower chassis over Pi and dry-fit the grille. Leave the ribbon,
+GPIO harness and fan clear. Inside of grille is 41.2 from the glass face.
+Check cooler, connector and cable bend clearance before closing. Stop on
+contact. Tighten gradually in a cross pattern against the plastic stops.
+To open, unplug and support all layers as the same bolts hold the front.
+Top left 9 × 4 slot takes a light decorative cord only. Do not suspend.
+
+05  Table and play
+Centre feet at x = ±56, short lip forward. 49.4 slot for 48.2 enclosure,
+16° from vertical. Add non-slip pads, shim without forcing, check touch
+stability and relieve cable tension. Check airflow and temperatures under
+load before extended use. Set landscape display and touch orientation,
+open START.html in the Studio folder in a browser and use on-screen controls.
+A USB gamepad may require mapping to the game's keyboard controls.
+
+SOURCE  /  Python 3.13, from this folder, in a fresh virtual environment
+python3.13 -m pip install -r requirements.txt
+python3.13 pocket.py
+Régénère les neuf STL et teste les volumes. Rebuilds all nine STL files and
+checks volumes. Cable probes are simplified. Recheck fits after editing.
+
+Raspberry Pi
+https://www.raspberrypi.com/documentation/accessories/touch-display-2.html
+https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-009106-MM-8-touch-display-2-product-brief.pdf#page=4
+https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008347-DS-1-raspberry-pi-5-mechanical-drawing.pdf

@@ -1,8 +1,10 @@
 # Chonk Studio
 
-**[Télécharger le ZIP](https://github.com/guillaumevele/chonk-studio/archive/refs/heads/main.zip)** · [Connecter un agent](#branchement-du-client) · [English](README.md)
+**[Jouer et créer en ligne](https://guillaumevele.github.io/chonk-studio/?lang=fr)** · **[Télécharger le ZIP](https://github.com/guillaumevele/chonk-studio/archive/refs/heads/main.zip)** · [Connecter un agent](#branchement-du-client) · [English](README.md)
 
 **Crée une cartouche à partir d’une idée.** Chonk Studio réunit un serveur MCP local et un atelier hors ligne pour la console Le Chonk. Décris un personnage et son défi, teste le parcours et partage le jeu dans un seul fichier HTML.
+
+Joue sur la console 3D, décris un nouveau jeu et ajoute-le à ta collection. Chaque cartouche garde la coque et la breloque de ta console. Le volet **Fabriquer** rassemble les prototypes à imprimer.
 
 <p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="Quatre jeux Chonk Studio, des anneaux d’Orbite aux toits de Neon Pier"></a></p>
 

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'">
+<title>Chonk Studio · Pocket 01</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 25px 48px;max-width:1180px;background:#f6f5f0;color:#201f24;font:16px/1.48 Arial,Helvetica,sans-serif}
+header,nav,.line,figcaption,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:2px solid;font-weight:750;font-size:23px;letter-spacing:-1px}
+header a{text-decoration:none}
+header a:first-child:before{content:"";display:inline-block;width:25px;height:23px;margin-right:10px;vertical-align:-3px;background:#ff642d;clip-path:polygon(0 0,32% 0,32% 33%,68% 33%,68% 0,100% 0,100% 76%,83% 76%,83% 100%,17% 100%,17% 76%,0 76%)}
+a{color:inherit;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+button,#lang,.cta{border:1px solid #c9c6bb;background:transparent;color:inherit;font:600 15px/1.3 Arial,sans-serif;border-radius:8px;cursor:pointer;padding:11px 15px;min-height:44px;text-decoration:none}
+button:hover,#lang:hover{border-color:currentColor}button[aria-pressed=true]{background:#201f24;color:white;border-color:#201f24}
+:focus-visible{outline:3px solid #1368bd;outline-offset:3px}
+h1{font-size:clamp(43px,6.6vw,82px);letter-spacing:-.07em;line-height:1;margin:30px 0 12px}
+h1 span{color:#c54512}
+h2{font-size:24px;line-height:1.16;letter-spacing:-.045em;margin:0 0 14px}
+p{margin:0 0 18px}.intro{font-size:18px;margin-bottom:26px}
+main,.files{display:grid;grid-template-columns:1.85fr 1fr;gap:36px}
+figure{margin:0}figure,aside{min-width:0}
+img{display:block;width:100%;height:auto;border-radius:18px;background:#ddd9d2}
+.toolbar{margin:14px 0}
+nav{flex-wrap:wrap;gap:6px}
+small,.line,dt,.number{font:13px/1.35 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.03em}
+figcaption{color:#595750;font-size:14px;max-width:66ch}
+aside{padding-top:5px}
+.line{justify-content:flex-start;margin:0 0 14px}.line:before{content:"";width:10px;height:10px;background:#ff642d}
+dl{margin:24px 0}
+dl div{padding:10px 0;border-top:1px solid #cac7bf;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+dd{font-weight:bold;text-align:right;margin:0}
+.cta{background:#ff713d;display:flex;justify-content:space-between;align-items:center;border-color:transparent;margin-bottom:12px;padding:15px 17px;font-size:17px}
+.cta:hover{background:#ff8a59}
+.files{border-top:2px solid;margin-top:30px;padding:26px 0}
+ol{margin:0;padding-left:22px}li{padding:0 0 11px 4px}li::marker{font-weight:bold}
+.links{display:flex;gap:6px 18px;flex-wrap:wrap}
+.links a{display:inline-block;padding:6px 0}
+footer{border-top:1px solid #cac7bf;padding-top:18px;font-size:14px}
+@media(max-width:850px){main,.files{grid-template-columns:1fr;gap:24px}body{max-width:740px;padding:0 16px 30px}.intro{font-size:16px}header{height:64px}.toolbar{gap:4px}nav button{font-size:14px;padding:8px 11px}}
+@media(max-width:390px){.number{display:none}}
+</style>
+</head>
+<body>
+<header><a id="home" href="../../index.html?lang=fr#build">Chonk Studio</a><a id="lang" href="?lang=en" lang="en">English</a></header>
+<h1>Pocket <span>01</span></h1>
+<p class="intro" data-en="A desktop console for your cartridges. Raspberry Pi 5 and 5-inch Touch Display 2, powered by USB-C.">Une console de table pour tes cartouches. Raspberry Pi 5 et Touch Display 2 de 5 pouces, sur secteur en USB-C.</p>
+<main>
+<figure>
+<img id="view" src="front.webp" width="1380" height="938" alt="Console ivoire sur deux pieds anthracite, écran tactile en paysage">
+<div class="toolbar">
+<nav aria-label="Vues">
+<button data-en="Front" aria-pressed="true" data-view="front">Face</button>
+<button data-en="Back" aria-pressed="false" data-view="back">Dos</button>
+<button data-en="Exploded" aria-pressed="false" data-view="parts">Éclaté</button>
+</nav>
+<span class="number" id="counter">01 / 03</span>
+</div>
+<figcaption aria-live="polite" id="caption">Rendu 3D. Le décor illustre le jeu. Les commandes se trouvent sur l’écran tactile. La croix et les boutons imprimés sont fixes.</figcaption>
+</figure>
+<aside>
+<div class="line" data-en="Prototype · digital checks">Prototype · contrôles numériques</div>
+<h2 data-en="Start with a corner">Commence par un angle</h2>
+<p data-en="The nine meshes have been checked. The case has yet to be printed or tested with hardware. Measure the glass edge and try the two samples first.">Les neuf maillages ont été contrôlés. La coque reste à imprimer et à tester sur le matériel. Mesure la bordure du verre et essaie les deux échantillons avant de lancer les grandes pièces.</p>
+<dl>
+<div><dt data-en="Case">Coque</dt><dd data-en="184 × 112 × 48.2 mm">184 × 112 × 48,2 mm</dd></div>
+<div><dt data-en="Window">Fenêtre</dt><dd>122 × 74 mm</dd></div>
+<div><dt data-en="Table tilt">Inclinaison</dt><dd>16°</dd></div>
+<div><dt data-en="Charm slot">Breloque</dt><dd>9 × 4 mm</dd></div>
+</dl>
+<a class="cta" href="pocket.zip" download><span data-en="Download the kit">Télécharger le kit</span><small>ZIP</small></a>
+<p data-en="Nine STL files, Python source and bilingual assembly guide.">Neuf fichiers STL, source Python et guide de montage bilingue.</p>
+<a href="assembly.txt" data-en="Read the assembly guide">Lire le guide de montage</a>
+</aside>
+</main>
+<section class="files">
+<div>
+<h2 data-en="From printer to game">De l’impression au jeu</h2>
+<ol>
+<li data-en="Test the corner with a dummy panel. Allow for the measured glass edge and two soft pads. Adjust the Python parameters if needed.">Essaie l’angle sur un gabarit. Prévois l’épaisseur mesurée du bord de verre et deux appuis souples. Ajuste les paramètres Python au besoin.</li>
+<li data-en="Print at actual size. Make two feet and two buttons. The case uses four M3 bolts. The Pi mounts with the supplied M2.5 screws.">Imprime à taille réelle. Prévois deux pieds et deux boutons. Quatre vis M3 ferment la coque. Les M2,5 du kit fixent le Pi.</li>
+<li data-en="Assemble with power disconnected. Check cables, cooling and stability. Keep the sides clear and use the slot for a lightweight charm only.">Monte hors tension. Vérifie les câbles, le refroidissement et la stabilité. Dégage les côtés et réserve la fente à une breloque légère.</li>
+<li data-en="Set touch and display to landscape. Open START.html in a browser. Use the on-screen controls or map a USB gamepad to the game’s keyboard shortcuts.">Règle l’écran et le tactile en paysage. Ouvre START.html dans le navigateur. Utilise les commandes à l’écran ou associe une manette USB aux touches clavier du jeu.</li>
+</ol>
+</div>
+<div>
+<h2 data-en="Individual files">Fichiers à l’unité</h2>
+<div class="links">
+<a href="test-face.stl" download data-en="Test front">Essai façade</a>
+<a href="test-rim.stl" download data-en="Test rim">Essai cadre</a>
+<a href="face.stl" download data-en="Front">Façade</a>
+<a href="chassis.stl" download data-en="Chassis">Châssis</a>
+<a href="grille.stl" download data-en="Grille">Grille</a>
+<a href="stand.stl" download data-en="Foot × 2">Pied × 2</a>
+<a href="cross.stl" download data-en="Cross">Croix</a>
+<a href="button.stl" download data-en="Button × 2">Bouton × 2</a>
+<a href="pixel.stl" download>Pixel</a>
+<a href="pocket.py" download>Python</a>
+<a href="requirements.txt" download data-en="Dependencies">Dépendances</a>
+</div>
+</div>
+</section>
+<footer class="links">
+<a href="https://www.raspberrypi.com/documentation/accessories/touch-display-2.html" data-en="Raspberry Pi instructions">Guide Raspberry Pi</a>
+<a href="https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-009106-MM-8-touch-display-2-product-brief.pdf#page=4" data-en="Display drawing">Plan de l’écran</a>
+<a href="https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008347-DS-1-raspberry-pi-5-mechanical-drawing.pdf" data-en="Pi 5 drawing">Plan du Pi 5</a>
+</footer>
+<script>
+const en=new URLSearchParams(location.search).get('lang')==='en';
+const get=id=>document.getElementById(id);
+if(en){
+ document.documentElement.lang='en';
+ document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset.en);
+ document.querySelector('nav').setAttribute('aria-label','Views');
+ Object.assign(get('lang'),{lang:'fr',href:'?lang=fr',textContent:'Français'});
+ get('home').href='../../index.html?lang=en#build';
+}
+const texts=en?[
+ ['Ivory console on two charcoal feet with a landscape touchscreen','3D rendering with illustrative game art. Play using the touchscreen. The printed cross and buttons are fixed.'],
+ ['Slotted rear grille with top and side openings','The rear grille shares four bolts with the front. Unplug and support all layers before opening.'],
+ ['Front, display with Pi, open chassis and grille separated','Assembly order from front to back. Electronic components are simplified. Cables and soft pads are omitted.']
+]:[
+ [get('view').alt,get('caption').textContent],
+ ['Grille arrière ajourée et sorties sur le dessus et les côtés','La grille partage ses quatre vis avec la façade. Débranche la console et maintiens les couches ensemble avant d’ouvrir.'],
+ ['Façade, écran avec Pi, châssis ouvert et grille séparés','Ordre de montage de la façade au dos. Les composants sont simplifiés. Câbles et appuis souples ne sont pas représentés.']
+];
+const buttons=[...document.querySelectorAll('button[data-view]')];
+function show(i){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ get('view').src=buttons[i].dataset.view+'.webp';
+ get('view').alt=texts[i][0];
+ get('caption').textContent=texts[i][1];
+ get('counter').textContent='0'+(i+1)+' / 03';
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+show(0);
+</script>
+</body>
+</html>

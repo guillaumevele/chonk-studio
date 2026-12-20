@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chonk Studio · Charm maker</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d1c20;--paper:#f6f5f0;--accent:#fe652e;--edge:#cdcac0}
+body{margin:auto;background:var(--paper);color:var(--ink);font:16px/1.35 Arial,Helvetica,sans-serif;max-width:1130px;padding:0 28px 28px}
+button,input,select{font:inherit;color:inherit}
+button,select{min-height:44px;background:transparent;cursor:pointer;border:1px solid var(--edge);border-radius:8px;font-size:15px;font-weight:600;padding:8px 14px;touch-action:manipulation}
+button:hover,select:hover{border-color:currentColor}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #0968af;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+header,.brand,.row,.foot,.bar,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:80px;border-bottom:2px solid}.brand{font-size:23px;letter-spacing:-1.1px;font-weight:750}.brand:before{content:'';width:24px;aspect-ratio:1;background:var(--accent);clip-path:polygon(0 0,33% 0,33% 33%,67% 33%,67% 0,100% 0,100% 67%,82% 67%,82% 84%,67% 84%,67% 100%,33% 100%,33% 84%,16% 84%,16% 67%,0 67%)}
+header select{font:14px monospace;border:0;padding:4px}small,.mono,.dims{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.03em}
+h1{font-size:clamp(38px,5vw,62px);letter-spacing:-.061em;line-height:1;margin:29px 0 25px}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:38px}aside,section{min-width:0}
+.board{position:relative;background:radial-gradient(ellipse at 42% 42%,#353646,#1d1e2b 82%);border-radius:16px;overflow:hidden;color:white}
+canvas{display:block;width:100%;height:clamp(365px,51vh,520px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}canvas:focus-visible{outline-offset:-4px}
+.bar{position:absolute;top:17px;left:19px;right:19px;pointer-events:none;color:#eceaf4}
+.bar b{font-weight:500;color:#ffb284;max-width:50%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.foot{margin:12px 0 0}.foot input{min-width:55px;flex:auto;width:100%;accent-color:var(--ink)}.foot button{white-space:nowrap}
+h2{font-size:21px;letter-spacing:-.038em;margin:0}p,.muted{margin:6px 0 15px;font-size:14px;line-height:1.44;color:#56545d}
+#project{border-bottom:1px solid var(--edge);margin-bottom:16px;padding-bottom:15px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+#filename{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(100%,264px);padding:0}
+#grid button{padding:0;min-height:0;aspect-ratio:1;border:1px solid #d6d3c9;background:#eceae3;border-radius:5px}
+#grid button[aria-pressed=true]{background:var(--tile);border-color:#0002}
+#grid button:hover{border-color:#39374b}
+#grid .pin{position:relative}
+.pin:after{position:absolute;content:'';width:7px;aspect-ratio:1;border:2px solid #222;border-radius:50%;inset:0;margin:auto;background:#fff8}
+#design{margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+#colors{display:grid;gap:9px}#colors button{width:44px;height:44px;padding:6px;background:var(--swatch);border:4px solid var(--paper);box-shadow:0 0 0 1px var(--edge);border-radius:100%}#colors button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+#clear{font-size:14px;border:none;text-decoration:underline;text-underline-offset:3px;padding-inline:0}
+#err{color:#932100;font-size:14px;font-weight:bold;margin:5px 0}#err:empty{display:none}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}nav button{background:#fff;font-size:14px;min-height:46px}
+#save{background:var(--accent);border-color:var(--accent);grid-column:span 2;font-size:16px}#save:hover{background:#ff804c}
+footer{padding-top:18px;border-top:1px solid var(--edge);align-items:flex-start;margin-top:22px;gap:24px;font-size:14px;line-height:1.5;color:#535159}
+footer b{display:block;font-size:15px;letter-spacing:-.015em;color:var(--ink)}footer div{flex:1}
+@media(max-width:760px){body{padding:0 16px 21px}header{height:60px}.brand{font-size:20px;gap:7px}.brand:before{width:20px}header small{display:none}
+main{display:block}h1{font-size:clamp(31px,8.2vw,45px);margin:18px 0}canvas{height:clamp(236px,36vh,340px)}
+.foot{margin:8px 0 11px}.bar{font-size:10px;top:12px;left:13px;right:13px}
+#project{padding:0 0 9px;margin:0 0 6px}#grid{max-width:240px}#colors{gap:7px}
+h2{font-size:19px}p{margin:2px 0 10px}button{padding:7px 10px}footer{display:block}footer div+div{margin-top:14px}}
+</style></head>
+<body>
+<header><a id="home" class="brand" style="color:inherit;text-decoration:none" href="../index.html#build">Chonk Studio</a><div class="row"><small>Maker / 01</small><select id="lang" aria-label="Language / Langue"><option value="en">EN</option><option value="fr">FR</option></select></div></header>
+<h1 data-fr="Dessine ta breloque">Make your charm</h1>
+<main><section>
+<div class="board"><canvas tabindex="0" id="view" aria-label="3D"></canvas><div class="bar mono"><b id="name"></b><span id="dims"></span></div></div>
+<div class="foot"><button id="front" data-fr="Face">Front</button><input id="yaw" type="range" min="-180" max="180" value="-26" aria-label="Rotation"><button id="iso" data-fr="Relief">Angle</button></div>
+<p data-fr="Fais glisser la pièce ou utilise les flèches pour examiner le relief." id="drag">Drag the piece or use the arrow keys to inspect both sides.</p>
+</section>
+<aside>
+<div id="project"><button id="open" data-fr="Ouvrir un projet">Open a project</button><span id="filename"></span><input id="file" type="file" accept=".json,application/json" hidden></div>
+<div class="row"><h2 data-fr="Le motif de ta console">Your console design</h2><button id="clear" data-fr="Rétablir">Reset</button></div>
+<p data-fr="Relie les cases par leurs côtés jusqu’au point central.">Join the tiles edge to edge, starting at the centre pin.</p>
+<div id="design"><div id="grid"></div><div id="colors"></div></div>
+<div role="alert" id="err"></div>
+<nav><button id="apply" data-fr="Sur ma console">Use on my console</button><button id="save" data-fr="Télécharger la pièce 3D · STL">Download the 3D part · STL</button><button id="json" data-fr="Projet · JSON">Project · JSON</button><button id="label" data-fr="Étiquette · SVG">Label · SVG</button></nav>
+</aside></main>
+<footer><div><b data-fr="Retour dans le jeu">Back in the game</b><span id="note"></span></div>
+<div><b data-fr="À l’impression">In print</b><span data-fr="STL en millimètres, dos à plat. Les couleurs servent à l’aperçu. Vérifie le passage de la boucle de 4 mm sur un premier tirage.">STL in millimetres, back face down. Colours are for preview. Check the 4 mm opening on a test print.</span></div>
+<div><b data-fr="Sur la cartouche">On the cartridge</b><span data-fr="Imprime le SVG à 100 % sur une étiquette de 11 × 13 mm. Elle se colle sur le couvercle de l’étui.">Print the SVG at actual size, 11 × 13 mm. Stick it to the storage lid.</span></div></footer>
+<script src="charm/mesh.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const reference={"title":"Fold the Sky","ending":["Le ciel se replie","Sky folded"],"requirePower":true,"power":"gravity","weapon":{"kind":"blade","color":"#ff8045"},"hero":[".....00.....","....0330....","...032230...","..03222230..",".0320000230.","032011331020","020011331020",".0200000020.","..02211220..","..01333310..","..02100120..","..030..030.."],"enemy":[["...00...","..0110..",".013310.","01133110","02300320",".023320.","..0110..","...00..."],["...00...","..0110..",".013310.","01133110","02300320",".023320.",".0110...","....00.."]],"boss":[[".20..02.","..0110..",".013310.","03333330","02300320",".023320.","..0110..","...00..."],[".20..02.","..0110..",".013310.","03333330","02300320",".023320.",".0110...","....00.."]],"inks":["#130f29","#535fe2","#ff8045","#fff5ce"],"skin":{"shell":"blanche","finish":"matte","pattern":"dots","outfit":"scarf","charm":true,"badge":["...x...","..xxx..",".xx.xx.","..xxx..","...x..."],"pendant":["..x..",".xxx.","xxxxx",".x.x."],"paint":"#fff2dd","form":"haut"},"worlds":[{"name":"Reverse Pass","track":"wXhgGpc!G","heights":"001210012","sky":"polar","far":"aurora","near":"crystals","music":[55,62,70,72,67,62,55,58],"motion":"comet"},{"name":"Wind Vault","track":"Gfg!whGcp","heights":"123212100","sky":"mint","far":"planets","near":"peaks","music":[57,64,72,74,69,64,57,60],"motion":"windmill"},{"name":"Glass Fault","track":"GGcphG!gw","heights":"012101232","sky":"ember","far":"sun","near":"city","music":[59,66,74,76,71,66,59,62],"motion":"volcano"}]}
+const palettes=[['#ffb62e','#ff9220','#ff6229','#e13319'],['#cff8ef','#6bddc1','#36b7ac','#168890'],['#fbceec','#f49fc8','#dd6e94','#b73869']]
+let project=reference,grid,initial,color=0,model,rot=-26,tilt=-16,grab,session=0
+const params=new URLSearchParams(location.search);let fr=(params.get('lang')||navigator.language).startsWith('fr')
+$('lang').value=fr?'fr':'en'
+const t=(a,b)=>fr?b:a
+const cells=Array.from({length:20},(_,i)=>{
+ const b=document.createElement('button')
+ if(i===2)b.classList.add('pin')
+ b.onclick=()=>{
+  const x=i%5,y=Math.floor(i/5)
+  if(i===2)return
+  grid[y]=grid[y].slice(0,x)+(grid[y][x]==='x'?'.':'x')+grid[y].slice(x+1)
+  refresh()
+ }
+ $('grid').append(b)
+ return b
+})
+const swatches=palettes.map((p,i)=>{
+ const b=document.createElement('button')
+ b.style.setProperty('--swatch',p[1])
+ b.onclick=()=>{color=i;refresh()}
+ $('colors').append(b)
+ return b
+})
+function lang(){
+ fr=$('lang').value==='fr'
+ document.documentElement.lang=fr?'fr':'en'
+ for(const el of document.querySelectorAll('[data-fr]')){
+  el.dataset.en??=el.textContent
+  el.textContent=fr?el.dataset.fr:el.dataset.en
+ }
+ $('view').setAttribute('aria-label',t('3D preview. Use arrow keys to rotate.','Aperçu 3D. Utilise les flèches pour tourner.'))
+ $('home').href='../index.html?lang='+$('lang').value+'#build';$('note').textContent=t('Use your new charm on the console or download a printable part.','Accroche la breloque à ta console ou télécharge la pièce à imprimer.')
+ refresh()
+}
+function use(p,source){
+ project=p
+ initial=p.skin.pendant||reference.skin.pendant
+ grid=initial.slice()
+ $('filename').textContent=source
+ $('name').textContent=p.title
+ refresh()
+}
+function refresh(){
+ const valid=ChonkMesh.ready(grid)
+ $('err').textContent=valid?'':t('Join every tile to the centre pin. The last connected shape stays in view.','Relie chaque case au point central. L’aperçu conserve le dernier motif valide.')
+ for(const el of [$('apply'),$('save'),$('json'),$('label')])el.disabled=!valid
+ cells.forEach((b,i)=>{
+  const y=Math.floor(i/5),x=i%5
+  b.style.setProperty('--tile',palettes[color][y])
+  b.setAttribute('aria-pressed',String(grid[y][x]==='x'))
+  b.setAttribute('aria-label',i===2?t('Fixed pin','Attache fixe'):t('Row ','Ligne ')+(y+1)+t(', tile ',', case ')+(x+1))
+  if(i===2)b.setAttribute('aria-disabled','true')
+ })
+ swatches.forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(i===color))
+  b.setAttribute('aria-label',t(['Orange','Lagoon','Rose'][i],['Orange','Lagon','Rose'][i]))
+ })
+ if(valid){
+  model=ChonkMesh.model(grid)
+  $('dims').textContent=[model.width,model.height,4].join(' × ')+' MM'
+  draw()
+ }
+}
+function draw(){
+ if(!model)return
+ const c=$('view'),d=Math.min(2,window.devicePixelRatio||1)
+ const w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d)
+ if(c.width!==w)c.width=w
+ if(c.height!==h)c.height=h
+ const ctx=c.getContext('2d',{willReadFrequently:true})
+ ctx.clearRect(0,0,w,h)
+ const rad=Math.PI/180,cy=Math.cos(rot*rad),sy=Math.sin(rot*rad),cx=Math.cos(tilt*rad),sx=Math.sin(tilt*rad)
+ const [ox,oy,oz]=model.centre
+ const scale=Math.min(w/36,(h-40*d)/39)
+ function spin(x,y,z){
+  const u=x*cy+z*sy,v=z*cy-x*sy
+  return [u,y*cx-v*sx,v*cx+y*sx]
+ }
+ const faces=[]
+ for(const f of model.faces){
+  const [nx,ny,nz]=spin(...f.normal)
+  if(nz<.000001)continue
+  const p=f.pts.map(([x,y,z])=>spin(x-ox,y-oy,z-oz))
+  const depth=p.reduce((a,v)=>a+v[2],0)/4
+  const base=f.ink<0?'#eadfc9':palettes[color][f.ink]
+  const lit=.69+.34*(-nx*.5+ny*.6+nz*.62)
+  const rgb=base.slice(1).match(/../g).map(v=>Math.min(255,Math.round(parseInt(v,16)*lit)))
+  faces.push({depth,p,fill:'rgb('+rgb.join(',')+')'})
+ }
+ ctx.lineJoin='round'
+ for(const f of faces.sort((a,b)=>a.depth-b.depth)){
+  ctx.fillStyle=ctx.strokeStyle=f.fill;ctx.lineWidth=1.05
+  ctx.beginPath()
+  for(const [x,y] of f.p)ctx.lineTo(w/2+x*scale,h*.52-y*scale)
+  ctx.closePath();ctx.fill();ctx.stroke()
+ }
+ $('yaw').value=rot
+}
+function rotate(a,b){
+ rot=((a+540)%360+360)%360-180
+ tilt=Math.min(76,Math.max(-76,b))
+ draw()
+}
+$('front').onclick=()=>rotate(0,0)
+$('iso').onclick=()=>rotate(-26,-16)
+$('yaw').oninput=e=>{rot=Number(e.target.value);draw()}
+$('view').onpointerdown=e=>{
+ $('view').setPointerCapture(e.pointerId)
+ grab=[e.pointerId,e.clientX,e.clientY,rot,tilt]
+}
+$('view').onpointermove=e=>{if(grab&&e.pointerId===grab[0])rotate(grab[3]+(e.clientX-grab[1])*.85,grab[4]+(e.clientY-grab[2])*.63)}
+$('view').onlostpointercapture=()=>{grab=null}
+$('view').onkeydown=e=>{
+ const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowDown:[0,10],ArrowUp:[0,-10]}[e.key]
+ if(m){e.preventDefault();rotate(rot+m[0],tilt+m[1])}
+}
+function save(name,bytes,type){
+ const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a')
+ a.download=name;a.href=url;a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),20000)
+}
+$('apply').onclick=()=>{if(ChonkMesh.ready(grid))location.href='../index.html?lang='+$('lang').value+'#charm='+grid.join('')}
+$('json').onclick=()=>save('chonk-custom.json',JSON.stringify({...project,skin:{...project.skin,charm:true,pendant:grid}},null,2)+'\n','application/json')
+$('save').onclick=()=>save('chonk.stl',ChonkMesh.stl(model),'model/stl')
+$('label').onclick=()=>{
+ const boxes=[]
+ for(let y=0;y<4;y++)for(let x=0;x<5;x++)if(grid[y][x]==='x')boxes.push('<rect x="'+(10+x*18)+'" y="'+(18+y*18)+'" width="17" height="17" fill="'+palettes[color][y]+'"/>')
+ const title=Array.from(project.title).slice(0,14).join('').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+ save('chonk.svg','<svg xmlns="http://www.w3.org/2000/svg" width="11mm" height="13mm" viewBox="0 0 110 130"><rect width="110" height="130" rx="5" fill="#222332"/>'+boxes.join('')+'<text x="55" y="112" text-anchor="middle" fill="white" font-size="12" font-weight="bold" font-family="sans-serif" textLength="90" lengthAdjust="spacingAndGlyphs">'+title+'</text></svg>','image/svg+xml')
+}
+$('lang').onchange=lang
+$('clear').onclick=()=>{grid=initial.slice();refresh()}
+$('open').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ e.target.value=''
+ const id=++session
+ try{
+  if(f.size>2097152)throw Error()
+  const p=JSON.parse(await f.text())
+  if(id!==session)return
+  if(!p.skin||typeof p.skin!=='object'||Array.isArray(p.skin)||typeof p.title!=='string'||!Array.isArray(p.hero)||!Array.isArray(p.worlds)||(p.skin.pendant!==undefined&&!ChonkMesh.ready(p.skin.pendant)))throw Error()
+  use(p,f.name)
+  if(!p.skin.pendant)$('err').textContent=t('No custom charm in this file. Starting with the Fold the Sky motif.','Ce projet n’a pas de motif personnalisé. Le dessin proposé vient de Fold the Sky.')
+ }catch{if(id===session)$('err').textContent=t('Open a Studio project JSON. Your selection is unchanged.','Choisis un projet JSON de Studio. Ta sélection reste intacte.')}
+}
+const shape=params.get('shape')||''
+if(/^[.x]{20}$/.test(shape)&&ChonkMesh.ready(shape.match(/.{5}/g)))use({...reference,skin:{...reference.skin,pendant:shape.match(/.{5}/g)}},'Chonk Studio')
+else use(reference,'rift.json')
+lang()
+new ResizeObserver(draw).observe($('view'))
+</script></body></html>

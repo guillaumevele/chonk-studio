@@ -1,8 +1,10 @@
 # Chonk Studio
 
-**[Download the ZIP](https://github.com/guillaumevele/chonk-studio/archive/refs/heads/main.zip)** · [Connect an agent](docs/CONNECTION.md) · [Français](README.fr.md)
+**[Play and create in your browser](https://guillaumevele.github.io/chonk-studio/)** · **[Download the ZIP](https://github.com/guillaumevele/chonk-studio/archive/refs/heads/main.zip)** · [Connect an agent](docs/CONNECTION.md) · [Français](README.fr.md)
 
 **Turn an idea into a pocket platformer.** Chonk Studio is a local MCP server and an offline workshop for Le Chonk. Describe a character and a challenge, test the course, then share a single playable HTML file.
+
+Play on the 3D console, describe your own game and add it to your library. Keep the same shell and charm across cartridges. Open **Build** for the printable prototypes.
 
 <p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="Four Chonk Studio games in action, from the rings of Orbite to the rooftops of Neon Pier"></a></p>
 
