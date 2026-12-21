@@ -1,0 +1,803 @@
+{
+  "projectId": "la-ville-qui-oubliait-la-mer",
+  "prior": {
+    "key": "0f715097a182bb25c1ed5a4e75bc4de9",
+    "mode": "campaign",
+    "slots": [
+      {
+        "at": 1,
+        "id": "fog",
+        "stamp": "5115f5fd330049cd30d2156de2489e22"
+      },
+      {
+        "at": 3,
+        "id": "tide",
+        "stamp": "03d4fa2771b40306c860e3086d2391f0"
+      },
+      {
+        "at": 5,
+        "id": "echo",
+        "stamp": "4e00c1f971c0898c4424cbde4065afa4"
+      },
+      {
+        "at": 7,
+        "id": "soar",
+        "stamp": "341865a91955d5d94990c89a4f5e0478"
+      },
+      {
+        "at": 9,
+        "id": "beat",
+        "stamp": "914a704b70f5c723703a76a8449dded3"
+      },
+      {
+        "at": 11,
+        "id": "fold",
+        "stamp": "e787b1eb7597ed3b58b979dd09530f5a"
+      },
+      {
+        "at": 13,
+        "id": "bloom",
+        "stamp": "df298205788e70c39b767f9a42bbc32c"
+      },
+      {
+        "at": 15,
+        "id": "reef",
+        "stamp": "afef16dd6ac31ba033d25f2479c9d6d3"
+      },
+      {
+        "at": 17,
+        "id": "moon",
+        "stamp": "3f9db2e29f0019bba87f67ab11dc8c47"
+      },
+      {
+        "at": 19,
+        "id": "fog",
+        "stamp": "da3792afc40cb775cb873a9d6ec06b61"
+      },
+      {
+        "at": 21,
+        "id": "soar",
+        "stamp": "d3ad584d27f54aebd0c89cdf112cf509"
+      },
+      {
+        "at": 23,
+        "id": "forge",
+        "stamp": "75fe1bf438e24c7c93ac18c8e42c3120"
+      }
+    ]
+  },
+  "name": "La ville qui oubliait la mer",
+  "mode": "campaign",
+  "missions": [
+    {
+      "stop": {
+        "biome": "bay",
+        "variant": "courier",
+        "item": "grelot",
+        "request": "Lise, tu m’aides à réveiller l’île ? Les grelots de ma carriole ont sauté sur les pavés.",
+        "optionA": "Appelons les dormeurs",
+        "optionB": "Saluons les fourneaux",
+        "replyA": "À pleins poumons, alors ! Il y en a qui dorment avec leur bonnet sur les oreilles.",
+        "replyB": "J’adore quand le petit bois crépite en réponse.",
+        "treasure": "Fève de porcelaine",
+        "secret": "Une reine en chaussons. L’hiver où Basile l’a trouvée, il a exigé qu’on lui laisse aussi la couronne."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "Le pain du dimanche",
+      "place": "La place du Pétrin",
+      "hero": "Lise",
+      "kind": "keeper",
+      "companion": "Alma",
+      "color": "#e98736",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Alma",
+        "Retrouver les objets",
+        "Faire sonner les cloches"
+      ],
+      "story": "Le dimanche, on ouvre les volets au bruit des cloches. Ce matin, je suis sortie en chaussons. Chez la boulangère, le pain déborde des moules.",
+      "ending": "Les dormeurs se penchent aux fenêtres. Alma me donne le premier pain. Sur la croûte, elle a dessiné nos initiales avec la pointe de son couteau.",
+      "alternate": "Une à une, les cheminées s’allument. Alma me confie le pain encore chaud dans son tablier. Tout le long du chemin, j’ai le ventre au chaud.",
+      "seed": 137,
+      "difficulty": 1,
+      "finaleTitles": [
+        "Les premiers aux fenêtres",
+        "Un tablier pour deux"
+      ]
+    },
+    {
+      "rules": {
+        "grip": 7
+      },
+      "id": "fog",
+      "title": "Le mot sur la vitre",
+      "place": "La gare des falaises",
+      "hero": "Lise",
+      "companion": "Basile",
+      "chapters": [
+        "Replacer la bobine",
+        "Capter la voix de la cabine",
+        "Éclairer la cabine pour le secours"
+      ],
+      "story": "Ce matin, papa a montré du doigt le grand bleu derrière la vitre. « Comment ça s’appelle, déjà ? » Dans la cabine en panne, quelqu’un écrit sur la buée.",
+      "ending": "Trois lettres à l’envers. MER. Mon petit frère Basile descend de la cabine. « Lise, à l’école aussi, ils ont tous oublié. »",
+      "seed": 1843,
+      "difficulty": 1
+    },
+    {
+      "stop": {
+        "biome": "forest",
+        "variant": "memory",
+        "item": "rond de serviette",
+        "request": "Basile, ramasse les ronds de serviette, tu veux bien ? Ils roulent plus vite que moi. Chacun porte un prénom.",
+        "optionA": "Appelons les voisins",
+        "optionB": "Prévenons les petits",
+        "replyA": "Je les reconnais au bruit de leurs sabots. Écoute bien.",
+        "replyB": "Ils seront ravis. On leur permet de faire du bruit les jours de fête.",
+        "treasure": "Coquetier ébréché",
+        "secret": "Papa le met encore à la place de maman. Pour que personne n’y pose la soupière."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "Le couvert des absents",
+      "place": "Le bois des longues tables",
+      "hero": "Basile",
+      "kind": "keeper",
+      "companion": "Lise",
+      "color": "#ffc441",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Lise",
+        "Mémoriser la suite",
+        "Faire sonner les cloches"
+      ],
+      "story": "Ma sœur et moi, on coupe par le bois. Entre les pins, des pieds de chaise dépassent des brouettes. Tout le village déménage pour déjeuner.",
+      "ending": "Au son des cloches, les voisins agitent leurs serviettes. Le vent les gonfle comme des voiles. Je cours détacher la barque de papa.",
+      "alternate": "Les petits frappent leurs verres avec leurs cuillers. On entend la fête descendre la pente. Je prends les rames avant qu’on ne les emporte aussi.",
+      "seed": 486,
+      "difficulty": 1,
+      "finaleTitles": [
+        "Une flotte de serviettes",
+        "Le concert des cuillers"
+      ]
+    },
+    {
+      "id": "tide",
+      "title": "Des chaises sur le sable",
+      "place": "Les salines de la Basse-Ville",
+      "hero": "Lise",
+      "companion": "Basile",
+      "chapters": [
+        "Régler le niveau du bassin",
+        "Égaliser la deuxième écluse",
+        "Faire passer la barque"
+      ],
+      "story": "Les voisins ont installé des tables sur le sable mouillé. Dans sa barque, Basile leur crie de remonter. L’eau arrive déjà sous les nappes.",
+      "ending": "On ramène tout le monde, même les chaises. Une boîte en fer cogne contre la coque. C’est la boîte à musique de maman. Elle l’avait emportée en voyage.",
+      "seed": 2759,
+      "difficulty": 1
+    },
+    {
+      "stop": {
+        "biome": "bay",
+        "variant": "relay",
+        "item": "burette",
+        "request": "Trouve-moi mes burettes, Lise. Le sel a tout grippé. On va huiler les gonds et voir si ça répond aux cloches.",
+        "optionA": "Essayons un appel vif",
+        "optionB": "Berçons la boîte",
+        "replyA": "Tiens-la loin de ta figure. On ne sait jamais ce qui va bondir.",
+        "replyB": "Je la tiendrai bien à plat. À toi de donner la mesure.",
+        "treasure": "Sonnette de vélo",
+        "secret": "Maman sonnait en passant sous nos fenêtres. Même quand elle rentrait à pied, elle faisait le bruit avec sa bouche."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "Une goutte à la jointure",
+      "place": "Les boutiques du quai Rose",
+      "hero": "Lise",
+      "kind": "mechanic",
+      "companion": "Ida",
+      "color": "#ef8c45",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Ida",
+        "Livrer aux sanctuaires",
+        "Faire sonner les cloches"
+      ],
+      "story": "La boîte de maman sèche sur les genoux d’Ida, la marchande de cycles. Contre le couvercle, quelque chose donne de petits coups impatients.",
+      "ending": "Au premier tintement, le couvercle se soulève. Un bec de fer en sort, pince le nez d’Ida et s’ouvre tout grand pour chanter.",
+      "alternate": "Le couvercle frémit en mesure. Ida y glisse un ongle. Un oiseau de fer en sort à reculons, comme un poussin trop gros pour son œuf.",
+      "seed": 835,
+      "difficulty": 1,
+      "finaleTitles": [
+        "Le nez d’Ida",
+        "Une drôle de coquille"
+      ]
+    },
+    {
+      "rules": {
+        "songs": [
+          "AB",
+          "BAA"
+        ]
+      },
+      "id": "echo",
+      "title": "Le bec de la boîte",
+      "place": "Le pont des Deux Clochers",
+      "hero": "Merle",
+      "companion": "Lise",
+      "chapters": [
+        "Imiter le premier clocher",
+        "Reprendre le deuxième chant",
+        "Siffler les deux airs au pont"
+      ],
+      "story": "L’oiseau de fer s’ébroue dans ma paume. À ses pattes, deux bouts de papier réglé. Il file d’un clocher à l’autre, à la recherche des notes.",
+      "ending": "Les notes s’impriment sur le papier. Je reconnais la chanson que maman nous chantait pour dormir. Le dernier couplet a été découpé aux ciseaux.",
+      "seed": 3607,
+      "difficulty": 1
+    },
+    {
+      "stop": {
+        "biome": "forest",
+        "variant": "duet",
+        "item": "ruban",
+        "request": "Va chercher les rubans du jardin. Si on les noue à ton aile, on verra de quel côté le vent se lève.",
+        "optionA": "Faisons lever les pies",
+        "optionB": "Écoutons le linge",
+        "replyA": "Les petits oiseaux suivront. Ils savent décoller même par grand vent.",
+        "replyB": "Bonne idée. Les draps de lit, ça fait un bruit de tonnerre.",
+        "treasure": "Pince à linge bleue",
+        "secret": "Le premier avion de Basile avait cette pince pour fuselage et mon bulletin scolaire pour ailes."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "La taille du vent",
+      "place": "Les jardins du Sémaphore",
+      "hero": "Lise",
+      "kind": "pilot",
+      "companion": "Basile",
+      "color": "#ef7852",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Basile",
+        "Préparer le duo",
+        "Faire sonner les cloches"
+      ],
+      "story": "Sur la pelouse, mon aile de toile ressemble à une grande raie endormie. Basile a mis la chanson à l’abri dans sa boîte à tartines.",
+      "ending": "Les pies quittent la haie toutes ensemble. Je me tourne comme elles, le nez dans le vent. Basile boutonne la chanson dans ma poche.",
+      "alternate": "Au dernier son, les draps claquent à l’unisson. Basile m’attache la boîte à tartines au poignet. Il y a ajouté une tranche du pain d’Alma.",
+      "seed": 1184,
+      "difficulty": 1,
+      "finaleTitles": [
+        "Le conseil des pinsons",
+        "Le bout croustillant"
+      ]
+    },
+    {
+      "id": "soar",
+      "title": "Les deux bouts de papier",
+      "place": "Les pins de la pointe",
+      "hero": "Lise",
+      "companion": "Merle",
+      "chapters": [
+        "Passer sous les arches",
+        "Choisir le piano ou les violons",
+        "Livrer la partition"
+      ],
+      "story": "Le vent me soulève avec mon aile de toile. En bas, les musiciens du dimanche s’installent. Peut-être que l’un d’eux saura finir la chanson.",
+      "ending": "La pianiste joue de la main gauche. Sa droite me tend un billet de train. « À la gare du Four, il y a un géant qui la chante toute la nuit. »",
+      "alternate": "Sur le bac, un garçon joue sur un violon guère plus long que sa main. « La suite, c’est le géant de la gare du Four qui me l’a apprise. Viens. »",
+      "seed": 4531,
+      "difficulty": 1,
+      "finaleTitles": [
+        "La main gauche",
+        "Le violon de poche"
+      ]
+    },
+    {
+      "stop": {
+        "biome": "dusk",
+        "variant": "courier",
+        "item": "billet",
+        "request": "Roux, tu peux retrouver les billets échappés du guichet ? Ma sœur arrive et il nous faut un train pour le Four.",
+        "optionA": "Appelons l’orchestre",
+        "optionB": "Réveillons le chef",
+        "replyA": "Je leur garde des places côté fenêtre. Sauf au tambour, il prend toute la banquette.",
+        "replyB": "S’il demande qui a eu cette idée, tu peux me montrer de la patte.",
+        "treasure": "Ticket pour un renard",
+        "secret": "Le chef m’a adopté un dimanche. Dans la case réservée aux bagages, il a écrit « son ombre »."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "Le contrôleur à moustaches",
+      "place": "Le faubourg des Aiguilles",
+      "hero": "Roux",
+      "kind": "fox",
+      "companion": "Basile",
+      "color": "#e97836",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Basile",
+        "Retrouver les objets",
+        "Faire sonner les cloches"
+      ],
+      "story": "On me paie en croûtes de fromage pour tenir les lapins loin des rails. Aujourd’hui, un petit en ciré jaune me propose un poste de conducteur.",
+      "ending": "Les musiciens accourent, leurs étuis battent leurs mollets. La grande sœur du petit arrive la dernière. Je reconnais l’odeur du pain d’Alma.",
+      "alternate": "Le chef de gare répond avec son sifflet. Il me coiffe de sa casquette et fait monter le petit et sa sœur. Je porte déjà la queue très haut.",
+      "seed": 1533,
+      "difficulty": 2,
+      "finaleTitles": [
+        "Les étuis en cavale",
+        "La casquette du chef"
+      ]
+    },
+    {
+      "rules": {
+        "tempo": 94,
+        "tracks": "UDDUUDUDU",
+        "instruments": "102"
+      },
+      "id": "beat",
+      "title": "Le train des dimanches",
+      "place": "La ligne du Four",
+      "hero": "Roux",
+      "companion": "Lise",
+      "chapters": [
+        "Prendre le rythme du train",
+        "Aiguiller le train vers le duo",
+        "Réunir les trois instruments"
+      ],
+      "story": "Roux, le renard du chef de gare, saute aux commandes. À chaque arrêt, il faut prendre un musicien. Le géant ne sort que pour les concerts.",
+      "ending": "Au terminus, une oreille de bronze se colle à la voie. Le géant chante. « Dors, mon petit Basile. » Mon frère me lâche la main et court vers lui.",
+      "seed": 5479
+    },
+    {
+      "stop": {
+        "biome": "forest",
+        "variant": "memory",
+        "item": "cale en bois",
+        "request": "Vite, les cales ! Aide-moi à bloquer les roues avant que tout ça dévale la pente derrière ton frère.",
+        "optionA": "Alertons les voisins",
+        "optionB": "Appelons Basile",
+        "replyA": "Tout le monde connaît ton frère. On va te le retrouver.",
+        "replyB": "Donne-lui votre signal. Il reconnaîtra ton appel entre tous.",
+        "treasure": "Craie de tailleur",
+        "secret": "Papa nous mesure sur le chambranle. Basile y a marqué ma taille les jours où je le porte sur mes épaules."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "À la poursuite du jaune",
+      "place": "Les venelles du viaduc",
+      "hero": "Lise",
+      "kind": "keeper",
+      "companion": "Ida",
+      "color": "#fa9045",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Ida",
+        "Mémoriser la suite",
+        "Faire sonner les cloches"
+      ],
+      "story": "Basile a filé entre les maisons. Le sol tremble à chaque pas du géant. Ida retient à bout de bras un râtelier de bicyclettes.",
+      "ending": "Les portes s’ouvrent. De seuil en seuil, on me crie la même chose. « Le petit en jaune ? Tout droit, au pont ! »",
+      "alternate": "Derrière les dernières maisons, un sifflement de travers me répond. Basile a toujours un peu de mal avec la dent qui lui manque. Il est au pont.",
+      "seed": 1882,
+      "difficulty": 2,
+      "finaleTitles": [
+        "De porte en porte",
+        "La dent de lait"
+      ]
+    },
+    {
+      "id": "fold",
+      "title": "La manche de Basile",
+      "place": "Le viaduc plié",
+      "hero": "Lise",
+      "companion": "Basile",
+      "chapters": [
+        "Fixer la première arche",
+        "Raccorder la seconde arche",
+        "Rétablir le passage du pont"
+      ],
+      "story": "Sous le poids du géant, le pont se replie comme un mètre de menuisier. De l’autre côté, j’aperçois la manche jaune de Basile au bord du vide.",
+      "ending": "Je serre contre moi un ciré vide. Du fond du ravin monte un aboiement de renard. Roux gratte la glace d’un jardin où flotte une petite botte.",
+      "seed": 6311
+    },
+    {
+      "stop": {
+        "biome": "snow",
+        "variant": "relay",
+        "item": "clé de serre",
+        "request": "Roux, aide-moi à retrouver les clés dans la neige. On les essaiera dès que les cloches auront fait tomber le givre.",
+        "optionA": "Secouons la porte",
+        "optionB": "Faisons vibrer le verre",
+        "replyA": "Je tiens la poignée. Dès que ça bouge, faufile-toi.",
+        "replyB": "Doucement, pour que ça chante sans casser.",
+        "treasure": "Moufle de laine",
+        "secret": "Le petit m’en avait fait sentir une pareille dans le train. Il voulait savoir si les renards aiment la cannelle."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "Le nez dans la neige",
+      "place": "Le hameau des Serres",
+      "hero": "Roux",
+      "kind": "fox",
+      "companion": "Lise",
+      "color": "#ec7331",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Lise",
+        "Livrer aux sanctuaires",
+        "Faire sonner les cloches"
+      ],
+      "story": "La grande sœur m’a rejoint par le sentier des chèvres. J’ai beau gratter, la porte du jardin ne bouge pas. Il gèle jusqu’au bout de mes moustaches.",
+      "ending": "Le loquet saute. Lise passe son écharpe autour de mon cou. Je me glisse par la fente. Une odeur de pain et de laine mouillée me prend au nez.",
+      "alternate": "Un carreau pivote au ras du sol. Lise le cale avec la botte du petit. Je rentre le ventre et passe. Derrière la vitre, j’entends respirer.",
+      "seed": 2231,
+      "difficulty": 2,
+      "finaleTitles": [
+        "L’écharpe de Lise",
+        "Tout juste la place"
+      ]
+    },
+    {
+      "id": "bloom",
+      "title": "Le jardin sous les rails",
+      "place": "Les serres de givre",
+      "hero": "Roux",
+      "companion": "Basile",
+      "chapters": [
+        "Fleurir les feuilles libres",
+        "Traverser les lys sans recouper",
+        "Finir seul ou à deux"
+      ],
+      "story": "Basile dort au milieu des feuilles gelées. Partout où Roux pose la patte, une fleur perce la glace. Il faudra les faire éclore jusqu’à la dernière.",
+      "ending": "Roux ramène Basile sur son dos. Dans la poche de sa veste, le renard a glissé un portrait de maman en bleu de travail, à cheval sur le cœur du géant.",
+      "alternate": "Basile et Roux tirent ensemble sur une racine. Il en sort une plaque de cuivre. « Cœur du géant. Construit par Jeanne Solal. » Le nom de maman.",
+      "seed": 7207,
+      "finaleTitles": [
+        "La poche de Roux",
+        "Le nœud des racines"
+      ]
+    },
+    {
+      "stop": {
+        "biome": "dusk",
+        "variant": "duet",
+        "item": "balancier",
+        "request": "Aide-moi à raccrocher les balanciers tombés pendant les secousses. On va faire parler ces pendules.",
+        "optionA": "Faisons sonner midi",
+        "optionB": "Remontons le temps",
+        "replyA": "Ça devrait faire sortir les horlogers de chez eux.",
+        "replyB": "Comme quand maman nous laissait tourner les aiguilles à la main.",
+        "treasure": "Chausson à carreaux",
+        "secret": "La gardienne l’a tricoté pour son fils. Il a grandi si vite qu’elle n’a jamais eu le temps de faire l’autre."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "Les heures de Jeanne",
+      "place": "La cour des Horlogers",
+      "hero": "Basile",
+      "kind": "keeper",
+      "companion": "Lise",
+      "color": "#ffbe38",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Lise",
+        "Préparer le duo",
+        "Faire sonner les cloches"
+      ],
+      "story": "Je marche avec une botte et un chausson prêté par la gardienne des serres. Lise cherche le nom de maman sur les portes des ateliers.",
+      "ending": "Les horloges sonnent midi en plein soir. Un vieux monsieur en chemise ouvre ses volets. « Jeanne travaillait sous la gare. Prenez ma lampe. »",
+      "alternate": "Les aiguilles tournent à l’envers et s’arrêtent toutes dans la même direction. Au bout de la rue, sous la gare, une enseigne porte notre nom.",
+      "seed": 2580,
+      "difficulty": 2,
+      "finaleTitles": [
+        "Midi en chemise",
+        "Les aiguilles du retour"
+      ]
+    },
+    {
+      "id": "reef",
+      "title": "Le métier de maman",
+      "place": "L’atelier des fonds blancs",
+      "hero": "Lise",
+      "companion": "Basile",
+      "chapters": [
+        "Renvoyer les premiers tirs",
+        "Briser les mailles du filet",
+        "Guider les tortues au refuge"
+      ],
+      "story": "Papa disait que maman réparait des montres. Son atelier est sous la gare, par six mètres de fond. Deux tortues se débattent dans les filets de la porte.",
+      "ending": "Sous une tortue, un cahier ciré. « En cas de naufrage, mon géant prendra pour une nuit les souvenirs de la mer. Les familles pourront dormir. »",
+      "seed": 8171
+    },
+    {
+      "stop": {
+        "biome": "bay",
+        "variant": "courier",
+        "item": "bobine",
+        "request": "Suie, rapporte-moi les bobines que ton petit a fait rouler. Regarde, il a laissé un fil derrière lui.",
+        "optionA": "Appeler les marchands",
+        "optionB": "Annoncer le dîner",
+        "replyA": "Je reconnais bien ton miaulement des grands jours.",
+        "replyB": "Je bats le rappel avec ma louche. À toi les cloches.",
+        "treasure": "Boule de papier",
+        "secret": "La première proie de Puce. J’ai dû faire semblant de la manger pendant qu’il me regardait, tout fier."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "Le goût du papier",
+      "place": "Le marché aux poissons",
+      "hero": "Suie",
+      "kind": "cat",
+      "companion": "Alma",
+      "color": "#c48b68",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Alma",
+        "Retrouver les objets",
+        "Faire sonner les cloches"
+      ],
+      "story": "Je fais ma tournée des étals. Mon petit Puce devrait me suivre, la queue bien droite. À sa place, je trouve des miettes de papier entre les pavés.",
+      "ending": "Les marchands soulèvent les stores. Une petite patte tachée d’encre disparaît par-dessus la toile rayée. Je prends mon élan.",
+      "alternate": "Au signal du dîner, Puce miaule à travers sa bouchée. Le son vient de bien au-dessus de mes oreilles. Je lève les yeux vers les cheminées.",
+      "seed": 2929,
+      "difficulty": 3,
+      "finaleTitles": [
+        "La toile rayée",
+        "La bouche pleine"
+      ]
+    },
+    {
+      "id": "moon",
+      "title": "Le voleur de papier",
+      "place": "Les ardoises de la rue Haute",
+      "hero": "Suie",
+      "companion": "Puce",
+      "chapters": [
+        "Rallumer les lanternes du toit",
+        "Garder des étoiles en chemin",
+        "Ramener Puce au refuge"
+      ],
+      "story": "Une page manque au cahier. En haut de la gouttière, un chaton la mâchonne. Sa mère, Suie, bondit sur les ardoises. La nuit a éteint les lanternes.",
+      "ending": "Puce recrache la page sur mon lit. « Au matin, chanter le dernier couplet pour tout leur rendre. » Le papier gondolé porte une seconde écriture.",
+      "seed": 9157
+    },
+    {
+      "stop": {
+        "biome": "snow",
+        "variant": "memory",
+        "item": "enveloppe",
+        "request": "Le sac est troué, Lise. Aide-moi à récupérer les enveloppes avant que les adresses s’effacent.",
+        "optionA": "Rappeler la factrice",
+        "optionB": "Réunir les familles",
+        "replyA": "Elle ne doit pas être loin. J’entends son trousseau qui tinte.",
+        "replyB": "Tu verras, les gens reconnaissent leur courrier rien qu’à la couleur.",
+        "treasure": "Timbre à la baleine",
+        "secret": "Papa dessinait des bulles autour de la baleine. On y écrivait ce qu’on n’osait pas dire dans la lettre."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "La dernière tournée",
+      "place": "Le col des Facteurs",
+      "hero": "Lise",
+      "kind": "keeper",
+      "companion": "Basile",
+      "color": "#f39347",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Basile",
+        "Mémoriser la suite",
+        "Faire sonner les cloches"
+      ],
+      "story": "La page du cahier dans la main, je grimpe vers le poste de secours. Basile traîne derrière moi un sac de courrier trouvé sous un banc.",
+      "ending": "La factrice reprend son sac. Elle me laisse une enveloppe adressée à maman. Les J descendent très bas, comme sur la page du cahier.",
+      "alternate": "Chaque famille vient chercher son courrier. Il reste une lettre pour nous, écrite de la grande écriture penchée qui court au bas de la page.",
+      "seed": 3278,
+      "difficulty": 3,
+      "finaleTitles": [
+        "La boucle du J",
+        "Poste restante"
+      ]
+    },
+    {
+      "rules": {
+        "grip": 7,
+        "coil": 3,
+        "frequency": -4
+      },
+      "id": "fog",
+      "title": "Celui qui tenait les ciseaux",
+      "place": "Le poste de la Haute-Corniche",
+      "hero": "Lise",
+      "companion": "Papa",
+      "chapters": [
+        "Alimenter le poste de secours",
+        "Trouver la fréquence de papa",
+        "Guider les secours vers papa"
+      ],
+      "story": "« Encore une nuit, Jeanne. » C’est l’écriture de papa. Il est remonté chercher les derniers voisins. Sa cabine pend dans le brouillard. Je saisis le micro.",
+      "ending": "Papa sort ses ciseaux de couture. « Hier, après l’enterrement, j’ai coupé la chanson. J’avais peur de vous dire chaque matin que maman s’était noyée. »",
+      "seed": 10223
+    },
+    {
+      "stop": {
+        "biome": "forest",
+        "variant": "relay",
+        "item": "dé à coudre",
+        "request": "Basile, aide-moi à retrouver mes dés à coudre. J’ai les mains qui tremblent et j’ai renversé ma trousse.",
+        "optionA": "Apprends-moi à coudre",
+        "optionB": "Regarde ma manche",
+        "replyA": "D’accord. On va prendre le tempo des cloches, comme faisait ta maman.",
+        "replyB": "Je vois ça. Écoute, c’est bientôt la fin du jour. On va faire au plus simple.",
+        "treasure": "Bouton de nacre",
+        "secret": "Quand je perdais un bouton, papa en cousait un autre dans ma poche. « Pour la prochaine fois. »"
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "Les mains occupées",
+      "place": "La place des Tisserands",
+      "hero": "Basile",
+      "kind": "keeper",
+      "companion": "Papa",
+      "color": "#fabb36",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Papa",
+        "Livrer aux sanctuaires",
+        "Faire sonner les cloches"
+      ],
+      "story": "On redescend sans parler. Papa a gardé ses ciseaux dans la main. Je voudrais la lui prendre mais j’ai peur de me couper.",
+      "ending": "Papa pose les ciseaux, guide ma main pour le point arrière. Sous nos doigts, dans la doublure de son manteau, un papier craque.",
+      "alternate": "Papa range les ciseaux. « Ta manche attendra, mon grand. » Il me prend par la main et nous montre une couture dans son manteau.",
+      "seed": 3627,
+      "difficulty": 3,
+      "finaleTitles": [
+        "Le point arrière",
+        "La manche à reprendre"
+      ]
+    },
+    {
+      "rules": {
+        "wind": 2
+      },
+      "id": "soar",
+      "title": "Dans la doublure",
+      "place": "La baie des couturières",
+      "hero": "Lise",
+      "companion": "Papa",
+      "chapters": [
+        "Traverser les arches en vol",
+        "Viser le port ou le bac",
+        "Confier les quatre notes"
+      ],
+      "story": "Papa découd la doublure de son manteau. Quatre notes sur un carré de papier, tout contre son cœur. Il faut que le géant les entende avant la nuit.",
+      "ending": "On roule le piano jusqu’au bord de l’eau. Aux quatre notes, le géant ouvre la bouche. Des milliers de voix d’enfants s’échappent du four allumé.",
+      "alternate": "Les violonistes du bac jouent debout sur les bancs. Le géant pose la joue sur le pont. Dans sa gorge, un four rouge aspire déjà nos voix.",
+      "seed": 11083,
+      "finaleTitles": [
+        "Les cordes du port",
+        "À hauteur de joue"
+      ]
+    },
+    {
+      "stop": {
+        "biome": "dusk",
+        "variant": "duet",
+        "item": "lettre de bronze",
+        "request": "Lise, aide-moi à ramasser les lettres tombées de sa poitrine. Il doit bien avoir un nom, lui aussi.",
+        "optionA": "Appelons tout le monde",
+        "optionB": "Saluons le géant",
+        "replyA": "Qu’ils nous entendent. J’ai un peu moins peur quand ils sont là.",
+        "replyB": "Je vais lui garder le bout croustillant. C’est celui que je préfère.",
+        "treasure": "Petit couteau d’Alma",
+        "secret": "Alma grave les initiales avant la cuisson. Elle dit que les noms aussi ont besoin de place pour grandir."
+      },
+      "carry": true,
+      "id": "escale",
+      "title": "La part du géant",
+      "place": "Les marches du Grand Four",
+      "hero": "Lise",
+      "kind": "mechanic",
+      "companion": "Basile",
+      "color": "#f27c40",
+      "gear": [
+        "Carnet",
+        "Boussole",
+        "Diapason"
+      ],
+      "trait": "agile",
+      "chapters": [
+        "Retrouver Basile",
+        "Préparer le duo",
+        "Faire sonner les cloches"
+      ],
+      "story": "Au pied du géant, on entend les voix à travers la pierre. Basile sort le reste du pain d’Alma. Il suit du doigt les entailles dans la croûte.",
+      "ending": "Je partage le pain entre les voisins. Quand je me retourne, ils sont tous là, un peu de mie au creux de la main, à attendre qu’on revienne.",
+      "alternate": "Basile dépose le croûton sur la paume de bronze. Les doigts se replient avec une précaution infinie. Il nous reste à monter jusqu’au cœur.",
+      "seed": 3976,
+      "difficulty": 3,
+      "finaleTitles": [
+        "La mie dans la main",
+        "Le poing refermé"
+      ]
+    },
+    {
+      "id": "forge",
+      "title": "Le matin de Jeanne",
+      "place": "La poitrine du géant",
+      "hero": "Lise",
+      "companion": "Veilleur",
+      "chapters": [
+        "Repousser les scarabées",
+        "Ouvrir les quatre verrous",
+        "Briser ou sauver Veilleur"
+      ],
+      "story": "Sur le bronze brûlant, maman a gravé son nom à lui, Veilleur. Basile me tend le marteau. « Si tu le casses, Lise, qui se souviendra de lui ? »",
+      "ending": "Le bronze se fend. La mer nous revient d’un coup, et le naufrage aussi. Sur la tombe de maman, Basile pose une oreille du géant. On lui raconte tout.",
+      "alternate": "À la quatrième note, Veilleur ferme le four. On se souvient du naufrage. Papa pleure enfin. Tous les matins depuis, le géant nous lit la marée.",
+      "seed": 12149,
+      "finaleTitles": [
+        "Un morceau de bronze",
+        "La voix du matin"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket 01 · Pocket Studio</title>
+<style>@font-face{font-family:DM;src:url(data:font/woff2;base64,@@font@@) format('woff2');font-weight:100 1000}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#252528;--accent:#fe5e19;--line:#302b2426;--pad:clamp(16px,4vw,82px);--paper:#f5f3ed}
+body{margin:0;color:var(--ink);font:500 15px/1.35 DM,Arial,sans-serif;letter-spacing:-.02em;background:var(--paper)}
+button{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible, [tabindex]:focus-visible{outline:3px solid #e65311;outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}
+.switch{background:#e5e3db;border:1px solid #28232013;gap:2px;border-radius:13px;padding:4px;box-shadow:0 1px 5px #4f412607 inset}
+.switch button{padding:10px 19px;font-size:14px;min-width:84px;min-height:40px;font-weight:675;border-radius:9px;color:#625f5a;line-height:1}
+.switch button:is(:hover,:focus-visible){color:#111}
+.switch button[aria-pressed=true]{color:#252527;background:#fffefa;box-shadow:0 2px 6px #322b1c21,0 0 0 1px #322b1c0c}
+html,body{height:100%;margin:0;overscroll-behavior:none;overflow:hidden}body{display:grid;grid-template-columns:minmax(0,1fr) 74px;min-height:100svh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(ellipse at 34% 31%,#fdfcf9 4%,#e6e3db 75%,#dad7cf)}
+#stage{position:relative;display:grid;place-items:center;isolation:isolate;overflow:visible;min-height:0}
+body:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><filter id="t"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3"/></filter><rect width="100%" height="100%" filter="url(%23t)"/></svg>')}
+.unit{width:1760px;height:1120px;position:absolute;transform-origin:center;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,.01));user-select:none;touch-action:none}
+.shell{position:absolute;width:100%;height:100%;inset:0;filter:drop-shadow(7px 15px 11px #27251e21) drop-shadow(30px 65px 48px #302c234b)}
+.plane{position:absolute;transform-origin:0 0;left:0;top:0;width:0;height:0}
+.screen{position:absolute;left:-488px;top:-296px;width:976px;height:592px;background:#14141a;border:0;border-radius:48px;overflow:hidden;box-shadow:0 0 0 2px #1918113d}
+.screen:after{content:'';position:absolute;inset:0;box-shadow:inset 4px 8px 8px #00000064,inset 0 0 0 6px #16171933;pointer-events:none;border-radius:48px}
+iframe{position:absolute;width:976px;height:610px;display:block;border:none;background:#19191d;transform:scale(.97049180328);transform-origin:center top;left:0;top:0;border-radius:36px}
+.trigger,.axis{position:absolute;display:grid;place-items:center;touch-action:none;user-select:none}
+.trigger{width:152px;height:146px;border-radius:45%}
+.axis{left:-724px;top:-140px;width:236px;height:280px;cursor:grab}
+.axis:active{cursor:grabbing}
+.trigger.A{left:517px;top:1px}
+.trigger.B{left:543px;top:-147px}
+.key{width:112px;height:112px;border-radius:100%;display:grid;place-items:center;background:linear-gradient(145deg,#64636a,#343439 52%,#25252a);color:#e6dfd0;font-size:39px;font-weight:780;line-height:1;text-shadow:0 2px 2px #0007;box-shadow:inset 3px 4px 3px #ffffff38,inset -4px -6px 6px #0002,-2px 3px #29292a,-4px 7px #202024,-7px 10px 8px #241e1855,4px 16px 14px #2b251e63;border:1px solid #0001}
+.trigger.A .key{background:linear-gradient(145deg,#ff985b,#ff5e19 50%,#f74b10);color:#57260f;box-shadow:inset 3px 4px 4px #ffffff80,inset -3px -5px 5px #601d0c20,-2px 3px #bf3d0c,-4px 7px #9f300e,-7px 10px 8px #241e1855,4px 16px 14px #2b251e63;text-shadow:0 1px 1px #ffcf9077}
+.trigger.on .key{transform:translate(-2px,6px);filter:brightness(.93);box-shadow:inset 1px 2px 10px #0003,0 2px 4px #2002}
+.axis>*{pointer-events:none}
+.well{width:186px;height:186px;border-radius:50%;position:relative;background:radial-gradient(circle,#3c3b3e 25%,#28272b 52%,#16161a 62%,#242126 63%,#ff651f 64%,#fd6528 68%,#af481c 70%,#372521 71%);box-shadow:inset 1px 3px 6px #1e130a77,0 3px 1px #fff8,0 -2px 2px #27190e88}
+.knob{position:absolute;left:25px;top:25px;width:136px;height:136px;border-radius:50%;background:repeating-conic-gradient(#28292c 0 1deg,#454649 1deg 2deg,#2c2d30 2deg 3deg);transform:translate(calc(var(--dx,0px) + 0px),calc(var(--dy,0px) + 0px));box-shadow:inset 3px 2px 5px #fffa,inset -3px -6px 5px #11121688,-2px 2px #202124,-4px 5px #121316,-5px 8px #17181a,-6px 10px #101114,0px 14px 13px #0008,1px 19px 15px #1415186b}
+.knob:before{content:'';display:block;position:absolute;inset:6px;border-radius:inherit;background:radial-gradient(ellipse at 62% 83%,#464649,#2c2d30 58%,#191a1c 76%,#4a4b50 77%,#333438 91%);border:1px solid #29282b;box-shadow:0 0 0 3px #313134,0 1px 3px #ffffff4d,inset 4px 6px 9px #07070745,inset -5px -5px 4px #ffffff10}
+.knob:after{content:'';display:block;position:absolute;inset:15px;border-radius:inherit;box-shadow:inset 1px 3px 3px #000a,inset -1px -2px 2px #fff2;background:radial-gradient(circle,#1919194f 1px,transparent 1.8px) 0 0/6px 6px}
+.cross{position:relative;width:160px;height:160px;filter:drop-shadow(-3px 7px 1px #202023) drop-shadow(2px 8px 7px #281f1666)}
+.cross:before,.cross:after{content:'';position:absolute;left:53px;top:0;width:54px;height:160px;background:linear-gradient(#59595c,#39393c 28%,#38383d 65%,#28282d);border-radius:8px;box-shadow:inset 0 3px 3px #fff3,inset -1px -2px 3px #1515176b}
+.cross:after{top:53px;left:0;width:160px;height:54px;background:linear-gradient(90deg,#47474c,#39393c 28%,#38383d 65%,#28282d);box-shadow:none}
+.cross i{position:absolute;left:75px;top:13px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #aaa8a3;display:block;z-index:2;transform-origin:5px 67px}
+.cross i:nth-child(2){transform:rotate(90deg)}.cross i:nth-child(3){transform:rotate(180deg)}.cross i:nth-child(4){transform:rotate(270deg)}
+.cross i.on{border-bottom-color:#fd861e}
+.analog .cross,.digital .well,[hidden]{display:none!important}
+#rail{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:4px 10px 4px 0}
+#rail button,#close{display:flex;align-items:center;gap:8px;justify-content:center;background:#f7f6f1;border:1px solid #2e2f3021;border-radius:50%;width:48px;height:48px;color:var(--ink);box-shadow:0 2px 6px #352d2012}
+#rail button:hover,#close:hover{background:#fff}
+#rail #start{background:#232326;color:#fff}
+#rail #start:disabled{opacity:.42}
+#rail svg,#close svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#rail #start svg{width:19px;height:19px;fill:currentColor;stroke:none}
+#rail button span,#rail .hint,#portrait{display:none}
+#rail button span{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#readout{width:40px;height:40px;border-radius:50%;border:1px solid #24242760;background:linear-gradient(90deg,transparent 49%,var(--line) 49%,var(--line) 51%,transparent 51%),linear-gradient(0deg,transparent 49%,var(--line) 49%,var(--line) 51%,transparent 51%);display:grid;place-items:center}
+#readout b{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 1px 3px #66311436}
+#panel{color:inherit;width:min(404px,94vw);max-height:90dvh;padding:21px 23px 24px;border:1px solid #fff9;border-radius:24px;background:#faf9f4;box-shadow:0 24px 80px #1817073f;overscroll-behavior:contain}
+#panel::backdrop{background:#14131d6b;backdrop-filter:blur(8px)}
+#panel header,.brand,.switch{display:flex;align-items:center}
+#panel header{justify-content:space-between;margin-bottom:20px}
+.brand{font-size:23px;letter-spacing:-.055em;font-weight:840;gap:10px}
+.brand svg{height:32px;width:32px}
+#close{height:40px;width:40px}
+#panel h2{font-size:17px;font-weight:730;margin:18px 0 7px;letter-spacing:-.02em}
+#panel p{font-size:14px;line-height:1.5;color:#47433f;margin:6px 0}
+#panel .note{font-size:12px;margin:17px 0 0;color:#6b6259}
+.switch button{flex:1;min-width:0;padding:10px 3px}
+#panel .switch button:nth-child(2){flex:1.19}
+@media(max-aspect-ratio:6/5) and (min-height:520px){
+ body{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+ #rail{flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;padding:14px 12px 20px}
+ #rail button{width:auto;border-radius:25px;padding:0 16px;font-size:14px;font-weight:670}#rail button span{display:inline}
+}
+@media(max-aspect-ratio:4/5){
+ body{align-content:center;grid-template-rows:auto min(67vw,68dvh) auto}
+ #portrait{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;letter-spacing:-.045em;font-weight:800;padding:0 12px clamp(17px,5vh,48px)}
+ #portrait svg{width:28px;height:28px}
+ #rail button span{max-width:78px}
+ #rail{padding:10px 7px 0;gap:9px}
+ #rail button{padding:0 12px;font-size:13px}
+ #rail .hint{display:block;width:100%;text-align:center;font-size:14px;max-width:330px;margin:8px max(0px,calc(50% - 166px));padding:0 10px;color:#4f4a44}
+}
+@media(max-width:700px){
+ .trigger{width:248px;height:228px;justify-content:start;align-content:normal;border-radius:20px}
+ .trigger.A{left:488px;top:0;align-items:start;padding:17.6px 0 0 49.2px}
+ .trigger.B{left:488px;top:-228px;align-items:end;padding:0 0 17.6px 74.8px}
+}
+@media(max-height:520px) and (orientation:landscape){body{grid-template-columns:minmax(0,1fr) 58px;grid-template-rows:100%}#rail{padding:4px 5px 4px 0;flex-direction:column}#rail button{padding:0;border-radius:50%;width:44px;height:44px}#rail button span{display:none}}</style></head>
+<body>
+<div id="portrait" aria-hidden="true">@@logo@@ Pocket Studio</div>
+<main id="stage"><div class="unit analog" id="live">
+<img alt="" class="shell" draggable="false"><div class="plane">
+<div class="screen"><iframe title="Jeu Pocket" allow="gamepad; autoplay"></iframe></div>
+<div class="axis" tabindex="0" role="group" aria-label="Direction avec le doigt, la souris ou les flèches"><div class="well"><div class="knob"></div></div><div class="cross"><i></i><i></i><i></i><i></i></div></div>
+<button class="trigger A" aria-label="A" data-btn="0"><b class="key">A</b></button>
+<button class="trigger B" aria-label="B" data-btn="1"><b class="key">B</b></button>
+</div></div></main>
+<nav id="rail" aria-label="Console">
+<button id="options" aria-label="Réglages et commandes" title="Réglages et commandes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span>Réglages</span></button>
+<div id="readout" title="Position de la commande" aria-hidden="true"><b></b></div>
+<button id="start" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 21 12 5 21Z"/></svg><span>Jouer</span></button>
+<div class="hint">Tourne ton téléphone pour agrandir la console.</div>
+</nav>
+<dialog id="panel" aria-labelledby="brand"><header><b class="brand" id="brand">@@logo@@ Pocket Studio</b>
+<button id="close" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg></button></header>
+<h2>Commande gauche</h2>
+<div class="switch" role="group" aria-label="Commande gauche"><button data-mode="analog" aria-pressed="true">Joystick</button><button data-mode="digital" aria-pressed="false">Croix</button></div>
+<h2>Angle de vue</h2>
+<div class="switch" role="group" aria-label="Angle de vue"><button data-pos="face" aria-pressed="true">Face</button><button data-pos="trois" aria-pressed="false">Trois quarts</button><button data-pos="profil" aria-pressed="false">Profil</button></div>
+<h2>Comment jouer</h2>
+<p>À l’accueil, va à gauche ou à droite pour choisir un jeu. Appuie sur A pour le lancer. En pause, A reprend la partie et B revient au menu. Si deux chemins s’ouvrent après une victoire, A choisit le premier et B le second.</p>
+<p>Utilise les flèches pour te déplacer, Z ou Espace pour A et X pour B. Entrée démarre le jeu, P ou Échap le met en pause.</p>
+<p class="note">Pocket 01 · Maquette interactive de la console</p>
+</dialog>
+<script>@@data@@</script><script>@@input@@</script>
+<template id="licences">@@licenses@@</template></body></html>

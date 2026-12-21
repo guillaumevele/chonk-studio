@@ -1,0 +1,45 @@
+import {chromium} from 'playwright';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {readFileSync as read} from 'node:fs';
+import assert from 'node:assert/strict';
+const url=pathToFileURL(resolve(process.argv[2],'Pocket-Studio.html')).href;
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const errors=[];
+try{
+ const page=await browser.newPage({offline:true,viewport:{width:1366,height:900}});
+ page.setDefaultTimeout(15000);
+ page.on('pageerror',e=>errors.push(String(e)));
+ page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
+ const recipe=async()=>{
+  const [d]=await Promise.all([page.waitForEvent('download'),page.click('#recipe')]);
+  return JSON.parse(read(await d.path()));
+ };
+ const data=p=>({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(p))});
+ await page.goto(url+'#race');
+ await page.frameLocator('#preview').locator('#go:enabled').waitFor();
+ assert.equal(await page.inputValue('#title'),'La corniche des mandarines');
+ await page.fill('#title','La dernière côte');await page.selectOption('#value','3');
+ const p=await recipe();assert.equal(p.missions[0].rules.turbo,3);
+ await page.click('[data-id="village"]');await page.selectOption('#value','1');
+ await page.click('#saves');
+ await page.setInputFiles('#upload',data({...p,name:'</script>'}));
+ await page.waitForSelector('#importNote.error');
+ assert.equal(await page.inputValue('#title'),'Les voisins de la Roseraie');
+ await page.setInputFiles('#upload',data(p));await page.waitForSelector('#library',{state:'hidden'});
+ assert.deepEqual(await recipe(),p);
+ await page.click('#save');
+ await page.selectOption('#value','1');await page.click('#save');await page.click('#saves');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.click('#pack')]);
+ const packed=JSON.parse(read(await download.path(),'utf8').match(/id="project"[^>]+>(.*?)<\/script>/s)[1]);
+ assert.deepEqual(packed.games.map(g=>g.rules.turbo),[1,3]);
+ await page.click('[data-id="village"]');assert.equal(await page.inputValue('#value'),'1');
+ await page.goto(url+'#escale');await page.click('#stopBox summary');
+ await page.selectOption('#weather','clear');
+ const q=await recipe();assert.equal(q.missions[0].stop.weather,'clear');
+ await page.click('[data-id="swim"]');await page.click('#saves');
+ await page.setInputFiles('#upload',data(q));await page.waitForSelector('#library',{state:'hidden'});
+ assert.deepEqual(await recipe(),q);
+ assert.deepEqual(errors,[]);
+ console.log('OK liens directs, rejet, réouverture, brouillon et deux JSON identiques.');
+}finally{await browser.close()}

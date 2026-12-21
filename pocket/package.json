@@ -1,0 +1,25 @@
+{
+  "name": "pocket-studio",
+  "version": "1.0.0",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/fraunces": "5.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "esbuild": "0.28.2",
+    "playwright": "^1.66.1",
+    "three": "0.187.0",
+    "zod": "^4.6.7"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/univers.js",
+    "studio:offline": "node atelier-v.mjs",
+    "test": "node maisons7.mjs && node variantes7.mjs && node reglages7.mjs && node test-transfert.mjs && node endurance.mjs village race swim brawl pulse && node seeds6.mjs",
+    "test:studio": "node atelier-v.mjs && node reouvrir7.mjs . && node test-atelier.mjs ."
+  }
+}

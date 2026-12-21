@@ -1,14 +1,28 @@
-# Chonk Studio
+# Pocket Studio
 
-**[Jouer et créer en ligne](https://guillaumevele.github.io/chonk-studio/?lang=fr)** · **[Télécharger le ZIP](https://github.com/guillaumevele/chonk-studio/archive/refs/heads/main.zip)** · [Connecter un agent](#branchement-du-client) · [English](README.md)
+**[Créer un jeu](https://guillaumevele.github.io/chonk-studio/pocket/#village)** · **[Jouer sur Pocket 01](https://guillaumevele.github.io/chonk-studio/pocket/stick.html)** · [Campagne de 24 chapitres](https://guillaumevele.github.io/chonk-studio/pocket/ville.html) · [Guide du MCP](pocket/README.md) · [English](README.md)
 
-**Crée une cartouche à partir d’une idée.** Chonk Studio réunit un serveur MCP local et un atelier hors ligne pour la console Le Chonk. Décris un personnage et son défi, teste le parcours et partage le jeu dans un seul fichier HTML.
+**Une console, autant de cartouches que tu veux.** Choisis un des dix jeux de départ, règle la force du courant ou la durée du turbo, puis écris deux fins. Emporte chaque jeu dans un seul fichier HTML jouable hors ligne.
 
-Joue sur la console 3D, décris un nouveau jeu et ajoute-le à ta collection. Chaque cartouche garde la coque et la breloque de ta console. Le volet **Fabriquer** rassemble les prototypes à imprimer.
+[Course](https://guillaumevele.github.io/chonk-studio/pocket/#race) · [Village](https://guillaumevele.github.io/chonk-studio/pocket/#village) · [Plongée](https://guillaumevele.github.io/chonk-studio/pocket/#swim) · [Bagarre](https://guillaumevele.github.io/chonk-studio/pocket/#brawl) · [Tir](https://guillaumevele.github.io/chonk-studio/pocket/#pulse)
+
+<p align="center"><a href="https://guillaumevele.github.io/chonk-studio/pocket/pocket.mp4"><img src="docs/pocket/pocket.gif" width="640" alt="Un kart traverse la corniche, Lou rentre chez lui et une plongeuse libère une raie."></a></p>
+
+[Voir les cinq jeux avec le son · 15,5 s](https://guillaumevele.github.io/chonk-studio/pocket/pocket.mp4) · [Télécharger le projet](https://github.com/guillaumevele/chonk-studio/archive/refs/heads/main.zip)
+
+Le [serveur MCP de Pocket Studio](pocket/) permet de reprendre une création, de relier ses chapitres et de tester les embranchements avant l’export. La démo montre des parties pilotées dans un navigateur et une console virtuelle. Les commandes changent réellement le cours de la partie.
+
+## Chonk Studio et les premiers prototypes
+
+[Atelier de jeux de plateforme](https://guillaumevele.github.io/chonk-studio/?lang=fr) · [Préparer une coque](https://guillaumevele.github.io/chonk-studio/hardware/pocket/index.html?lang=fr) · [Connecter un agent à Chonk Studio](#branchement-du-client)
+
+<details><summary>Voir la première démo</summary>
 
 <p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="Quatre jeux Chonk Studio, des anneaux d’Orbite aux toits de Neon Pier"></a></p>
 
 [Télécharger la démo en anglais avec le son · 17 s](https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4)
+
+</details>
 
 **Essaie les quatre jeux.** Décompresse le projet, ouvre une cartouche dans ton navigateur et appuie sur Entrée ou touche A. Aucun serveur requis.
 

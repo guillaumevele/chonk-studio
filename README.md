@@ -1,14 +1,28 @@
-# Chonk Studio
+# Pocket Studio
 
-**[Play and create in your browser](https://guillaumevele.github.io/chonk-studio/)** · **[Download the ZIP](https://github.com/guillaumevele/chonk-studio/archive/refs/heads/main.zip)** · [Connect an agent](docs/CONNECTION.md) · [Français](README.fr.md)
+**[Make a game](https://guillaumevele.github.io/chonk-studio/pocket/#village)** · **[Play on Pocket 01](https://guillaumevele.github.io/chonk-studio/pocket/stick.html)** · [24-chapter story](https://guillaumevele.github.io/chonk-studio/pocket/ville.html) · [MCP guide](pocket/README.md) · [Français](README.fr.md)
 
-**Turn an idea into a pocket platformer.** Chonk Studio is a local MCP server and an offline workshop for Le Chonk. Describe a character and a challenge, test the course, then share a single playable HTML file.
+**One handheld, as many cartridges as you can imagine.** Start with one of ten games, change how a current pulls a diver or how long a kart can boost, then write two endings. Export a single HTML file you can play offline.
 
-Play on the 3D console, describe your own game and add it to your library. Keep the same shell and charm across cartridges. Open **Build** for the printable prototypes.
+[Race](https://guillaumevele.github.io/chonk-studio/pocket/#race) · [Grow a garden](https://guillaumevele.github.io/chonk-studio/pocket/#village) · [Rescue a ray](https://guillaumevele.github.io/chonk-studio/pocket/#swim) · [Street brawl](https://guillaumevele.github.io/chonk-studio/pocket/#brawl) · [Arcade shooter](https://guillaumevele.github.io/chonk-studio/pocket/#pulse)
+
+<p align="center"><a href="https://guillaumevele.github.io/chonk-studio/pocket/pocket.mp4"><img src="docs/pocket/pocket.gif" width="640" alt="A kart on the coast, a gardener heading home and a diver freeing a ray."></a></p>
+
+[Watch five games with sound · 15.5 s](https://guillaumevele.github.io/chonk-studio/pocket/pocket.mp4) · [Download the project](https://github.com/guillaumevele/chonk-studio/archive/refs/heads/main.zip)
+
+Use the [Pocket Studio MCP server](pocket/) to revise an existing game, connect chapters and test branching stories before export. The clip shows automated playthroughs and a virtual console. The workshop and games currently use French.
+
+## Chonk Studio and the first prototypes
+
+[Platformer workshop](https://guillaumevele.github.io/chonk-studio/) · [Build a shell](https://guillaumevele.github.io/chonk-studio/hardware/pocket/index.html?lang=en) · [Connect an agent to Chonk Studio](docs/CONNECTION.md)
+
+<details><summary>Watch the original platformers</summary>
 
 <p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="docs/chonk-studio.gif" width="720" alt="Four Chonk Studio games in action, from the rings of Orbite to the rooftops of Neon Pier"></a></p>
 
 [Download the demo with sound · 17 seconds](https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4)
+
+</details>
 
 **Play all four games.** Unzip the project, open a cartridge in your browser and press Enter or tap A. No server needed.
 

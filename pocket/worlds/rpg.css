@@ -1,0 +1,181 @@
+#quest{position:absolute;inset:0;pointer-events:none;color:#fff9ed;font-size:20px;--panel:linear-gradient(120deg,#132139fa,#0a172efa)}
+#quest button{pointer-events:all;touch-action:manipulation}
+#quest .person{position:absolute;transform:translate(-50%,-100%);background:#101f36e8;gap:7px;line-height:1;height:34px;padding:4px 13px;font:800 16px DM;border-color:#fff5;box-shadow:0 2px 6px #0003}
+#quest .person:before{content:'';height:8px;width:8px;background:#64f0d7;transform:rotate(45deg);border-radius:1px}
+#quest .visited:before{background:#ffcd72;border-radius:6px}
+#quest .person.active{color:#172137;background:var(--gold);border-color:#fff9}
+#quest .active:before{background:#16233a}
+#quest #journal{position:absolute;left:20px;bottom:72px;font-size:18px;padding:9px 16px;background:#101e32eb;gap:10px}
+#quest svg{stroke-width:1.75}
+#quest .box{background:var(--panel);border-radius:24px;border:1px solid #fff3;box-shadow:0 16px 40px #05102252}
+#quest #words{position:absolute;bottom:25px;left:266px;right:26px;padding:25px 27px 22px}
+#quest #whoName{font:italic 800 36px/.99 Fraunces;letter-spacing:-.7px;color:var(--gold)}
+#quest #whoRole{font-weight:700;font-size:17px;margin-left:14px;color:#c4d2e7}
+#quest #line{font-size:23px;margin:14px 0 20px;line-height:1.31}
+#quest .row{display:flex;align-items:center;gap:10px}
+#quest #choices{display:grid;gap:9px}
+#quest #choices button{border-radius:14px;justify-content:flex-start;padding:11px 15px;font-size:19px;font-weight:700;text-align:left;overflow-wrap:anywhere}
+#quest .hot{background:var(--gold);color:#18233b}
+#quest .hot .key{background:#172137;color:#ffdd85}
+#quest .hot:hover{background:#ffe5a7}
+#quest #gain{color:#81e7cd;margin-bottom:18px;font-size:18px}
+#quest #pouch{position:absolute;inset:68px 70px auto;padding:24px 32px}
+#quest h3{margin:0;font:italic 800 38px/1 Fraunces;letter-spacing:-1px}
+#quest .cap{font:800 15px DM;text-transform:uppercase;letter-spacing:1.8px;color:#fadb8d}
+#quest #items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 22px}
+#quest .item{border-radius:17px;padding:14px;background:#fff1;border:1px solid #fff1;min-width:0}
+#quest .item svg{color:#ffdc81;width:32px;height:32px}
+#quest .item strong{display:block;font-size:19px;margin:7px 0 4px;overflow-wrap:anywhere}
+#quest .item small,#quest .bond small{display:block;font-size:16px;color:#c4d1eb}
+#quest .empty{opacity:.55}
+#quest .item .row{justify-content:space-between}
+#quest .item b{font-size:23px;color:var(--gold)}
+#quest #bonds{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:10px 0 13px}
+#quest .bond{border-bottom:1px solid #fff3;padding:6px 0 16px;min-width:0}
+#quest .bond b{font-size:21px}
+#quest .bond .row{justify-content:space-between;margin-bottom:4px}
+#quest .pips{display:flex;gap:6px}
+#quest .pips i{width:24px;height:9px;background:#ffffff30;border-radius:3px}
+#quest .pips i.on{background:#7fe0c8}
+#quest #footnote{font-size:17px;color:#ffe5ae;max-width:535px}
+#quest #closeBag{padding:10px 17px;font-size:17px}
+#quest .apart{justify-content:space-between}
+#quest #fight{position:absolute;inset:0}
+#quest #health{position:absolute;inset:16px 20px auto;display:grid;grid-template-columns:264px 1fr 264px;gap:10px}
+#quest #health>div{border-radius:16px;padding:12px 16px;background:#0a1a33f5;border:1px solid #fff3}
+#quest #health strong{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quest #health b{font-size:16px;white-space:nowrap;flex-shrink:0}
+#quest .track{height:8px;background:#fff3;border-radius:9px;margin:7px 0 3px;overflow:hidden}
+#quest .track i{display:block;background:#7ce6c7;height:100%;border-radius:inherit;transition:width .18s}
+#quest #enemyBar{background:#ff9167}
+#quest #intent{color:var(--gold);display:block;text-align:center;font-size:17px;font-weight:800}
+#quest #warning{font-size:16px;text-align:center;margin-top:3px;color:#f1f1f7}
+#quest #moves{position:absolute;bottom:12px;left:18px;right:18px;border-radius:19px;padding:12px 16px}
+#quest #moves .row{font-size:17px;line-height:1.1;margin-bottom:9px;color:#dce7f5}
+#quest #moves #explain{margin-right:auto;overflow-wrap:anywhere}
+#quest #moves #energy{color:var(--gold);font-size:16px;white-space:nowrap}
+#quest #moves .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#quest #moves button{transition:none;justify-content:flex-start;padding:8px 13px;border-radius:12px;gap:10px;height:43px;font-weight:800;font-size:18px}
+#quest #moves button small{margin-left:auto;font-size:15px}
+#quest #moves .off{color:#b2bccc;background:#8397b512;border-color:#ffffff18}
+#quest #moves .off.hot{outline:2px solid #ffdb8d;color:#fff6e2}
+#quest #moves button.hot svg{stroke-width:2}
+#quest #duelPause{position:absolute;top:111px;right:22px;background:#10203ce3;width:44px;height:44px;padding:0}
+#quest #duelTip{color:#fdf4d5;background:#0c1b33df;font-size:16px;padding:6px 16px;border-radius:24px;position:absolute;bottom:168px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#quest #setback{position:absolute;left:186px;right:186px;top:135px;padding:31px}
+#quest #setback p{margin:18px 0 21px}
+#quest #setback button{font-size:17px;padding:11px 15px}
+body[data-interaction] #top,body[data-interaction] #bottom,body[data-interaction] #reward,body[data-interaction] #hud{visibility:hidden}
+body[data-interaction] #hud{display:none!important}
+#quest #asidePause{position:absolute;top:14px;right:18px;width:44px;height:44px;background:#0a1934cc;padding:0}
+body.tall[data-interaction] #screen{overflow:visible}
+body.tall[data-interaction=talk] #quest #words,body.tall[data-interaction=reply] #quest #words{left:6%;right:6%;bottom:-27%;font-size:21px}
+body.tall[data-interaction] #quest #line{font-size:30px}
+body.tall[data-interaction] #quest #choices button{font-size:25px;min-height:63px}
+body.tall[data-interaction=duel] #quest #moves{bottom:-205px;padding:16px}
+body.tall[data-interaction=duel] #quest #moves button{height:72px;font-size:25px}
+body.tall[data-interaction=duel] #quest #moves .row{font-size:22px}
+body.tall[data-interaction=duel] #quest #health{top:-86px}
+body.tall[data-interaction=duel] #quest #duelTip{bottom:42px}
+body.tall[data-interaction=duel] #quest #duelPause{top:26px}
+body.tall[data-interaction=bag] #quest #pouch{inset:6% 3% auto}
+@media(prefers-reduced-motion:reduce){#quest .track i{transition:none}}
+#quest #bench{position:absolute;inset:0;pointer-events:auto;touch-action:none;user-select:none;cursor:grab}
+#quest #bench:active{cursor:grabbing}
+#quest #worktip,#quest #bar{position:absolute;display:flex;align-items:center;gap:22px;left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1.2;font-size:19px}
+#quest #worktip{top:14px;padding:13px 22px}
+#quest #worktip strong{font:italic 800 24px Fraunces;color:var(--gold)}
+#quest #bar{bottom:15px;background:#0e1e35f5;border:1px solid #fff3;box-shadow:0 6px 20px #0003;padding:6px;border-radius:33px}
+#quest #bar button{font-size:18px;padding:6px 16px}
+#quest #brake:active{background:var(--gold);color:#15213c}
+#quest #line,#quest #whoName,#quest .cap,#quest #bagTitle{overflow-wrap:anywhere}
+body.tall[data-interaction=bench] #quest #worktip{top:-86px;font-size:25px}
+body.tall[data-interaction=bench] #quest #bar{bottom:-108px;font-size:24px}
+body.tall[data-interaction=bench] #quest #bar button{font-size:26px;padding:12px 21px}
+body.tall #quest .person{height:56px;font-size:26px;padding:8px 14px}
+body.tall #quest #journal{height:66px;font-size:27px;bottom:15px}
+body.tall #quest #asidePause,body.tall #quest #duelPause{width:72px;height:72px}
+body.tall #quest #asidePause svg,body.tall #quest #duelPause svg{width:36px;height:36px}
+body.tall #quest #asidePause{top:-149px}
+body.tall[data-interaction] #quest #words{bottom:-170px;left:3%;right:3%}
+body.tall[data-interaction] #quest #whoName{font-size:45px}
+body.tall[data-interaction] #quest #whoRole,body.tall[data-interaction] #quest #gain{font-size:26px}
+body.tall[data-interaction] #quest #choices button{font-size:30px;min-height:80px}
+body.tall[data-interaction] #quest #line{font-size:33px;margin:17px 0}
+body.tall[data-interaction=duel] #quest #health{top:-171px;grid-template-columns:1fr 1fr}
+body.tall[data-interaction=duel] #quest #health>div{padding:10px 18px}
+body.tall[data-interaction=duel] #quest #health>div:nth-child(2){grid-row:2;grid-column:span 2;display:flex;justify-content:center;align-items:center;gap:12px}
+body.tall[data-interaction=duel] #quest #health strong,body.tall[data-interaction=duel] #quest #intent{font-size:29px;flex-shrink:0}
+body.tall[data-interaction=duel] #quest #health b,body.tall[data-interaction=duel] #quest #warning{font-size:24px}
+body.tall[data-interaction=duel] #quest #health strong{flex-shrink:1;min-width:0}
+body.tall[data-interaction=duel] #quest #health>div{min-width:0}
+body.tall[data-interaction=duel] #quest #moves{bottom:-173px}
+body.tall[data-interaction=duel] #quest #moves .row,body.tall[data-interaction=duel] #quest #moves #energy,body.tall[data-interaction=duel] #quest #duelTip{font-size:24px}
+body.tall[data-interaction=duel] #quest #moves button{font-size:29px;height:82px;padding:8px 12px;gap:7px}
+body.tall[data-interaction=duel] #quest #moves button small{font-size:20px}
+body.tall[data-interaction=duel] #quest #duelTip{bottom:111px;white-space:normal;width:max-content;max-width:90%;text-align:center}
+body.tall[data-interaction=bag] #quest #pouch{inset:-57px 3% auto;padding:29px 32px}
+body.tall #quest .cap{font-size:22px}
+body.tall #quest h3{font-size:43px}
+body.tall #quest #items{grid-template-columns:1fr;margin:18px 0;gap:8px}
+body.tall #quest .item{display:grid;grid-template-columns:108px 1fr 1.22fr;align-items:center;gap:15px;padding:12px 18px}
+body.tall #quest .item b,body.tall #quest .item strong,body.tall #quest .bond b{font-size:28px}
+body.tall #quest .item small,body.tall #quest .bond small,body.tall #quest #footnote{font-size:25px}
+body.tall #quest #closeBag{padding:20px 32px;font-size:29px}
+body.tall #quest #setback{left:6%;right:6%;top:60px;font-size:31px}
+body.tall #quest #setback button{font-size:28px;padding:20px}
+@media(max-height:705px){body.tall #quest #asidePause{top:-125px}}
+
+/* Couverture des récits. Garder la même scène quand l’écran pivote. */
+#gesture{min-width:166px;background:#0e1e32d9;border:1px solid #fff5;font-size:20px;min-height:60px;font-weight:750}
+#gesture .key{background:#92e0d1}
+#gesture svg{width:18px;height:18px;opacity:.85}
+#gesture:hover{background:#213b4f}
+#gesture:active{background:#274e5b}
+#nav:has(#gesture:not([hidden])) #go{margin-right:0}
+#nav:has(#gesture:not([hidden])) #gesture{margin-right:auto}
+#cover:has(#gesture:not([hidden])){background:linear-gradient(90deg,#061126f5,#061126dc 34%,#06112783 51%,transparent 68%),linear-gradient(0deg,#081426ee,transparent 29%,transparent 85%,#0715355c)}
+#screen:has(#heroScene) #game{background:radial-gradient(ellipse at 68% 32%,#345179 10%,#142e49)}
+body.showcase #screen{inset:0!important;width:100%;height:100%;transform:none!important;background:#0a1626}
+body.showcase #touch{display:none!important}
+body.showcase #cover{padding:max(1.7vh,env(safe-area-inset-top)) 0 max(4vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;background:radial-gradient(ellipse at 50% 20%,#284254 0%,#101e31 56%,#091424 100%);overflow-y:auto;overscroll-behavior:contain}
+body.showcase #cover>*{flex:none}
+body.showcase #cover>header,body.showcase #intro,body.showcase #nav{position:relative;inset:auto;transform:none;width:min(90%,560px)}
+body.showcase #cover>header{margin:12px 0;gap:6px}
+body.showcase #brand{font-size:clamp(16px,4.6vw,23px);line-height:1.12}
+body.showcase #brand:before{width:21px;height:16px;margin-right:8px}
+body.showcase #counter{font-size:13px;padding:7px 11px;flex-shrink:0}
+body.showcase #heroScene{display:block;position:relative;width:min(100%,650px);aspect-ratio:8/5;isolation:isolate}
+body.showcase #heroScene:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 38px #09152880;pointer-events:none}
+body.showcase #heroScene #game{position:absolute;inset:0;display:block;width:100%;height:100%}
+body.showcase #intro{margin:clamp(15px,2.1vh,28px) 0 18px}
+body.showcase #place{font-size:clamp(12px,3.1vw,15px);letter-spacing:1.4px}
+body.showcase #title{font-size:clamp(34px,10.5vw,57px)!important;margin:8px 0 13px;letter-spacing:-.04em}
+body.showcase #story{font-size:clamp(16px,4.4vw,21px);line-height:1.43;width:auto}
+body.showcase #who{font-size:clamp(14px,3.8vw,18px);margin-top:15px}
+body.showcase #nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;justify-content:normal}
+body.showcase #nav #go,body.showcase #nav #gesture{width:100%;min-width:0;margin:0;padding:12px 7px;min-height:52px;font-size:clamp(15px,4.15vw,19px);gap:7px}
+body.showcase #nav .key{width:21px;height:21px;font-size:13px}
+body.showcase #nav #gesture svg{width:16px;height:16px}
+body.showcase #nav #dots{display:none}
+body.showcase #heroScene .round{position:absolute;top:50%;transform:translateY(-50%);z-index:1;width:46px;height:46px;background:#071729d9;box-shadow:0 3px 14px #06132240}
+body.showcase #heroScene #prev{left:5%}
+body.showcase #heroScene #next{right:5%}
+body.showcase #heroScene .round svg{width:23px;height:23px}
+@media(max-height:680px){
+  body.showcase #cover{padding:env(safe-area-inset-top) 0 max(9px,env(safe-area-inset-bottom))}
+  body.showcase #intro{margin:13px 0}
+  body.showcase #title{font-size:clamp(31px,9vw,42px)!important;margin:5px 0 8px}
+  body.showcase #story{font-size:15px;line-height:1.33}
+  body.showcase #who{margin-top:9px}
+  body.showcase #nav #go,body.showcase #nav #gesture{min-height:46px}
+  body.showcase #cover>header{margin:10px 0}
+}
+
+body.showcase #cover{touch-action:pan-y}
+body.showcase #cover #go,body.showcase #cover #gesture{max-width:none}
+body.showcase #cover #heroScene #prev,body.showcase #cover #heroScene #next{padding:0}
+body.showcase #cover header{min-height:32px}
+@media (prefers-reduced-motion: reduce){
+  #cover button{transition:none}
+}
