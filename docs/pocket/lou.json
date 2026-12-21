@@ -1,0 +1,21 @@
+{
+  "projectId": "472e4325-099a-4d5b-9583-d4ec2c55dc06",
+  "name": "Le Grand Prix de Lou",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": {
+        "turbo": 3
+      },
+      "id": "race",
+      "title": "Le Grand Prix de Lou",
+      "hero": "Lou",
+      "color": "#ed3c29",
+      "story": "Chaque été, tu dessines un circuit au dos des cartes de Mina. Cette année, elle a construit le tien. Trois tours pour monter sur le podium.",
+      "ending": "Mina te tend une carte postale vierge. Au dos, elle a déjà dessiné le premier virage du circuit de l’été prochain.",
+      "alternate": "À l’arrivée, Mina déplie une vieille carte. C’est ton tout premier dessin. Elle a gardé jusqu’à la tache de glace au citron.",
+      "seed": 713,
+      "difficulty": 1
+    }
+  ]
+}

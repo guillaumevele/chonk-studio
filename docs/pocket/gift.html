@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Pocket Studio · Game postcard</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e3b;--line:#d3d5cb;--paper:#f6f6ef;color:var(--ink);background:var(--paper);font:16px/1.45 system-ui,sans-serif}
+body{margin:0 auto;width:min(1140px,91%)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{height:92px;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.06em;font-weight:790}
+header svg{width:29px;height:29px}
+button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,fieldset span{border:1px solid #bec6c4;border-radius:10px;background:white;padding:11px 14px;min-height:46px}
+input,textarea{width:100%;margin-top:5px;font-weight:420;min-width:0}
+textarea{resize:vertical;display:block;min-height:88px}
+button,fieldset span{cursor:pointer;font-weight:650}
+:focus-visible,fieldset input:focus-visible+span{outline:3px solid #057e92;outline-offset:3px}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:6.5%;align-items:center;padding:58px 0}
+h1{font-size:clamp(35px,3.8vw,52px);line-height:1.04;letter-spacing:-.061em;text-wrap:balance;margin:0 0 16px}
+p{margin:0 0 20px}
+label,legend{font-size:15px;font-weight:680;display:block}
+label{margin-top:14px}
+fieldset{border:0;display:flex;gap:7px;min-width:0;margin:15px 0 20px;padding:0}
+legend{padding:0}
+fieldset label{position:relative;flex:1;min-width:0;margin-top:6px;cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;width:100%;margin:0;cursor:pointer}
+fieldset span{display:flex;gap:7px;justify-content:center;align-items:center;padding:7px;font-size:14px}
+fieldset span:before{content:"";width:13px;height:13px;flex:none;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #9999}
+fieldset input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#fff}
+#prepare,#print{width:100%;font-size:16px;padding:12px}
+#prepare{background:var(--ink);color:#fff;border:0;margin-bottom:8px}
+#prepare:hover{background:#275267}
+#result{overflow-wrap:anywhere}
+small{font-size:14px;display:block;margin-top:10px;color:#415969}
+a{color:inherit;text-underline-offset:.2em}
+footer{padding:23px 0 44px;border-top:1px solid var(--line);font-size:15px}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+figure{margin:0;min-width:0}
+#card{width:100%;background:#fffdf6;border:1px solid #18293630;padding:3%;box-shadow:0 24px 40px -20px #18293640}
+#card svg{display:block;width:100%;height:auto}
+figcaption{margin-top:26px;font-size:14px;color:#415969;text-align:center}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:32px;padding:32px 0}body{max-width:620px}header{height:74px}figcaption{text-align:left;margin-top:14px}}
+@media(max-width:400px){fieldset span{font-size:12px;padding:4px}header button{font-size:14px;padding:7px}.brand{font-size:19px}}
+@page{size:auto;margin:15mm}
+@media print{body{width:100%;max-width:none}main{display:block;padding:0}header,footer,aside,figcaption{display:none!important}#card{width:min(148mm,100%);box-shadow:none;padding:4mm;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="#fa6225" fill-rule="evenodd" d="M2 1H24L31 8V16L24 23H13V29L4 33H2ZM8 7H12V10.5H15.5V14.5H12V18H8V14.5H4.5V10.5H8Z"/><g fill="#172e3b"><circle cx="20" cy="14.8" r="2.35"/><circle cx="25" cy="9.8" r="2.35"/></g></svg>Pocket Studio</div><button id="lang" lang="fr">Français</button></header>
+<main>
+<figure>
+<div id="card">
+<svg viewBox="0 0 640 422" role="img" aria-labelledby="cardName cardDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="cardName"></title><desc id="cardDesc"></desc>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop id="zenith" stop-color="#6acfd2"/><stop id="horizon" offset="1" stop-color="#ffe4a0"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop id="coast" stop-color="#22adb6"/><stop id="deep" offset="1" stop-color="#0b6788"/></linearGradient>
+<g id="tree"><path fill="#234549" d="M0 0h4v23H0z"/><path fill="#18474a" d="M2-16l-8 16h4l-8 11H13L6 0h4z"/><path fill="#3c8266" d="M2-16L-6 0h4l-8 11H1z"/></g>
+<g id="bird" fill="none" stroke-width="2.3" stroke="#203946"><path d="M0 0q7-1 10 5 4-5 12-4"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v170H0z"/>
+<circle cx="458" cy="100" r="52" fill="#fff3c0"/>
+<g opacity=".68" fill="#fff9de"><path d="M0 56h55V46h39V34h50v10h25v12h30v6H0zM523 80h34V68h28V58h55v25H523zM180 94h130v5H180zM365 77h54v4h-54z"/></g>
+<use href="#bird" x="331" y="46"/><use href="#bird" x="368" y="31"/><use href="#bird" x="352" y="64"/>
+<path fill="#728e93" d="M0 84l92-12 77 57 59-42 45 12 33 37 34 5 28 31H0zM640 86l-52 10-42 39-35 7-25 28h154z"/>
+<path fill="url(#sea)" d="M0 157H640V303H0z"/>
+<g fill="#ffefb6"><path d="M392 160h120v3H392zM420 168h67v4h-67zM437 179h58v3h-58zM407 191h57v3h-57zM454 202h29v4h-29zM529 224h36v2h-36zM567 189h55v3h-55zM290 162h40v2h-40z"/></g>
+<path fill="#305756" d="M0 50l42 19 43 57 65-10 50 21 51 9 44 31H0zM640 123l-63 7-30 20-40 11h133z"/>
+<g transform="translate(543 126)"><path fill="#fff0ce" d="M0 19L6-26H19L25 19Z"/><path fill="#c8482b" d="M3-6h19l1 10H2zM0-29H25V-25H0zM1-43l12-10 12 10z"/><path fill="#263e4d" d="M5-43h15v14H5zM10 19V9h5v10z"/><path fill="#ffcb64" d="M8-40h9v8H8z"/></g>
+<path fill="#689966" d="M0 138l111 15 71 16 73 4 39 10-79 13 40 27L466 296H0z"/>
+<path d="M249 170C474 191 152 184 320 214L601 297H64C154 164 415 199 249 170" fill="#f3e5b7"/>
+<path d="M249 170C451 191 139 185 300 215L541 297H99C164 170 433 198 249 170" fill="#405368"/>
+<path d="M261 173C400 190 185 191 268 215L336 297" stroke="#fff4bf" stroke-dasharray="14 12" stroke-width="3" fill="none"/>
+<g><use href="#tree" transform="translate(190 149) scale(1.3)"/><use href="#tree" transform="translate(155 160) scale(2)"/><use href="#tree" transform="translate(116 137) scale(2.7)"/><use href="#tree" transform="translate(64 121) scale(4.6)"/><use href="#tree" transform="translate(6 177) scale(6)"/></g>
+<g transform="translate(212 237) rotate(-8)">
+<ellipse cx="9" cy="40" rx="57" ry="7" fill="#233441"/>
+<path fill="#152934" d="M-39 11h20v30h-20zM29 11h20v30H29zM-22 8h56v29h-56z"/>
+<path fill="#ff5731" d="M-35-1H45v9H-35zM-29 12H38v15H-29zM-22 27h52v5h-52z"/>
+<path fill="#ffc34c" d="M-14-1v-8l7-9H8l9 9v8zM-29 17h12v5h-12zM24 17h12v5H24z"/>
+<path fill="#fffbdf" d="M-5 0h12v8H-5zM-3 15h18v9H-3z"/>
+</g>
+<path fill="#fffdf6" d="M0 297H640V422H0z"/>
+<g fill="#172e3b" font-family="Arial, sans-serif">
+<text id="dedication" x="1" y="326" font-size="16" font-weight="700"/>
+<text x="639" y="326" font-size="15" font-weight="700" text-anchor="end">Pocket Studio</text>
+<text id="gameName" x="0" y="372" font-weight="800" letter-spacing="-1.3"/>
+<text id="line" x="1" y="409" font-weight="500"/>
+</g>
+</svg></div>
+<figcaption data-en="Print, cut along the border and slip the card into an envelope." data-fr="Imprime la carte, découpe-la en suivant le bord et glisse-la dans une enveloppe."></figcaption>
+</figure>
+<aside>
+<h1 data-en="A postcard for your game" data-fr="Une carte pour ton jeu"></h1>
+<p data-en="Put someone behind the wheel of their own race. The name and title go into both the card and the game project. Your note stays on the card." data-fr="Offre à quelqu’un sa propre course. Le prénom et le titre passent de la carte au projet de jeu. Ton petit mot reste sur la carte."></p>
+<label><span data-en="Driver’s first name" data-fr="Prénom du pilote"></span><input id="name" maxlength="14" value="Lou" autocomplete="off" required></label>
+<label><span data-en="Game title" data-fr="Titre du jeu"></span><input id="title" maxlength="32" value="Le Grand Prix de Lou" autocomplete="off" required></label>
+<label><span data-en="Your note" data-fr="Ton message"></span><textarea id="message" rows="2" maxlength="54" autocomplete="off"></textarea></label>
+<fieldset>
+<legend data-en="Time of day" data-fr="Lumière"></legend>
+<label><input name="theme" type="radio" value="day" checked><span style="--swatch:#63cacc" data-en="Day" data-fr="Jour"></span></label>
+<label><input name="theme" type="radio" value="sunset"><span style="--swatch:#fa8764" data-en="Sunset" data-fr="Soir"></span></label>
+<label><input name="theme" type="radio" value="night"><span style="--swatch:#234970" data-en="Night" data-fr="Nuit"></span></label>
+</fieldset>
+<button id="prepare" data-en="Save my race project (.json)" data-fr="Télécharger ma course (.json)"></button>
+<button id="print" data-en="Print or save as PDF" data-fr="Imprimer ou enregistrer en PDF"></button>
+<small id="result" role="status"></small>
+<small><a href="https://guillaumevele.github.io/chonk-studio/pocket/#race" target="_blank" rel="noopener noreferrer" data-en="Open the workshop" data-fr="Ouvrir l’atelier"></a> · <span data-en="Mes cartouches → Ouvrir un projet JSON → Exporter le jeu. Give them the HTML file and the postcard." data-fr="Mes cartouches → Ouvrir un projet JSON → Exporter le jeu. Offre le fichier HTML avec la carte."></span></small>
+</aside>
+</main>
+<footer><strong data-en="Original sample · Le Grand Prix de Lou" data-fr="Exemple original · Le Grand Prix de Lou"></strong>
+<nav><a href="lou.html" data-en="Play in French" data-fr="Jouer"></a><a href="lou.html" download="lou.html" data-en="Save game (.html)" data-fr="Jeu hors ligne (.html)"></a><a href="lou.json" download="lou.json" data-en="Lou’s project (.json)" data-fr="Projet de Lou (.json)"></a></nav></footer>
+<script>
+const byId=id=>document.getElementById(id);
+const notes={en:'You drew the track. Now take the wheel.',fr:'Tu as dessiné le circuit. À toi de prendre le volant.'};
+const themes={day:['#6acfd2','#ffe4a0','#22adb6','#0b6788'],sunset:['#ec756e','#ffd076','#bd6072','#2b4664'],night:['#14243e','#9479a3','#30517b','#152846']};
+let lang=new URLSearchParams(location.search).get('lang')==='fr'?'fr':'en';
+let personalised=false;
+let titleEdited=false;
+const sample={"rules":{"turbo":3},"id":"race","title":"Le Grand Prix de Lou","hero":"Lou","color":"#ed3c29","story":"Chaque été, tu dessines un circuit au dos des cartes de Mina. Cette année, elle a construit le tien. Trois tours pour monter sur le podium.","ending":"Mina te tend une carte postale vierge. Au dos, elle a déjà dessiné le premier virage du circuit de l’été prochain.","alternate":"À l’arrivée, Mina déplie une vieille carte. C’est ton tout premier dessin. Elle a gardé jusqu’à la tache de glace au citron.","seed":713,"difficulty":1};
+if(location.protocol==='file:')document.querySelectorAll('a[download]').forEach(a=>a.hidden=true);
+byId('title').oninput=()=>titleEdited=!!byId('title').value.trim();
+byId('name').oninput=()=>{
+ const driver=byId('name').value.trim();
+ if(!titleEdited)byId('title').value=driver?'Le Grand Prix d'+(/^[aeiouyàâäéèêëîïôöùûü]/i.test(driver)?'’':'e ')+driver:'';
+};
+byId('prepare').onclick=()=>{
+ const title=byId('title').value.trim(),hero=byId('name').value.trim();
+ for(const field of [byId('name'),byId('title')]){
+  const valid=/^[^<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+$/u.test(field.value.trim());
+  field.setCustomValidity(valid?'':lang==='fr'?'Utilise du texte sans chevrons ni caractères de contrôle.':'Use plain text without angle brackets or control characters.');
+  if(!field.reportValidity())return;
+ }
+ const projectId=crypto.randomUUID?.()||'race-'+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+ const project={mode:'library',name:title,projectId,missions:[{...sample,title,hero}]};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='pocket-race.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ byId('result').textContent=lang==='fr'?'Ouvre pocket-race.json dans l’atelier pour obtenir le jeu HTML.':'Open pocket-race.json in the workshop to export the HTML game.';
+};
+function fit(id,text,size,width){
+ const label=byId(id);label.textContent=text;label.setAttribute('font-size',size);
+ const length=label.getComputedTextLength();
+ if(length>width)label.setAttribute('font-size',(size*width/length).toFixed(2));
+}
+function refresh(){
+ byId('result').textContent='';
+ for(const field of [byId('name'),byId('title')])field.setCustomValidity('');
+ const name=byId('name').value.trim(),title=byId('title').value.trim(),line=byId('message').value.trim().split(/\s+/).join(" ");
+ const dedication=name?(lang==='fr'?'Pour ':'For ')+name:'';
+ fit('gameName',title,39,631);fit('line',line,23,630);fit('dedication',dedication,16,456);
+ byId('cardName').textContent=[title,dedication,line].filter(Boolean).join(' · ');
+ byId('cardDesc').textContent=lang==='fr'?'Un kart longe la côte au pied du phare.':'A kart races along the coast past a lighthouse.';
+ const colours=themes[document.querySelector('[name=theme]:checked').value];
+ ['zenith','horizon','coast','deep'].forEach((id,i)=>byId(id).setAttribute('stop-color',colours[i]));
+}
+function translate(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);
+ document.title='Pocket Studio · '+document.querySelector('h1').textContent;
+ byId('lang').textContent=lang==='fr'?'English':'Français';
+ byId('lang').lang=lang==='fr'?'en':'fr';
+ if(!personalised)byId('message').value=notes[lang];
+ refresh();
+}
+byId('lang').onclick=()=>{lang=lang==='fr'?'en':'fr';translate()};
+byId('print').onclick=()=>window.print();
+byId('message').oninput=()=>personalised=true;
+document.addEventListener('input',refresh);
+translate();
+</script>
+</body></html>
