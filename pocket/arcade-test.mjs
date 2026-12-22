@@ -40,7 +40,7 @@ try{
   assert.equal(catalog.arcade.tool,'arcade_create');
   assert.deepEqual(catalog.arcade.example,defaults);
   assert.deepEqual(['fox','bank','claw','ray'].map(id=>catalog.arcade.games[id]),
-    ['Le facteur de minuit','Dernière bande','Sous la patte','Nacre']);
+    ['Midnight Mail','Last Cushion','Dream Claw','Nacre']);
   for(const args of [{game:'../bank'},{lang:'es'},{level:0},{seed:1.5},{level:4},{seed:0},{seed:2147483648},{seed:'2'},{folder:'here'},{recipe:defaults}]){
     const result=await client.callTool({name:'arcade_create',arguments:args});
     assert.equal(result.isError,true,JSON.stringify(args));

@@ -8,13 +8,14 @@ import {engineIds as ids} from './catalog.js';
 const require=createRequire(import.meta.url);
 const dir=dirname(fileURLToPath(import.meta.url));
 // Physics and replay changes require an engine version change. Copy edits keep the same save.
-import {identityOf,replayKeys,previousRaces,previousPulse} from './identity.js';
+import {identityOf,replayKeys,previousRaces,previousPulse,previousVillage} from './identity.js';
 const digest=identity=>createHash('sha256').update(identity).digest('hex').slice(0,32);
 export function saveKey(config,engine=1,stopEdition=2){
   return digest(identityOf(config,engine,stopEdition));
 }
 export const priorRaces=config=>previousRaces(config).map(([id,resetStops])=>({key:digest(id),resetStops}));
 export const priorPulse=config=>previousPulse(config).map(([id,resetStops])=>({key:digest(id),resetStops}));
+export const priorVillage=config=>config.games.some(g=>g.id==='village')?digest(previousVillage(config)):undefined;
 export const stamp=g=>saveKey({name:'solo',mode:'library',games:[{...g,routes:[]}]});
 export async function render(config,{art}={}){
   const names=[...new Set(config.games.map(c=>c.id))];

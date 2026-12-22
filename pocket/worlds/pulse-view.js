@@ -1,4 +1,6 @@
+import {softBox} from './soft.js';
 import {floorY,coverY} from './pulse.js';
+import {riftUniforms,riftHead,riftSky,riftArt} from './pulse-rift.js';
 
 export function view({scene,hero,THREE:T,c}){
   const {sin,cos,PI,hypot}=Math;
@@ -6,17 +8,20 @@ export function view({scene,hero,THREE:T,c}){
   const ink=0x181236,plum=0x512467,ice=0x49ffeb,milk=0xfff9d5,
     gold=0xffbd3d,red=0xe94344,pink=0xff4284,blue=0x2362c9;
   const clock={value:0},planet={value:new T.Vector3()},twilight={value:0};
+  const hidden=c.rules?.secret==='on',depths=hidden?riftUniforms():{};
   const sky=new T.Mesh(new T.PlaneGeometry(24.2,15.2),new T.ShaderMaterial({
-    uniforms:{clock,planet,twilight,offset:{value:(c.seed%70)*.1}},
+    uniforms:{clock,planet,twilight,...depths,offset:{value:(c.seed%70)*.1}},
     vertexShader:`varying vec2 v;
       void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 v;uniform float clock,offset,twilight;uniform vec3 planet;
+    fragmentShader:`varying vec2 v;uniform float clock,offset,twilight;uniform vec3 planet;${hidden?riftHead:''}
       float curtain(float y,float u,float t){
         float b=y-.55-.134*sin(u+t)-.045*cos(u*2.7-t);
         float folds=u*7.+2.*sin(u*3.1+t)+t;
         float ray=.56+.2*cos(folds*5.)+.13*cos(folds*11.)+.11*sin(folds*23.);
         return ray*(exp(-abs(b)*(b>0.?8.:67.))+.3*exp(-abs(b)*160.));
       }
+      // How much of a pixel lies inside the outline d<0: no stair on any crest.
+      float cov(float d){return clamp(.5-d/max(fwidth(d),1e-5),0.,1.);}
       void main(){
         float u=v.x*7.+offset,t=clock*.24;
         float a=curtain(v.y,u,t),b=curtain(v.y-.13,u*1.28+1.,t*.74);
@@ -29,42 +34,47 @@ export function view({scene,hero,THREE:T,c}){
         float radius=length(p);
         col+=vec3(.24,.105,.36)*exp(-abs(radius-1.)*7.);
         vec2 q=mat2(.932,-.362,.362,.932)*p;
-        if(radius<1.){
-          float z=sqrt(1.-radius*radius);
+        float body=cov(radius-1.);
+        if(body>0.){
+          float z=sqrt(max(0.,1.-radius*radius));
           float lat=q.y+.11*z+.017*sin(9.*q.x+t);
           float lit=smoothstep(-.1,.89,dot(vec3(p,z),vec3(-.6,.7,.21)));
           float cloud=.61+.23*sin(lat*21.)+.1*cos(lat*57.)+.06*sin(lat*99.);
-          col=mix(vec3(.023,.011,.104),vec3(.63,.223,.43),lit*cloud);
-          col+=vec3(.64,.42,.29)*exp((radius-1.)*29.)*(.25+lit);
+          vec3 globe=mix(vec3(.023,.011,.104),vec3(.63,.223,.43),lit*cloud);
+          globe+=vec3(.64,.42,.29)*exp(min(0.,radius-1.)*29.)*(.25+lit);
+          col=mix(col,globe,body);
         }
         float ring=length(q*vec2(1.,4.7));
-        if((radius>1.||q.y<0.)&&ring>1.12&&ring<1.58){
-          float density=ring<1.29?.24:ring<1.32?.03:ring<1.49?.6:.18;
-          col=mix(col,vec3(.75,.36,.46),density*(.9+.1*sin(ring*173.)));
+        float band=min(cov(1.12-ring),cov(ring-1.58));
+        if(band>0.){
+          float density=mix(mix(mix(.24,.03,cov(1.29-ring)),.6,cov(1.32-ring)),.18,cov(1.49-ring));
+          float seen=q.y<0.?1.:1.-body;
+          col=mix(col,vec3(.75,.36,.46),band*seen*density*(.9+.1*sin(ring*173.)));
         }
         float far=.284+.04*sin(4.6*u)+.033*cos(15.*u)+.007*sin(66.*u);
-        if(v.y<far)col=mix(vec3(.28,.074,.19),vec3(.106,.025,.166),smoothstep(.18,.32,v.y));
+        col=mix(col,mix(vec3(.28,.074,.19),vec3(.106,.025,.166),smoothstep(.18,.32,v.y)),cov(v.y-far));
         float tooth=abs(fract(u*1.72)-.5);
         float ridge=.255-.142*tooth+.017*sin(13.*u)+.023*cos(7.*u);
         float snow=.019+.011*sin(59.*u)+.007*cos(123.*u);
-        if(v.y<ridge){
-          float face=step(.5,fract(u*1.72+.35*(ridge-v.y)));
-          col=mix(vec3(.036,.015,.104),vec3(.086,.042,.154),face);
-          if(v.y>ridge-snow)col+=vec3(.087,.054,.129)*(.46+face);
-        }
+        float slope=u*1.72+.35*(ridge-v.y),face=cov(abs(fract(slope)-.75)-.25);
+        vec3 rock=mix(vec3(.036,.015,.104),vec3(.086,.042,.154),face);
+        rock+=vec3(.087,.054,.129)*(.46+face)*cov(ridge-snow-v.y);
+        col=mix(col,rock,cov(v.y-ridge));
         float shore=.124+.024*sin(9.*u)+.017*sin(24.*u)+.004*cos(121.*u);
-        if(v.y<shore)col=vec3(.012,.008,.057);
+        col=mix(col,vec3(.012,.008,.057),cov(v.y-shore));
         float city=fract(u*9.);
         float height=.119+.064*fract(sin(floor(u*9.))*68.73);
-        if(v.y<height&&city<.82){
-          col=vec3(.029,.013,.087);
-          if(fract(city*4.)<.44&&fract(v.y*92.)<.38)col+=vec3(.17,.064,.047);
+        float tower=v.y<height+.004?cov(v.y-height)*cov(abs(city-.41)-.41):0.;
+        if(tower>0.){
+          float pane=cov(abs(fract(city*4.)-.3)-.2)*cov(abs(fract(v.y*92.)-.3)-.2);
+          col=mix(col,vec3(.029,.013,.087)+vec3(.17,.064,.047)*pane*step(v.y,height-.006),tower);
         }
         if(v.y<.088){
           float ripple=sin(v.y*732.+3.*sin(u*8.+t)+t*3.);
           float gleam=pow(max(0.,ripple),6.)*(.54+.46*cos(9.*u+t));
           col=vec3(.015,.018,.083)+(vec3(.032,.119,.205)+vec3(.29,.048,.045)*pow(.5+.5*cos(u*9.),8.))*gleam;
         }
+        ${hidden?riftSky:''}
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`
@@ -72,15 +82,21 @@ export function view({scene,hero,THREE:T,c}){
   sky.position.z=-10;scene.add(sky);
   // Les décors, ailes et éclats réutilisent les mêmes quatre lots à chaque image.
   const tmp=new T.Object3D(),tint=new T.Color(),material=new T.MeshBasicMaterial();
+  // One light from the upper left, read from the facets: flat cards become cut
+  // stone and beads, for no extra triangle.
+  material.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+    vec2 lit=normalize(instanceMatrix[0].xy)*normal.x+normalize(instanceMatrix[1].xy)*normal.y;
+    vColor.rgb*=.98+.24*dot(lit,vec2(-.5,.8));`)};
   function pool(geo,n){
     const m=new T.InstancedMesh(geo,material,n);
     m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);
     scene.add(m);return m;
   }
-  const box=pool(new T.BoxGeometry(),700),gem=pool(new T.OctahedronGeometry(.5),850),
-    ball=pool(new T.SphereGeometry(.5,16,10),390),ring=pool(new T.TorusGeometry(.47,.023,6,48),90);
+  const box=pool(softBox(T),700),gem=pool(new T.OctahedronGeometry(.5),850),
+    ball=pool(new T.SphereGeometry(.5,20,8),390),ring=pool(new T.TorusGeometry(.47,.023,6,56),90);
   const batches=[box,gem,ball,ring];
-  function put(m,k,x,y,z,w,h,r=0,d=.07){
+  // Thin layers: painted order decides what is in front, pieces never cut each other.
+  function put(m,k,x,y,z,w,h,r=0,d=m===box?.05:.012){
     tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(0,0,r);
     tmp.updateMatrix();m.setMatrixAt(m.count,tmp.matrix);m.setColorAt(m.count++,tint.set(k));
   }
@@ -168,7 +184,8 @@ export function view({scene,hero,THREE:T,c}){
       }
     }
     if(queen){
-      draw(gem,milk,0,.63,.42,.36,.83);
+      draw(ball,body,0,.33,.43,.4,.2);
+      draw(gem,milk,0,.63,.46,.36,.83);
       draw(gem,gold,0,-.44,.45,.46,.58);
       draw(gem,milk,0,-.44,.55,.19,.32);
     }
@@ -270,22 +287,30 @@ export function view({scene,hero,THREE:T,c}){
     draw(ball,c.color,0,0,.29,.8,1.14);
     cockpit(draw,t,bank);
   }
+  const art=hidden?riftArt({put,line,box,gem,ball,ring,c,depths}):null;
   return (s,time,dt,mode)=>{
     const cover=mode==='cover',t=still?.matches?0:time;
     clock.value=t;
     for(const m of batches)m.count=0;
     planet.value.set(cover?5.7:8.2,cover?1.25:3.85,cover?4.65:2.55);
     twilight.value=cover?.27:Math.min(s.stage,2)*.44;
-    stars.forEach(([x,y,r],i)=>{
+    const run=!cover&&s.secret?.run||0;
+    if(hidden){
+      depths.rift.value=run?Math.min(1,(run/46)**1.6,((600-run)/40)**1.4+.02):0;
+      depths.sway.value=1.1*sin(t*.35);
+      depths.storm.value=cover||s.stage<2||s.choice&&s.queenPhase<2?0:Math.min(1,s.tick/90)*(.3+.35*(s.queenPhase-1));
+    }
+    if(!run)stars.forEach(([x,y,r],i)=>{
       if(hypot(x-planet.value.x,y-planet.value.y)<planet.value.z)return;
       put(gem,i%4?0x958dcf:milk,x,y,-7,r,r*(1.9+.6*sin(i+t)));
       if(i%11===0)put(gem,milk,x,y,-6.8,r*3,r*.6);
     });
-    harbor(t);
+    if(!run)harbor(t);
     if(cover){
       insect(6.17,2.31+.18*sin(t),2.03,true,false,t,false);
       craft(4.5,-1.68+.13*sin(t*2),3.48,t,true);
     }else{
+      if(art)art(s,t,still?.matches);
       if(s.choice)insect(0,2,2.1,true,false,t,false);
       for(const f of s.foes){
         insect(f.x,f.y,s.stage===2?1.54:.82,s.stage===2,f.flash,t+f.i,f.i>=5,s.queenPhase);
@@ -307,7 +332,7 @@ export function view({scene,hero,THREE:T,c}){
         put(ring,pink,x,floorY,.86,1.06-.56*ready,1.06-.56*ready);
         put(ring,pink,x,floorY,.9,.5,.5);
       }
-      for(const q of s.shields)if(q.hp){
+      for(const q of s.shields)if(q.hp&&!run){
         put(box,ink,q.x,coverY,-.15,2.44,.44);
         put(box,blue,q.x,coverY,0,2.34,.32);
         for(let i=0;i<5;i++)put(box,i<q.hp?ice:ink,q.x+(i-2)*.44,coverY,.2,.38,.14);
@@ -340,7 +365,7 @@ export function view({scene,hero,THREE:T,c}){
           continue;
         }
         put(gem,ice,p.x,p.y-.25,1.5,.23,1.02);
-        put(box,milk,p.x,p.y,1.6,.105,.48);
+        put(ball,milk,p.x,p.y+.02,1.6,.1,.56);
       }
       for(const p of s.hits){
         line(0xae2462,p.x,p.y,p.x-5*p.vx,p.y-5*p.vy,1.52,.122);

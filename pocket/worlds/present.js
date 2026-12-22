@@ -223,7 +223,7 @@ const letterBoot=`<script>
 export function wrapGift(html,{to,from='',message='',lang='fr',reveal='start'},{title,kind,color}){
  const who=field(to,32),name=field(title,64),note=field(message,180),sign=field(from,32);
  const delayed=reveal==='first_goal'&&!!note;
- if(!who||!name||!['start','first_goal'].includes(reveal)||!['fr','en'].includes(lang))throw Error('Carte incomplète.');
+ if(!who||!name||!['start','first_goal'].includes(reveal)||!['fr','en'].includes(lang))throw Error(lang==='en'?'Incomplete gift card.':'Carte incomplète.');
  const start='</script><script>/* ',at=html.indexOf(start),end=html.lastIndexOf('</body>');
  if(at<0||end<=at||!html.includes('<body><main id="screen">')||!html.includes('id="project" data-key="')||html.includes('id="presentEngine"'))throw Error('Jeu incompatible avec la carte.');
  const en=lang==='en',long=to.length>11,dense=to.length+from.length+message.length+title.length>148;

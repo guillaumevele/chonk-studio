@@ -34,30 +34,30 @@ function proposals(m,c,quick){
     {title,edit:{rules:{...rules,...patch}}};
   switch(c.id){
     case 'watch':return [
-      offer('Billetterie et rotation des armes à chaque élimination',{station:'hall',arsenal:'ladder'}),
-      offer('Défense de la billetterie',{station:'hall'}),
-      offer('Rotation des armes',{arsenal:'ladder'}),offer('Une seule vie',{survival:true})];
-    case 'swim':return [offer('Filet à amarrer, appel et escorte',{rescue:'expedition'}),offer('Courant puissant',{current:3})];
-    case 'race':return [rules.circuit===2?offer('Neige évolutive au col',{snow:'tracks'}):null,offer('Circuit de nuit',{circuit:3}),offer('Virages du col',{circuit:2}),offer('Turbo prolongé',{turbo:3})];
-    case 'forge':return [offer('Parades successives',{armor:3}),offer('Contre en esquive',{style:'dodge'})];
-    case 'bloom':return [offer('Grands bassins à relier',{garden:3})];
-    case 'soar':return [offer('Nouvelle force de vent',{wind:c.seed%3===2?2:3})];
-    case 'village':return [offer('Récoltes doubles sous la pluie',{climate:3})];
-    case 'brawl':return [offer('Ravitaillement renforcé',{supplies:3})];
-    case 'pulse':return [offer('Tirs en éventail',{volley:3})];
-    case 'crossing':return [offer('Signal en six notes',{signal:'ABAABB'})];
-    case 'fog':return [offer('Nouvelle fréquence et relâchement plus tolérant',{frequency:4,grip:6}),offer('Tolérance de six images',{grip:6})];
-    case 'fold':return [offer('Arches alternées',{arches:'101'}),offer('Autre polarité',{arches:'010'})];
-    case 'reef':return [offer('Départ bas et refuge en hauteur',{firstShot:'low',shelter:'high'}),offer('Refuge bas',{shelter:'low'})];
-    case 'beat':return [offer('Aiguillages syncopés',{tracks:'UDDUUDUDU'}),offer('Final accéléré',{tempo:126})];
-    case 'moon':return [offer('Raccourcis de soin déplacés',{healing:'DUD'}),offer('Soin sur les hauteurs',{healing:'UDU'})];
-    case 'echo':return [offer('Deux motifs en miroir',{songs:['ABBA','BAAB']})];
-    case 'tide':return [offer('Départ à marée haute',{water:'high'}),offer('Départ à marée basse',{water:'low'})];
+      offer('Ticket hall, with a new weapon after each knockout',{station:'hall',arsenal:'ladder'}),
+      offer('Ticket hall defence',{station:'hall'}),
+      offer('Weapon rotation',{arsenal:'ladder'}),offer('A single life',{survival:true})];
+    case 'swim':return [offer('Net to moor, call and escort',{rescue:'expedition'}),offer('Strong current',{current:3})];
+    case 'race':return [rules.circuit===2?offer('Evolving snow on the pass',{snow:'tracks'}):null,offer('Night circuit',{circuit:3}),offer('Pass hairpins',{circuit:2}),offer('Longer turbo',{turbo:3}),offer('Hands-on pit stop',{pit:'crew'})];
+    case 'forge':return [offer('Successive parries',{armor:3}),offer('Counter after a dodge',{style:'dodge'})];
+    case 'bloom':return [offer('Large pools to connect',{garden:3})];
+    case 'soar':return [offer('New wind strength',{wind:c.seed%3===2?2:3})];
+    case 'village':return [offer('Double harvest in the rain',{climate:3})];
+    case 'brawl':return [offer('Extra supplies',{supplies:3})];
+    case 'pulse':return [offer('Fan shots',{volley:3})];
+    case 'crossing':return [offer('Six-note signal',{signal:'ABAABB'})];
+    case 'fog':return [offer('New frequency and a more forgiving release',{frequency:4,grip:6}),offer('Six-frame tolerance',{grip:6})];
+    case 'fold':return [offer('Alternating arches',{arches:'101'}),offer('Opposite polarity',{arches:'010'})];
+    case 'reef':return [offer('Low start and high shelter',{firstShot:'low',shelter:'high'}),offer('Low shelter',{shelter:'low'})];
+    case 'beat':return [offer('Syncopated switches',{tracks:'UDDUUDUDU'}),offer('Faster finale',{tempo:126})];
+    case 'moon':return [offer('Healing shortcuts moved',{healing:'DUD'}),offer('Healing on the high path',{healing:'UDU'})];
+    case 'echo':return [offer('Two mirrored patterns',{songs:['ABBA','BAAB']})];
+    case 'tide':return [offer('High-tide start',{water:'high'}),offer('Low-tide start',{water:'low'})];
     case 'rpg':{
       const ep=quick?m:m.episode||{};
-      return ep.workbench!=null?[]:[{title:'Atelier à inclinaison avant le duel',edit:quick?{workbench:true}:{episode:{...ep,workbench:true}}}];
+      return ep.workbench!=null?[]:[{title:'Tilt workbench before the duel',edit:quick?{workbench:true}:{episode:{...ep,workbench:true}}}];
     }
-    case 'escale':return m.stop?[]:[{title:'Duo de cloches au crépuscule',edit:{stop:{...c.stop,biome:'dusk',variant:'duet'}}}];
+    case 'escale':return m.stop?[]:[{title:'Bell duet at dusk',edit:{stop:{...c.stop,biome:'dusk',variant:'duet'}}}];
     default:return [];
   }
 }
@@ -80,12 +80,12 @@ async function measure(config,i){
   return summary({runs,challenge:{cases}},0);
 }
 function reject(before,after){
-  if(!after)return 'Échec de partie ou de reprise';
-  if(after.shortcuts.some(s=>!before.shortcuts.includes(s)))return 'Victoire supplémentaire par répétition';
+  if(!after)return 'A run or a resume failed';
+  if(after.shortcuts.some(s=>!before.shortcuts.includes(s)))return 'An extra win by repeating one input';
   if(after.routes.length!==before.routes.length||after.routes.some((r,i)=>{
     const p=before.routes[i];
     return p.trait!==r.trait||p.ending!==r.ending||p.keepsake!==r.keepsake;
-  }))return 'Route ou souvenir perdu';
+  }))return 'A route or a keepsake was lost';
   return null;
 }
 // A failed second export must still point back to the verified edition.
@@ -114,9 +114,9 @@ async function worldEdition(project,edition,selection,publish){
   const config=compile(project),quick=project.mode==='rpg';
   const chosen=new Set(selection||config.games.map((_,i)=>i+1));
   if(chosen.size!==(selection||config.games).length||[...chosen].some(n=>!config.games[n-1]))
-    throw Error('Choisir des numéros de mission distincts présents dans ce projet.');
+    throw Error('Choose distinct mission numbers that exist in this project.');
   const {report,...compatible}=await publish(project);
-  if(compatible.key!==saveKey(config))throw Error('Clé du projet modifiée.');
+  if(compatible.key!==saveKey(config))throw Error('The project key changed.');
   let current=project;
   const changes=[],missions=[];
   for(const [i,c] of config.games.entries()){
@@ -144,10 +144,10 @@ async function worldEdition(project,edition,selection,publish){
     // A remix must never import progress from an older campaign branch.
     delete changed.prior;
     changed.projectId='remix-'+saveKey(compile(changed));
-    if(saveKey(compile(changed))===compatible.key)throw Error('Clé non isolée.');
+    if(saveKey(compile(changed))===compatible.key)throw Error('The variant key is not isolated from the original.');
     const {report:proof,...variant}=await publish(changed);
     for(const change of changes){
-      if(!same(change.after,summary(proof,change.number-1)))throw Error('Relecture différente à la mission '+change.number);
+      if(!same(change.after,summary(proof,change.number-1)))throw Error('The replay differs at mission '+change.number);
     }
     receipt.variant=variant;
     receipt.diff=gameplayDiff('world',project,changed);
@@ -171,7 +171,7 @@ async function arcadeEdition(recipe,edition,publish){
     receipt.diff=gameplayDiff('arcade',recipe,changed);
     receipt.restoreProject=compatible.project;
     receipt.variant=variant;
-    receipt.changes.push({id:recipe.game,title:gold?'Bande dorée':'Variante de niveau',edit,after:trials(proof)});
+    receipt.changes.push({id:recipe.game,title:gold?'Golden cushion':'Level variant',edit,after:trials(proof)});
   }
   return receipt;
 }

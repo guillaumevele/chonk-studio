@@ -3,6 +3,8 @@
 // crossing for the kitten. A green route restores a heart, but has two shadows.
 // Seed shapes slopes, lantern positions and safe lanes. Difficulty affects shadows and lamp duration.
 // The digital pilot takes the shorter route and jumps; it never mutates state.
+import {eased,softBox,softRod} from './soft.js'
+import {catRoofs} from './dressing.js'
 const gap=6.6,gate=i=>(i-1.5)*gap
 const random=(seed,i)=>{const a=Math.sin(seed*17.35+65.127*i)*32031.325;return a-Math.floor(a)}
 const choose=(s)=>s.paths[s.stage][s.lane>0?0:1]
@@ -104,7 +106,7 @@ export function hud(s,c){
 export function view({scene,THREE:T,hero,actor,c}){
   const group=(parent,x=0,y=0,z=0)=>{const o=new T.Group();o.position.set(x,y,z);parent.add(o);return o}
   const cache=new Map()
-  const ball=new T.SphereGeometry(1,12,8),box=new T.BoxGeometry(),pole=new T.CylinderGeometry(1,1,1,8)
+  const ball=new T.SphereGeometry(1,18,12),box=softBox(T),pole=softRod(T,1,1,1,20)
   const make=(g,geo,col,x,y,z,w=1,h=1,d=1,lit=true)=>{
     const key=col+':'+lit
     if(!cache.has(key))cache.set(key,lit?new T.MeshStandardMaterial({color:col,roughness:.75}):new T.MeshBasicMaterial({color:col}))
@@ -129,7 +131,7 @@ export function view({scene,THREE:T,hero,actor,c}){
         const geo=o.geometry,pos=geo.attributes.position,n=geo.attributes.normal,v=new T.Vector3(),col=o.material.color
         for(let i=0;i<(geo.index?.count??pos.count);i++){
           const j=geo.index?geo.index.getX(i):i
-          v.fromBufferAttribute(pos,j).applyMatrix4(world);positions.push(v.x,v.y,v.z)
+          eased(v.fromBufferAttribute(pos,j),geo,j,world).applyMatrix4(world);positions.push(v.x,v.y,v.z)
           v.fromBufferAttribute(n,j).applyNormalMatrix(nmat);normals.push(v.x,v.y,v.z)
           colors.push(col.r,col.g,col.b)
         }
@@ -147,11 +149,17 @@ export function view({scene,THREE:T,hero,actor,c}){
     panel.setAttribute('color',new T.Float32BufferAttribute([tint,tint,shade,shade].flatMap(a=>a.toArray()),3))
     const o=new T.Mesh(panel,new T.MeshBasicMaterial({vertexColors:true}));o.position.z=-27;scene.add(o)
   }
-  const ring=(g,col,r,thick=.045)=>make(g,new T.TorusGeometry(r,thick,6,40),col,0,0,0,1,1,1,false)
+  const ring=(g,col,r,thick=.045)=>make(g,new T.TorusGeometry(r,thick,10,40),col,0,0,0,1,1,1,false)
   const config=create(c),accent=c.accent,gold='#ffe08e',ink='#17193d',jade='#59ffd2',pink='#f57d89'
   sky(new T.Color(c.sky).lerp(new T.Color('#1d215d'),.52),'#9e6196')
-  const night=group(scene),roofGeo=new T.CylinderGeometry(.56,1,1,4,1,false,Math.PI/4)
-  ell(night,'#ffecb3',3.31,4.61,-18,1.81,1.81,.23,false)
+  // A tiled roof seen from the front: a ridge, hollow slopes, lifted eaves.
+  function eaves(){
+    const p=new T.Shape();p.moveTo(-.84,.17);p.quadraticCurveTo(-.62,-.1,-.4,-.13);p.lineTo(.4,-.13);p.quadraticCurveTo(.62,-.1,.84,.17)
+    p.quadraticCurveTo(.5,.12,.32,.52);p.lineTo(-.32,.52);p.quadraticCurveTo(-.5,.12,-.84,.17)
+    return new T.ExtrudeGeometry(p,{depth:1,bevelEnabled:false,curveSegments:10}).translate(0,0,-.5)
+  }
+  const night=group(scene),roofGeo=eaves()
+  make(night,new T.CircleGeometry(1.81,64),'#ffecb3',3.31,4.61,-18,1,1,1,false)
   for(let i=0;i<5;i++){
     const g=group(night,3.31,4.61,-18.5)
     ring(g,'#ecad9c',1.98+i*.13,.014)
@@ -162,16 +170,17 @@ export function view({scene,THREE:T,hero,actor,c}){
   }
   function house(g,x,y,z,w,h,col,lit){
     block(g,col,x,y-h/2,z,w,h,1,false)
-    make(g,roofGeo,lit?'#3a335e':'#262553',x,y+.19,z,w*.98,.62,w*.84,false)
+    make(g,roofGeo,lit?'#3a335e':'#2b2959',x,y,z,w,1,1.16,false)
+    block(g,lit?'#4c4274':'#35326a',x,y+.55,z+.3,w*.68,.1,.7,false)
+    block(g,lit?'#2a2349':'#232149',x,y-.16,z+.53,w*.84,.05,.1,false)
     for(const dir of [-1,1]){
-      rod(g,'#302751',[x+dir*w*.35,y-.13,z+.54],[x+dir*w*.84,y+.13,z+.54],.08,false)
       if(lit)for(let j=0;j<2;j++)block(g,j?'#f99e79':'#ffc17b',x+dir*w*(.12+j*.14),y-.59,z+.53,.12,.43,.09,false)
     }
   }
   for(let i=0;i<14;i++){
     const x=i*2-13
-    house(night,x,-2.4+random(c.seed,i+44)*2.32,-12,2.22,7,'#39325c',false)
-    house(night,x+.8,-4.62+random(c.seed,i+78)*1.3,-7,2.26,4,'#27244b',true)
+    house(night,x,-2.4+random(c.seed,i+44)*2.32,-12,2.22,10,'#39325c',false)
+    house(night,x+.8,-4.62+random(c.seed,i+78)*1.3,-7,2.26,7,'#27244b',true)
   }
   for(let i=0;i<4;i++)house(night,-8.2,-1.7+i*1.36,-11,3.82-i*.58,1.35,'#423462',true)
   rod(night,ink,[-8.2,2.5,-11],[-8.2,4.32,-11],.06)
@@ -194,17 +203,6 @@ export function view({scene,THREE:T,hero,actor,c}){
     block(night,ink,x,-.21,0,2.28,.39,.89)
     block(night,'#8e566d',x,-.03,.22,2.44,.15,.97)
     for(let j=-1;j<2;j++)block(night,'#a64956',x+j*.65,-.48,.12,.15,.48,.46)
-  }
-  for(let d of [-1,1]){
-    for(let j=0;j<4;j++){
-      const tx=11.4*d-j*d*1.06,ty=-6.66+j*.29
-      rod(night,ink,[d*13,-7,1],[tx,ty,1],.17)
-      rod(night,ink,[tx,ty,1],[tx+.73,ty+.69,1],.069)
-      for(let k=0;k<6;k++){
-        const a=k*1.04
-        ell(night,k%3?'#d46590':'#ffa0ad',tx+Math.cos(a)*.47,ty+.52+Math.sin(a)*.29,1.16,.43,.32,.28)
-      }
-    }
   }
   batch(night)
   const stars=new T.BufferGeometry(),dots=[]
@@ -274,13 +272,16 @@ export function view({scene,THREE:T,hero,actor,c}){
   const charge=make(scene,new T.RingGeometry(.58,.71,40,1,Math.PI/2),jade,0,0,0,1,1,1,false)
   const petals=[]
   for(let i=0;i<20;i++)petals.push(ell(scene,i%2?pink:'#ffd1cb',0,0,0,.114,.044,.032,false))
+  const set=catRoofs({scene,T,c})
   return (s,t)=>{
+    set.tick(t)
     hero.position.set(s.x,s.y,1.3);hero.rotation.y=s.face*.65;hero.scale.setScalar(1.09)
     hero.userData.speed=s.speed;hero.userData.pose=s.air?'fly':'stand'
     guard.visible=s.flash>0&&s.status==='playing'
     guard.position.set(s.x,s.y+.94,2.1);guard.scale.setScalar(1+.06*Math.sin(t*7))
     const waiting=Math.abs(s.kit-s.x)<.47||s.stage===3
-    kit.position.set(s.kit-(waiting?.77:0),roof(s,s.kit)+(s.light?.086*Math.abs(Math.sin(t*9)):0),1.09)
+    const kx=s.kit-(waiting?.77:0)
+    kit.position.set(kx,roof(s,kx)+(s.light?.086*Math.abs(Math.sin(t*9)):0),1.09)
     kit.userData.speed=s.light?1:0;kit.userData.pose=s.light?'stand':'sit'
     rider.visible=s.star&&!s.light;rider.position.set(s.x-.63,s.y+1.53+.12*Math.sin(t*4),1.62)
     halo.visible=s.glow>0;halo.position.set(s.x,s.y+.9,1.83);halo.scale.setScalar(.65+2.3*(.8-s.glow))

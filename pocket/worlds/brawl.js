@@ -1,4 +1,5 @@
 import {view as arena} from './brawl-view.js';
+import {freshDen,strength,strike,roam,blackout,denHint,denRecap,solveDen} from './brawl-secret.js';
 // One footprint for the ground signal, advice and hit detection. The attacker
 // is already facing the committed direction when the wind-up begins.
 const lane={back:-.4,front:2.5,half:1.18,opening:20};
@@ -39,12 +40,13 @@ export function create(c){
   const s={time:0,tick:0,status:'playing',stage:0,fin:'',event:0,sound:[],x:-4,z:0,
     face:1,life:7,supplies:c.rules?.supplies??2,hurt:0,walk:false,dash:0,rest:0,dx:0,dz:0,held:false,
     street:0,charge:0,chain:0,window:0,attack:0,queued:0,power:false,fx:[],heal:0,retry:0};
+  if(c.rules?.secret==='on')s.secret=freshDen();
   wave(s,c);return s;
 }
 function burst(s,p,type){
   s.fx.push({x:p.x,z:p.z,type,age:0});
 }
-function punch(s){
+function punch(s,c){
   const power=s.charge>=27;
   s.power=power;s.chain=power?0:s.chain%3+1;
   s.attack=power?22:14;s.window=45;
@@ -56,7 +58,7 @@ function punch(s){
   let contact=false;
   for(const p of s.foes)if(p.hp&&hits(p)){
     if(p.big&&!p.open){burst(s,p,'shield');continue}
-    p.hp=max(0,p.hp-(power?3:heavy?2:1));p.hurt=heavy?23:14;
+    p.hp=max(0,p.hp-(power?3:heavy?2:1)-strength(s));p.hurt=heavy?23:14;
     p.wind=p.arm=0;p.rest=heavy?38:20;
     p.v=(sign(p.x-s.x)||s.face)*(heavy?.37:.065)*(p.big?.42:1);
     burst(s,p,p.hp?'hit':'out');contact=true;
@@ -64,6 +66,7 @@ function punch(s){
   for(const p of s.boxes)if(p.hp&&hits(p)){
     p.hp=0;s.life=min(7,s.life+s.supplies);s.heal=46;burst(s,p,'wood');contact=true;
   }
+  if(s.secret&&strike(s,c,power,(...n)=>tone(s,...n)))return;
   if(contact)tone(s,heavy?95:145,heavy?230:310);
   else tone(s,125);
 }
@@ -82,7 +85,7 @@ function advance(s,u,c){
   s.z=clamp(s.z+(s.dash?s.dz*.32:z*pace),-3.85,3.85);
   if(s.dash)return;
   if(s.queued&&!s.attack){
-    s.charge=s.queued;punch(s);s.queued=s.charge=0;
+    s.charge=s.queued;punch(s,c);s.queued=s.charge=0;
   }
   if(u.a){
     s.charge=min(27,s.charge+1);
@@ -90,7 +93,7 @@ function advance(s,u,c){
   }else{
     if(s.charge){
       if(s.attack)s.queued=s.charge;
-      else punch(s);
+      else punch(s,c);
     }
     s.charge=0;s.ready=false;
   }
@@ -158,7 +161,13 @@ export function step(s,u,c){
     }
   }else{
     advance(s,u,c);
-    if(s.mode==='go'){
+    if(s.secret){
+      roam(s,u,(...n)=>tone(s,...n));
+      blackout(s,c,(...n)=>tone(s,...n),()=>{s.life=max(0,s.life-1);s.hurt=51;burst(s,s,'ouch');if(!s.life)s.retry=66});
+    }
+    if(s.mode==='den'){
+      s.charge=min(26,s.charge);
+    }else if(s.mode==='go'){
       if(s.x>=s.right+4){s.street++;s.stage=Math.floor(s.street/3);wave(s,c)}
     }else if(s.mode==='bell'){
       if(dist(s,{x:131,z:-3})<1.6){
@@ -174,6 +183,7 @@ export function step(s,u,c){
   s.held=!!u.b||(s.mode==='choice'&&!!u.a);
 }
 export function hud(s,c){
+  if(s.secret&&s.status==='won')return {recap:denRecap(s,c)};
   if(s.mode==='chime')return {stat:'Minuit',hint:s.fin==='alt'?'Le marché s’endort…':'Les volets s’ouvrent…',a:'',b:''};
   if(s.mode==='bell')return {stat:'Marché libéré',hint:'Rejoins la cloche devant le grand gong',a:'',b:'Esquive'};
   if(s.mode==='choice')return {stat:'La cloche',hint:'Sonne le gong ou rends la cloche à '+c.companion,a:'Gong',b:'Rendre'};
@@ -196,10 +206,15 @@ export function hud(s,c){
     s.life<5&&s.boxes.some(p=>p.hp)?'Brise une caisse avec A pour te soigner':
     s.tick<310?'Aligne-toi avec haut et bas · Tape A trois fois':
     'A répété : combo · A maintenu puis relâché : balayage';
+  const found=s.secret&&!s.retry?denHint(s,c):null;
   return {stat:'Vie '+s.life+'/7 · '+(s.window&&s.chain?'Combo '+s.chain+'/3':'Rue '+(s.street+1)+'/9'),hint,
-    a:s.charge>=27?'Lâcher':'Frapper',b:s.rest?'Repos':'Esquive'};
+    a:s.charge>=27?'Lâcher':'Frapper',b:s.rest?'Repos':'Esquive',...found};
 }
 export function solve(s,c,alternate=false){
+  const u=fight(s,c,alternate);
+  return s.secret?solveDen(s,c,u,alternate):u;
+}
+function fight(s,c,alternate){
   if(s.retry||s.mode==='chime')return {};
   if(s.mode==='bell')return {x:abs(131-s.x)>.4?sign(131-s.x):0,y:abs(s.z+3)>.4?sign(s.z+3):0};
   if(s.mode==='choice')return s.held?{}:alternate?{b:true}:{a:true};

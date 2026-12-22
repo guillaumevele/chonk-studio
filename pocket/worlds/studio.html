@@ -51,7 +51,7 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
 .tint{flex:0 0 68px}
 #reroll{height:44px}
 fieldset{padding:0;margin:0;border:0}
-legend{margin-bottom:5px}
+legend{margin-bottom:5px;padding:0}
 .tabs{gap:4px;padding:4px;border-radius:13px;background:var(--soft)}
 .tabs button{flex:1;background:none;padding:8px 3px;font-size:14px}
 .tabs button[aria-pressed=true]{background:#fff;border-color:#c3ccc9;box-shadow:0 2px 3px #182d3914}
@@ -190,6 +190,9 @@ html[lang=en] nav{margin-bottom:10px}
 <label id="circuitBox" hidden>Circuit<select id="circuit"></select></label>
 <div class="row" id="rulesBox"><label><span id="rule"></span><select id="value"></select></label>
 <label id="snowBox" hidden>Chaussée<select id="snow"><option value="dry">Sèche</option><option value="tracks">Neige évolutive</option></select></label>
+<label id="pitBox" hidden>Avant le départ<select id="pit"><option value="none">Départ direct</option><option value="crew">Passage au stand</option></select></label>
+<label id="hideoutBox" hidden>Passage secret<select id="hideout"><option value="on">Caché</option><option value="none">Aucun</option></select></label>
+<label id="worksBox" hidden>Chantier<select id="works"><option value="on">Hameau à reconstruire</option><option value="none">Village terminé</option></select></label>
 <label id="rescueBox" hidden>Mission<select id="rescue"><option value="expedition">Expédition</option><option value="free">Plongée libre</option></select></label>
 <label id="styleBox">Technique<select id="style"><option value="choice">Choix en jeu</option><option value="pulse">Onde</option><option value="guard">Garde</option><option value="dodge">Esquive et riposte</option></select></label></div>
 <div class="row" id="watchSettings" hidden>

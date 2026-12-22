@@ -32,6 +32,9 @@ const labels=new Map(Object.entries({
  'Kart agile':'Agile kart','Coupé sport':'Sports coupe',
  'Vise le podium. Garde un turbo pour la fin.':'Aim for the podium. Save a boost for the finish.',
  'Vue arrière · relâche pour revenir.':'Rear view · Release to look ahead.',
+ 'Une plaque brille à gauche. Roule dessus.':'A plate glows on the left. Drive over it.','Un passage s’ouvre un peu plus loin.':'A passage is opening further on.',
+ 'Passage secret : serre à gauche.':'Secret passage: keep left.','Slalome. Le raccourci est étroit.':'Weave through. The shortcut is narrow.',
+ 'Les piliers bougent. Attends le bon côté.':'The pillars are moving. Pick your side.','Dernier tour. Évite ce qui roule.':'Last lap. Dodge what rolls.',
  'Impact ! Garde ta trajectoire.':'Hit! Hold your line.','Reprends la trajectoire.':'Get back on line.',
  'Reviens sur le bitume.':'Get back on the road.','Relâche B pour repartir en accélération.':'Release B to boost out of the turn.',
  'Turbo · Accélère en ligne droite.':'Boost · Accelerate on a straight.',
@@ -66,7 +69,7 @@ export function placeLabel(lang,kind,name){
  if(kind==='shrine'||kind==='furniture')return labels.get(name)??name;
  return places.get(kind)??name;
 }
-const games=new Set(['soar','pulse','race','swim','brawl','forge','bloom','crossing','escale','village']);
+const games=new Set(['soar','pulse','race','swim','brawl','forge','bloom','crossing','escale','village','fog','fold','reef','beat','moon','echo','tide']);
 export function englishHUD(id,hud,c){
  if(!games.has(id)||!hud)return hud;
  const result={...hud};
@@ -272,4 +275,102 @@ patterns.push(
  [/^Ce sanctuaire est muet\. Cherche du côté (nord|est|sud|ouest) de l’île\.$/,(_,d)=>'This shrine is silent. Try the '+direction(d).toLowerCase()+' side of the island.'],
  [/^Fais sonner les trois cloches\. (.+)$/,(_,t)=>'Ring all three bells. '+translate(t)],
  [/^La prochaine note est (.+)\. Les cloches déjà accordées gardent leur note\.$/,'The next note is $1. Tuned bells keep their notes.']
+);
+
+for(const [fr,en] of Object.entries({
+ // Fog Watch
+ 'Attirer':'Pull','Courir':'Run','Réparer':'Repair','Écouter':'Listen','Isoler':'Insulate','Allumer':'Light','Éclairer':'Shine',
+ 'Radio en panne ! Maintiens A sous la bobine dorée':'The radio is dead! Hold A under the golden coil.',
+ 'Maintiens A pour réparer la radio':'Hold A to fix the radio.',
+ 'Porte la bobine au poste à droite':'Carry the coil to the station on the right.',
+ 'Court-circuit ! Reprends la bobine dorée':'Short circuit! Grab the golden coil again.',
+ 'SOS cabine ! Maintiens A dans la zone verte':'SOS from the cabin! Hold A in the green band.',
+ 'Gauche et droite pour viser la fréquence verte':'Move left or right to find the green band.',
+ 'Gants isolants ! Garde B et traverse vers la droite':'Insulated gloves! Hold B and cross to the right.',
+ 'Au projecteur à droite, appuie sur A':'Reach the searchlight on the right and press A.',
+ 'Décharge ! Garde B jusqu’au bout du câble':'Shock! Hold B all the way along the cable.',
+ 'Haut et bas pour éclairer la cabine avec A':'Move up or down, then light the cabin with A.',
+ 'Sauvetage réussi ! La cabine est vide':'Rescue complete! Everyone is out.',
+ 'Décharge fatale. Traverse avec B enfoncé':'One shock too many. Hold B as you cross.',
+ 'Panne totale. Vise la bobine dorée':'Total blackout. Go for the golden coil.',
+ 'Visée plus tolérante':'Steadier aim','Gants plus souples':'Nimble gloves','Marche accélérée':'Faster walk',
+ // Fold the Sky
+ 'Nacelle bloquée. Rejouer relance la mission.':'The gondola is stuck. Play again to retry.',
+ 'La nacelle rejoint la rive droite.':'The gondola is heading for the far bank.',
+ 'Garde cette position pour passer la porte.':'Stay on this side to clear the gate.',
+ 'A pour passer sous la nacelle.':'Press A to hang below the gondola.','A pour passer sur la nacelle.':'Press A to stand on the gondola.',
+ 'Obstacle ! B pour repartir, puis A pour pivoter.':'Blocked! Press B to go again, then A to flip.',
+ 'A pour rejoindre le sol.':'Press A to drop to the ground.','A pour rejoindre le plafond.':'Press A to flip to the ceiling.',
+ 'Va au bord droit de cette île.':'Go to the right edge of this island.','B pour monter dans la nacelle.':'Press B to board the gondola.',
+ 'B pour fixer le sceau.':'Press B to set the seal.',
+ 'Va à gauche vers le cristal qui brille.':'Go left to the glowing crystal.','Va à droite vers le cristal qui brille.':'Go right to the glowing crystal.',
+ 'Les deux parties du pont se rejoignent.':'The two halves of the bridge are joining.',
+ 'A pour redescendre sur le pont.':'Press A to drop back onto the bridge.',
+ 'Inverser':'Flip','Appeler':'Call','Embarquer':'Board','Ancrer':'Anchor','Pont relié':'Bridge joined',
+ 'Garde B enfoncé pour ralentir':'Hold B to slow down','Sceaux plus larges':'Wider seals','Appel plus lointain':'Longer call','Adhérence à la nacelle':'Gondola grip',
+ // Reef Patrol
+ 'Banc plus rapide':'Faster shoal','Appel élargi':'Wider call','Sabre élargi':'Wider sabre','Sabre':'Sabre',
+ 'Évite les chocs ou protège-toi avec A.':'Dodge the hits or guard with A.',
+ 'Les deux tortues ont retrouvé le récif !':'Both turtles are home on the reef!',
+ 'Garde A enfoncé pour te défendre.':'Hold A to defend yourself.',
+ 'Rejoins le trait doré puis maintiens A.':'Reach the golden line, then hold A.',
+ 'Aligne-toi sur le boulet et maintiens A.':'Line up with the cannonball and hold A.',
+ 'B près de chaque tortue. A écarte les méduses.':'Press B by each turtle. A clears the jellyfish.',
+ 'Maintiens B et guide-les au corail à gauche.':'Hold B and lead them left to the coral.',
+ // Bassline Express
+ 'Basse':'Bass','Clavier':'Keys','Cuivres':'Brass','Aiguiller':'Switch','Rattraper':'Catch up',
+ 'Aiguillages manqués. Rejouer relance la mission.':'Too many missed switches. Play again to retry.',
+ 'Groupe au complet. Le concert commence !':'The band is complete. Showtime!','Les trois voix jouent ensemble !':'All three are playing together!',
+ 'Rattrape le signal ! Vers le haut puis B.':'Catch the signal! Go up, then B.','Rattrape le signal ! Vers le bas puis B.':'Catch the signal! Go down, then B.',
+ 'Mauvaise voie. Choisis le haut.':'Wrong track. Take the upper one.','Mauvaise voie. Choisis le bas.':'Wrong track. Take the lower one.',
+ 'Temps manqué. Nouvel essai au prochain signal.':'Missed the beat. Try again at the next signal.',
+ 'Vers le haut pour choisir la voie éclairée.':'Move up to the lit track.','Vers le bas pour choisir la voie éclairée.':'Move down to the lit track.',
+ 'Maintenant ! Appuie sur A.':'Now! Press A.','Appuie sur A quand les cercles se rejoignent.':'Press A when the rings meet.',
+ 'Tempo plus souple et seconde chance':'Looser timing and a second chance','Seconde chance avec B après un raté':'Press B after a miss for a second chance',
+ // Moon Paws
+ 'Duo accéléré':'Faster duo','Flamme élargie':'Wider flame','Flamme durable':'Lasting flame',
+ 'Saute au-dessus des ombres avec A.':'Jump over the shadows with A.','Le chaton a retrouvé la maison.':'The kitten is home.',
+ 'Garde B enfoncé pour remplir le cercle vert.':'Hold B to fill the green ring.',
+ 'Reviens à la lanterne et garde B enfoncé.':'Go back to the lantern and hold B.',
+ 'A pour sauter. Le chemin vert rend un cœur.':'Press A to jump. The green path restores a heart.',
+ 'Haut ou bas, puis droite. Le vert rend un cœur.':'Go up or down, then right. Green restores a heart.',
+ 'Vers l’étoile. A saute les ombres.':'Head for the star. Press A to jump the shadows.',
+ 'Reviens sous la lanterne et appuie sur B.':'Go back under the lantern and press B.',
+ 'Reste sous la lanterne verte et maintiens B.':'Stay under the green lantern and hold B.',
+ 'Allume la lanterne avec B pour le chaton.':'Light the lantern with B for the kitten.',
+ 'Vers la porte à droite. A saute les ombres.':'Head right to the door. Press A to jump the shadows.',
+ 'Attends le chaton sous la porte.':'Wait for the kitten in the doorway.',
+ // Echo Island
+ 'Le chant s’est éteint. Reprends les deux airs.':'The song has faded. Start both tunes again.',
+ 'Les deux îles se répondent de nouveau.':'The two islands are singing to each other again.',
+ 'Fausse note. Écoute à nouveau le motif.':'Wrong note. Listen to the pattern again.',
+ 'Mémorise les notes qui s’allument.':'Remember the notes as they light up.',
+ 'À toi de jouer avec A et B. Bas pour réécouter.':'Your turn with A and B. Down to hear it again.',
+ 'A grave':'Low note','B aigu':'High note','Pas plus rapide':'Faster steps','Portée accrue':'Longer reach','Deux essais de plus':'Two extra tries',
+ 'Traverse le pont vers le second sanctuaire →':'Cross the bridge to the second shrine →','Traverse le pont vers le second sanctuaire ←':'Cross the bridge to the second shrine ←',
+ 'Rallume le signal au milieu du pont →':'Relight the beacon halfway across →','Rallume le signal au milieu du pont ←':'Relight the beacon halfway across ←',
+ 'Écoute le chant de la seconde île · A':'Listen to the second island’s song · A',
+ 'Réunis les deux chants pour éclairer le pont · A':'Join both songs to light the bridge · A',
+ // Tides
+ 'Remplir':'Fill','Vider':'Drain','Réglage plus souple':'Easier levels',
+ 'Les pêcheurs sont rentrés au port.':'The crew is safe in the harbour.',
+ 'Trop haut. Les écluses sont bloquées.':'Too high. The locks are jammed.','Trop bas. Les écluses sont bloquées.':'Too low. The locks are jammed.',
+ 'Trop haut ! Reprends au repère vert.':'Too high! Go back to the green mark.','Trop bas ! Reprends au repère vert.':'Too low! Go back to the green mark.',
+ 'Le sas est ouvert. Suis le bateau vers la droite.':'The lock is open. Follow the boat to the right.',
+ 'Relâche les vannes pour ouvrir le sas.':'Release the valves to open the lock.',
+ 'Rejoins la roue illuminée →':'Go to the lit wheel →','Rejoins la roue illuminée ←':'Go to the lit wheel ←',
+ 'Maintiens A pour monter au repère vert.':'Hold A to raise it to the green mark.','Maintiens B pour descendre au repère vert.':'Hold B to lower it to the green mark.',
+ // Village, once the garden has its own fence
+ 'Ton panier est vide. Sème au potager, dors à la maison, puis récolte.':'Your basket is empty. Plant in the garden, sleep at home, then harvest.'
+}))if(!labels.has(fr))labels.set(fr,en);
+patterns.push(
+ [/^(\d+) %$/,'$1%'],[/^Énergie (\d+)$/,'Energy $1'],
+ [/^(.+) a retrouvé sa maison !$/,'$1 is home again!'],[/^(.+) est à la maison !$/,'$1 is home!'],
+ [/^Retourne à gauche, près de (.+)\.$/,'Go back left, close to $1.'],[/^B maintenu, guide (.+) vers la droite\.$/,'Hold B and lead $1 to the right.'],
+ [/^(\d+) \/ 4 sceaux$/,'$1 / 4 seals'],
+ [/^((?:\d+\/\d+ · )?)(\d+) essais?$/,(_,head,n)=>head+n+(n==='1'?' try':' tries')],
+ [/^Vie (\d+) (Filet|Libres|Abri) (\d+\/2)$/,(_,v,k,n)=>'HP '+v+' '+({Filet:'Net',Libres:'Free',Abri:'Safe'})[k]+' '+n],
+ [/^Vie (\d+ · \d+\/3)$/,'HP $1'],
+ [/^(.+) rejoint le groupe !$/,(_,n)=>translate(n)+' joins the band!'],[/^(.+) en approche\. Le train ralentit\.$/,(_,n)=>translate(n)+' coming up. The train is slowing down.'],
+ [/^(.+) te montre le sanctuaire( [→←])$/,'$1 shows you the shrine$2'],[/^Écoute le chant de (.+) · A$/,'Listen to $1’s song · A']
 );

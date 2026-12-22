@@ -6,15 +6,15 @@ import {render} from './render.js';
 import {makeParry} from './parry.js';
 import {variants} from './prove.js';
 export async function inspectWorld(config,index,trait,scene='walk',stage,art){
-  if(!config.games[index])throw Error('Mission absente');
+  if(!config.games[index])throw Error('No mission with this number.');
   const possible=variants(config,index);
-  if(trait&&!possible.includes(trait))throw Error('Capacité inaccessible dans ce chapitre.');
+  if(trait&&!possible.includes(trait))throw Error('This ability cannot be reached in this chapter.');
   const c={...config.games[index],trait:trait||possible[0],routes:[]};
-  if(scene!=='walk'&&scene!=='action'&&!c.saga)throw Error('Cette scène demande un RPG.');
-  if(scene==='bench'&&!c.saga?.workbench)throw Error('Activer workbench pour cet aperçu.');
-  if(stage!=null&&scene!=='sprites')throw Error('La tenue stage est réservée à sprites.');
+  if(scene!=='walk'&&scene!=='action'&&!c.saga)throw Error('This scene needs an RPG.');
+  if(scene==='bench'&&!c.saga?.workbench)throw Error('Turn on workbench for this preview.');
+  if(stage!=null&&scene!=='sprites')throw Error('stage is only for sprites.');
   const sprites=scene==='sprites',effects=scene==='spells';
-  if(art&&(scene==='parry'||sprites||effects))throw Error('Le rendu des scènes en jeu ne s’applique pas aux planches.');
+  if(art&&(scene==='parry'||sprites||effects))throw Error('art applies to in-game scenes, not to sprite sheets.');
   const html=scene==='parry'||sprites||effects?null:await render({name:config.name,mode:'library',lang:config.lang,games:[c]},{art});
   const options={headless:true,chromiumSandbox:process.platform==='darwin',args:scene==='action'?['--mute-audio','--use-angle=swiftshader']:sprites?['--mute-audio','--disable-accelerated-2d-canvas','--use-angle=swiftshader','--enable-unsafe-swiftshader']:scene==='parry'||effects?['--mute-audio','--disable-accelerated-2d-canvas']:['--mute-audio']};
   const browser=await chromium.launch({...options,channel:'chrome'}).catch(()=>chromium.launch(options));
@@ -47,7 +47,7 @@ export async function inspectWorld(config,index,trait,scene='walk',stage,art){
       const {atlas,data}=await chart.evaluate(({canvas,atlas})=>{
         const ctx=canvas.getContext('2d'),frame=atlas.frames[atlas.impactFrame];
         if(ctx.isContextLost?.()||!ctx.getImageData(frame.x+atlas.pivot.x,frame.y+atlas.pivot.y,1,1).data[3])
-          throw Error('Aperçu de la parade indisponible. Relancer le rendu.');
+          throw Error('The parry preview is unavailable. Run the render again.');
         return {atlas,data:canvas.toDataURL('image/png').split(',')[1]};
       });
       await chart.dispose();
@@ -97,6 +97,6 @@ export async function inspectWorld(config,index,trait,scene='walk',stage,art){
     }
     const play=await image();
     if(errors.length)throw Error(errors.join(' ').slice(0,350));
-    return {content:[{type:'text',text:JSON.stringify({title:c.title,trait:c.trait,scene,preview:'Aperçu isolé de la mission. Vérifier la lisibilité du décor et des consignes.'})},cover,play]};
+    return {content:[{type:'text',text:JSON.stringify({title:c.title,trait:c.trait,scene,preview:'Isolated preview of the mission. Check that the scenery and the instructions are readable.'})},cover,play]};
   }finally{await browser.close()}
 }

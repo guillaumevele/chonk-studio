@@ -36,7 +36,7 @@ try{
  const schema=(await client.listTools()).tools.find(tool=>tool.name==='world_export').inputSchema
  assert.equal(schema.properties.duel.type,'boolean')
  assert(!schema.required?.includes('duel'))
- await assert.rejects(exportDuel(project('en','swim')),/world_export .*duel demande une seule course en mode library/i)
+ await assert.rejects(exportDuel(project('en','swim')),/world_export .*duel needs a single race in library mode/i)
  assert.deepEqual(readdirSync(root),[])
  console.log('MCP world_export duel:true · swim refusé sans écriture')
  for(const lang of ['fr','en']){

@@ -1,6 +1,8 @@
 // Three linked chambers return the fishing boat to port. Operate the wheel above
 // each gate, matching the water to the next basin. Depths depend on the seed.
 // Difficulty narrows the seal tolerance. The pilot walks, trims and releases the valve.
+import {eased,softBox,softRod,softStone} from './soft.js'
+import {workingQuay} from './dressing.js'
 const gate=[-5,1,7],berth=[-8.5,-2,4,9.6]
 const low=-4.85,high=-1.52
 const range=(s,c)=>s.stage&&c.trait==='agile'?2.15:1.04
@@ -81,31 +83,33 @@ export function hud(s,c){
 export function view({scene,camera,THREE:T,hero,actor,c}){
   camera.position.set(0,9,45)
   camera.lookAt(0,0,0)
-  // Geometry is batched per moving part. Flat vertex colours keep the draw count low.
-  const matte=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.88})
+  // Geometry is batched per moving part. Vertex colours keep the draw count low.
+  const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:.88})
   const lit=new T.MeshBasicMaterial({vertexColors:true})
-  const cube=new T.BoxGeometry(), stone=new T.IcosahedronGeometry(1,0)
-  const cylinder=new T.CylinderGeometry(1,1,1,12), peak=new T.ConeGeometry(1,1,8)
-  const rim=new T.TorusGeometry(1,.085,6,24)
+  const cube=softBox(T), stone=softStone(T,new T.IcosahedronGeometry(1,0))
+  const cylinder=softRod(T,1,1,1,20), peak=new T.ConeGeometry(1,1,18)
+  const rim=new T.TorusGeometry(1,.085,10,32)
   const v=new T.Vector3(),e=new T.Euler(),tint=new T.Color()
   function batch(parent=scene,material=matte){
-    const xyz=[],rgb=[]
+    const xyz=[],rgb=[],nor=[]
     function part(g,color,x,y,z,w=1,h=w,d=w,r=0,rx=0,ry=0){
       const p=g.attributes.position
       e.set(rx,ry,r,'ZXY')
       tint.set(color)
       for(let i=0;i<(g.index?.count??p.count);i++){
-        v.fromBufferAttribute(p,g.index?g.index.getX(i):i)
+        const j=g.index?g.index.getX(i):i
+        eased(v.fromBufferAttribute(p,j),g,j,[w,h,d])
         v.set(v.x*w,v.y*h,v.z*d).applyEuler(e)
         xyz.push(x+v.x,y+v.y,z+v.z)
         rgb.push(tint.r,tint.g,tint.b)
+        v.fromBufferAttribute(g.attributes.normal,j);v.set(v.x/(w||1),v.y/(h||1),v.z/(d||1)).normalize().applyEuler(e);nor.push(v.x,v.y,v.z)
       }
     }
     function done(){
       const g=new T.BufferGeometry()
       g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
       g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
-      g.computeVertexNormals()
+      g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
       const m=new T.Mesh(g,material)
       parent.add(m)
       return m
@@ -131,10 +135,10 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   sky('#59cbda','#ffecbe')
   const [p,end]=batch(),[q,light]=batch(scene,lit)
   const navy='#163953',red='#c74933',cream='#fff0c9',rope='#ffd075',wood='#904632'
-  const sun=new T.CylinderGeometry(1,1,1,64)
+  const sun=softRod(T,1,1,1,64)
   q(sun,'#fff2b0',7.9,.55,-17,2.1,.07,2.1,0,Math.PI/2)
   sun.dispose()
-  const puff=new T.SphereGeometry(1,10,6)
+  const puff=new T.SphereGeometry(1,18,12)
   for(const [x,y,w] of [[-11,.94,1.4],[-6,2.28,1.18],[-3,1.06,1],[1.22,2.03,1.5],[5,1.47,.65],[12.33,1.92,.93]]){
     q(puff,'#e0f3f1',x,y,-15,w*2,.21*w,.43)
     q(puff,'#fffde8',x-w*.68,y+.17*w,-15,w*.78,w*.44,.42)
@@ -250,15 +254,17 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   const vessel=new T.Group()
   scene.add(vessel)
   const [build,launch]=batch(vessel)
-  build(cube,red,0,-.04,0,2.56,.68,1.1)
-  build(cube,cream,0,.25,0,2.82,.13,1.13)
-  build(cube,navy,0,.13,0,2.7,.078,1.17)
-  build(cube,red,1.28,.074,0,.33,.41,1.1,.53)
+  // A launch with a raised bow: hull, waterline, gunwale, all from one outline.
+  const plank=(draw,depth)=>{const p=new T.Shape();draw(p);return new T.ExtrudeGeometry(p,{depth,bevelEnabled:true,bevelSize:.035,bevelThickness:.05,bevelSegments:3,curveSegments:14}).translate(0,0,-depth/2)}
+  build(plank(p=>{p.moveTo(-1.3,.28);p.quadraticCurveTo(-1.32,-.2,-1.08,-.4);p.lineTo(.86,-.4);p.quadraticCurveTo(1.34,-.18,1.62,.5);p.quadraticCurveTo(1.1,.29,.5,.28);p.lineTo(-1.3,.28)},1),cream,0,0,0)
+  build(plank(p=>{p.moveTo(-1.3,.06);p.quadraticCurveTo(-1.3,-.24,-1.08,-.42);p.lineTo(.86,-.42);p.quadraticCurveTo(1.18,-.28,1.4,.06);p.lineTo(-1.3,.06)},1.03),red,0,0,0)
+  build(plank(p=>{p.moveTo(-1.36,.29);p.lineTo(.5,.29);p.quadraticCurveTo(1.1,.3,1.68,.54);p.lineTo(1.7,.46);p.quadraticCurveTo(1.12,.22,.5,.21);p.lineTo(-1.36,.21)},1.08),navy,0,.01,0)
   build(cube,rope,-.91,.56,0,.5,.51,.76)
   build(cube,navy,-.69,.99,0,.11,1.56,.17)
   build(cube,c.accent,-.99,1.59,0,.68,.34,.08)
-  build(rim,cream,-.57,.28,.66,.23)
-  build(rim,cream,.8,.28,.66,.23)
+  // Three fenders on short lines.
+  const tyre=new T.TorusGeometry(1,.4,12,32)
+  for(const x of [-.72,.06,.84]){build(tyre,'#28384f',x,.02,.6,.125);build(cube,rope,x,.2,.61,.03,.2,.03)}
   launch()
   const sailor=actor('mechanic','#ffca54')
   vessel.add(sailor)
@@ -268,13 +274,21 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   const [shade,shadeEnd]=batch()
   shade(cylinder,navy,0,0,0,.54,.026,.29)
   const shadow=shadeEnd()
+  // A gull is one stroke of the pen: two bent wings, dark at the ends.
+  const bent=draw=>{const p=new T.Shape();draw(p);return new T.ShapeGeometry(p,8)}
+  const wing=bent(p=>{p.moveTo(-.5,.07);p.quadraticCurveTo(-.24,.26,0,.05);p.quadraticCurveTo(.24,.26,.5,.07);p.quadraticCurveTo(.24,.16,0,-.04);p.quadraticCurveTo(-.24,.16,-.5,.07)})
+  const tip=bent(p=>{p.moveTo(.5,.07);p.quadraticCurveTo(.42,.14,.34,.172);p.quadraticCurveTo(.4,.12,.5,.07)})
   const gulls=Array.from({length:6},()=>{
     const [g,e]=batch(scene,lit)
-    for(const k of [-1,1])g(stone,cream,k*.14,0,0,.21,.054,.084,.26*k)
+    g(wing,'#fffaf0',0,0,0,1,1,1)
+    for(const k of [-1,1])g(tip,navy,0,0,.01,k,1,1)
+    g(stone,'#fffaf0',.02,.02,.03,.12,.05,.05);g(stone,'#ffb545',.15,.01,.03,.045,.018,.02)
     return e()
   })
   finish()
+  const set=workingQuay({scene,T,c})
   return (s,t)=>{
+    set.tick(t)
     hero.position.set(s.x,s.y,1.1)
     hero.rotation.y=s.dir*(s.speed?1.32:.49)
     hero.userData.speed=s.speed
@@ -282,8 +296,8 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
     vessel.position.set(s.boat,s.levels[s.stage]+.034+.037*Math.sin(2.2*t),.77)
     vessel.rotation.z=.034*Math.sin(2.9*t)
     gulls.forEach((g,i)=>{
-      g.position.set((i*4.83+t*.59)%27-13.5,3.1+.62*Math.sin(i+2*t),-5)
-      g.scale.y=.5+Math.sin(4.5*t+i)
+      g.position.set((i*4.83+t*.59)%27-13.5,3.1+.62*Math.sin(i+2*t),-4.4)
+      g.scale.y=.75+.5*Math.sin(4.5*t+i)
     })
     pools.forEach(({pos,foam,cap},i)=>{
       const h=s.levels[i],a=i===s.stage&&s.valve?.087:.033

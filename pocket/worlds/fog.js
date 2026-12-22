@@ -1,6 +1,8 @@
 // Veille de brume. Bobine d'or, fréquence de détresse, secours par hélitreuillage.
 // Pas de 1/60 s. La difficulté règle la portée, la dérive et la marge de visée.
 // solve lit l'état courant et renvoie exclusivement les commandes de la croix et A/B.
+import {eased,softBox,softRod} from './soft.js'
+import {blot,bubble,fir,grove,ridge,rounded,stormPost} from './dressing.js'
 const radio=6.5, lamp=26, dt=1/60
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
 const near=(x,ref)=>Math.abs(x-ref)<1.4
@@ -126,8 +128,8 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
     const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g
   }
   const land=group(scene), mats=new Map()
-  const boxGeo=new T.BoxGeometry(),ballGeo=new T.SphereGeometry(1,16,10)
-  const coneGeo=new T.ConeGeometry(1,1,7),tubeGeo=new T.CylinderGeometry(1,1,1,12)
+  const boxGeo=softBox(T),ballGeo=new T.SphereGeometry(1,18,12)
+  const tubeGeo=softRod(T,1,1,1,24)
   function shape(p,geo,col,x,y,z,w,h,d){
     if(typeof col==='string'){
       if(!mats.has(col))mats.set(col,col.startsWith('!')?
@@ -139,13 +141,10 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   }
   const box=(p,...v)=>shape(p,boxGeo,...v)
   const oval=(p,...v)=>shape(p,ballGeo,...v)
-  const cone=(p,...v)=>shape(p,coneGeo,...v)
   function bar(p,col,x,y,X,Y,z,r){
     const m=box(p,col,(x+X)/2,(y+Y)/2,z,Math.hypot(X-x,Y-y),r,r)
     m.rotation.z=Math.atan2(Y-y,X-x);return m
   }
-  const glow=(col,alpha)=>new T.MeshBasicMaterial({color:col,transparent:true,opacity:alpha,depthWrite:false,blending:T.AdditiveBlending})
-  const halo=glow('#ffb461',.17),haze=glow('#8bcfff',.1)
   scene.fog=new T.Fog('#7096c0',48,83)
   scene.background=new T.Color(c.sky)
   const sky=new T.PlaneGeometry(125,31,1,8)
@@ -160,32 +159,40 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   let seed=c.seed
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const moon=group(scene,0,1.42,-42)
-  oval(moon,new T.MeshBasicMaterial({color:'#fff1bf',fog:false}),0,0,0,1.52,1.52,.1)
-  for(const size of [1.8,2.45,3.8])oval(moon,glow('#ffd59b',.09),0,0,-.2,size,size,.1)
-  for(let i=0;i<140;i++)box(land,'!'+snow,-20+rand()*67,-1+rand()*7,-37,.05,.05,.05)
+  shape(moon,new T.CircleGeometry(1.52,64),new T.MeshBasicMaterial({color:'#fff1bf',fog:false}),0,0,0,1,1,1)
+  for(const [x,y,r] of [[-.5,.45,.42],[.42,.62,.24],[.2,-.42,.5],[-.66,-.5,.26],[.86,.05,.22]])shape(moon,new T.CircleGeometry(r,40),new T.MeshBasicMaterial({color:'#e4c98b',transparent:true,opacity:.34,fog:false}),x,y,.05,1,.86,1)
+  // Stars stand behind the moon and behind every summit.
+  const night=new T.BufferGeometry()
+  night.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:170},()=>[-16+rand()*62,-2.4+rand()*8.4,-46]).flat(),3))
+  scene.add(new T.Points(night,rounded(new T.PointsMaterial({color:snow,size:1.9,opacity:.8,fog:false}))))
+  const tones=[['#7f98cf','#6379b8','#c6d6f4'],['#6479b0','#4b5b93','#a5b9e2'],['#465a88','#32436e','#8299c9']]
   for(let row=0;row<3;row++){
-    const z=-30+row*8
-    for(let x=-25;x<55;x+=4+rand()*4){
-      const h=8+rand()*5-row*1.14
-      const peak=group(land,x,-6,z)
-      peak.rotation.y=rand()*2
-      cone(peak,['#653f8f','#373c77','#1d3052'][row],0,h*.5,0,8,h,5)
-      cone(peak,['#ffd1c5','#a1b4ef','#7797cc'][row],0,h*.89,0,1.85,h*.225,1.16)
-    }
+    const peaks=[]
+    for(let x=-19;x<37;x+=3.6+rand()*3.4)peaks.push([x,1.6+rand()*4.5-row*.9,3.9+rand()*2.5])
+    const [rock,shade,cap]=tones[row],range=ridge(T,peaks,{from:-17,to:36,foot:-6,cols:320,rows:15,rock,shade,cap,line:.74+row*.05,haze:'#9ab0dd',air:.55,low:-5,high:5-row,seed:row*7+3})
+    range.position.z=-30+row*8;scene.add(range)
   }
+  // Two stands of firs, each grown once.
+  const stand=[[],[]]
   for(let i=0;i<96;i++){
     const x=-19+rand()*64,z=-5-rand()*7,h=2+rand()*6
-    const tree=group(land,x,-2,z)
-    box(tree,ink,0,h*.32,0,.2,h*.64,.2)
-    for(let j=0;j<3;j++)cone(tree,i%2?'#123453':'#122241',0,h*(.42+.18*j),0,h*(.22-.04*j),h*.49,h*(.22-.04*j))
+    if(x>-15&&x<34)stand[i%2].push([x,-2,z,[h*1.16,h,h*1.16],i*1.7])
   }
-  const banks=Array.from({length:12},(_,i)=>oval(scene,haze,-18+i*5,3+rand()*4,-13-rand()*6,9,.6+rand(),.5))
+  grove(T,scene,fir(T,{low:'#101c34',high:'#263f64',snow:'#93abd2',seed:3}),stand[0])
+  grove(T,scene,fir(T,{low:'#0c2939',high:'#1c4c59',snow:'#90b8c6',seed:8}),stand[1])
+  // Banks of cloud with no outline, only a density.
+  const veil=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 p;void main(){float r=max(0.,1.-dot(p,p));gl_FragColor=vec4(.45,.66,.95,r*r*.3);\n#include <colorspace_fragment>\n}'})
+  const banks=Array.from({length:12},(_,i)=>{const o=new T.Mesh(new T.PlaneGeometry(26,2.6+rand()*3),veil);o.position.set(-18+i*5,3+rand()*4,-13-rand()*6);scene.add(o);return o})
   const deck='#486683'
-  box(land,ink,8,-.52,0,42,.95,4)
-  box(land,deck,8,-.16,0,42,.32,4.2)
-  box(land,'!'+c.accent,8,-.35,2.13,42,.055,.05)
-  for(let i=-12;i<=28;i++){
-    box(land,'#273b52',i,.006,0,.025,.02,4)
+  box(land,ink,10,-.52,0,54,.95,4)
+  box(land,deck,10,-.16,0,54,.32,4.2)
+  box(land,'!'+c.accent,10,-.35,2.13,54,.045,.04)
+  // The girder: two flanges and a stiffener every metre.
+  box(land,'#22385c',10,-.52,2.08,54,.09,.2)
+  box(land,'#22385c',10,-.95,2.08,54,.11,.24)
+  for(let i=-14;i<=35;i++){
+    box(land,'#273b52',i,.006,0,.03,.02,4)
+    box(land,'#1b2d4d',i+.5,-.74,2.05,.09,.36,.14)
     if(i%4===0){
       box(land,ink,i,-3,1,.48,5,.5)
       bar(land,deck,i,-3,i+3,-.87,1,.25)
@@ -193,49 +200,73 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
       oval(land,'!'+gold,i,1.28,-1.85,.095,.095,.095)
     }
   }
-  box(land,deck,8,1.1,-1.85,42,.09,.09)
+  box(land,deck,10,1.1,-1.85,54,.09,.09)
+  box(land,deck,10,.62,-1.85,54,.05,.05)
   // Poste en bardage rouge, antenne treillis, haubans et balise de tête.
   const tower=group(land,7.8,0,-3)
   for(const side of [-1,1]){
     bar(tower,red,1.35*side,0,.26*side,9,0,.18)
     for(let i=0;i<6;i++)bar(tower,i%2?snow:red,(1.35-i*.18)*side,i*1.5,-(1.17-i*.18)*side,(i+1)*1.5,0,.11)
-    bar(tower,ink,side*4,0,0,8,-.2,.045)
+    bar(tower,ink,side*4,0,side*.4,7.8,-.2,.045)
+    box(tower,ink,side*1.36,.08,0,.5,.16,.5)
+    for(let i=1;i<6;i++)box(tower,'#c8432c',(1.35-i*.18)*side,i*1.5,.1,.3,.24,.06)
   }
   box(tower,red,0,8.75,0,2,.19,.4)
   box(tower,snow,0,9.3,0,.095,1.45,.1)
   const beacon=oval(scene,'!'+red,7.8,10.05,-3,.24,.24,.24)
-  oval(scene,halo,7.8,10.05,-3,.6,.6,.6)
   const hut=group(land,5.75,0,-1.7)
   box(hut,'#ae3837',0,1.46,0,5,2.9,1.7)
-  for(let i=-2;i<=2;i++)box(hut,'#722233',i,1.4,.86,.06,2.8,.08)
+  box(hut,'#3a4d68',0,.13,0,5.16,.26,1.86)
+  for(let i=-9;i<=9;i++)box(hut,'#8f2b33',i*.26,1.55,.86,.035,2.6,.05)
   for(const side of [-1,1]){
+    box(hut,snow,side*2.43,1.55,.84,.17,2.7,.14)
     bar(hut,ink,0,4.05,side*3,2.86,0,1.9).scale.y=.29
     bar(hut,snow,0,4.19,side*3,3,1,.16)
   }
-  box(hut,ink,0,2.92,0,5.6,.38,1.95)
-  box(hut,'#892938',0,3.44,0,2.6,.7,1.7)
-  box(hut,'!'+gold,-1.4,1.8,.94,1.35,1.23,.1)
-  box(hut,ink,-1.4,1.8,1,.11,1.25,.1)
+  box(hut,ink,0,2.92,0,5.2,.3,1.9)
+  // Clapboards close the gable up to the ridge.
+  for(let i=0;i<6;i++)box(hut,i%2?'#9c3037':'#a63539',0,3.12+i*.15,.0,2*(4.0-3.12-i*.15)/.397,.16,1.68+i%2*.03)
+  // A door to come in by, a window to be seen from.
+  box(hut,snow,-1.7,1.13,.9,1.18,2.24,.1)
+  box(hut,'#2f6f86',-1.7,1.08,.95,.98,2.1,.1)
+  for(const y of [.62,1.52])box(hut,'#3f8aa0',-1.7,y,1,.7,.66,.05)
+  box(hut,'!'+gold,-1.7,1.62,1.03,.5,.42,.03)
+  box(hut,'#2f6f86',-1.7,1.62,1.05,.05,.44,.03)
+  oval(hut,gold,-1.34,1.06,1.06,.06,.06,.06)
+  box(hut,'#4a5f7c',-1.7,.07,1.2,1.3,.14,.6)
+  box(hut,snow,-.56,1.75,.9,1,1.12,.1)
+  box(hut,'!#f2a53a',-.56,1.75,.94,.86,.92,.06)
+  box(hut,'!#ffd980',-.56,1.62,.975,.86,.5,.02)
+  for(const x of [-.82,-.3])box(hut,'!#d9694a',x,1.98,.985,.3,.42,.02)
+  box(hut,snow,-.56,1.75,1,.055,.94,.05)
+  box(hut,snow,-.56,1.75,1,.88,.05,.05)
+  box(hut,'#eaf3fb',-.56,1.16,1.02,1.08,.1,.24)
   box(hut,ink,.98,1.36,.98,1.93,2.45,.28)
   const receiver=box(scene,'!'+red,radio,1.98,-.53,1.33,.58,.22)
-  for(const x of [6.24,6.94])oval(land,snow,x,1.36,-.45,.17,.17,.11)
+  // Wound wire: every turn is modelled, so the light runs along it.
+  const wire=new T.LatheGeometry(Array.from({length:50},(_,i)=>new T.Vector2(.4+.075*Math.abs(Math.sin(i/49*7*PI))**.6,-.37+i/49*.74)),36)
+  const bright=new T.MeshStandardMaterial({color:gold,roughness:.34,emissive:'#c26a00',emissiveIntensity:.75}),dull=new T.MeshStandardMaterial({color:'#7f9fb6',roughness:.42})
+  const wound=[]
   const coils=Array.from({length:3},(_,i)=>{
-    const p=group(scene),col=i===coil(c)?gold:'#7398af'
-    for(const dir of [-1,1])shape(p,tubeGeo,dir===1?snow:ink,0,dir*.44,0,.63,.13,.63)
-    for(let k=-2;k<=2;k++)shape(p,tubeGeo,'!'+col,0,k*.155,0,.48,.125,.48)
-    if(i===coil(c)){
-      oval(p,halo,0,0,0,1.1,1.1,.95)
+    const p=group(scene),own=i===coil(c)
+    for(const dir of [-1,1]){
+      shape(p,tubeGeo,dir===1?snow:'#24395c',0,dir*.44,0,.63,.12,.63)
+      shape(p,tubeGeo,own?gold:'#9fb6c8',0,dir*.52,0,.2,.08,.2)
+    }
+    shape(p,wire,own?bright:dull,0,0,0,1,1,1)
+    if(own){
+      wound.push(p)
       for(const sign of [-1,1])bar(p,'!'+gold,0,1,sign*.43,1.4,0,.15)
     }
     box(land,ink,slot(i),.3,-1,1.65,.6,1.1)
     return p
   })
   const magnet=group(scene)
+  const bend=shape(magnet,new T.TorusGeometry(.2,.085,14,28,PI),red,0,0,0,1,1,1.1);bend.rotation.z=PI
   for(const side of [-1,1]){
-    box(magnet,red,side*.21,0,0,.17,.45,.2)
-    box(magnet,snow,side*.21,.24,0,.17,.16,.2)
+    shape(magnet,tubeGeo,red,side*.2,.08,0,.085,.18,.094)
+    shape(magnet,tubeGeo,snow,side*.2,.24,0,.09,.15,.1)
   }
-  box(magnet,red,0,-.2,0,.56,.14,.21)
   const link=box(scene,'!'+cyan,0,0,0,.05,1,.05)
   const dial=group(scene,radio,5.25,.8)
   box(dial,ink,0,0,0,9,2.15,.42)
@@ -244,62 +275,45 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   const target=box(dial,'!'+mint,0,0,.36,7.6*tolerance(c),1.2,.07)
   const needle=box(dial,'!'+red,0,0,.43,.115,1.55,.14)
   const meter=box(dial,'!'+gold,0,-.82,.33,1,.15,.1)
-  for(const x of [10,22]){
-    box(land,ink,x,1.66,-.8,.46,3.32,.4)
-    for(let i=0;i<5;i++)box(land,gold,x,i*.55+.33,-.55,.47,.23,.06)
-    oval(land,'!'+cyan,x,3.4,-.8,.32,.32,.32)
-  }
-  const bolts=Array.from({length:24},()=>box(scene,'!'+cyan,0,0,-.7,1,.08,.08))
-  const shield=oval(scene,glow(cyan,.28),0,1,0,1.17,1.34,1.17)
-  const shadow=oval(scene,'#0b172e',0,.035,0,.79,.035,.43)
+  const shield=bubble(T,cyan);shield.scale.set(1.17,1.34,1.17);scene.add(shield)
+  const shadow=blot(T,1.7,1);scene.add(shadow)
   const car=group(scene,17,5,-2)
   box(car,red,0,0,0,3.36,2,1.58)
   box(car,ink,0,.84,0,3.7,.34,1.8)
-  for(const x of [-1,0,1])box(car,'!'+gold,x,.12,.8,.85,.96,.08)
+  for(const x of [-1,0,1])box(car,'!#e8962f',x,.12,.8,.85,.96,.08)
   box(car,ink,0,1.47,0,.18,1,.22)
-  const cable=box(scene,ink,22,0,-2,28,.09,.09)
+  // The carrying cable runs from the mast to the far station; the car hangs in its fold.
+  const spans=[[8.55,8.62],[46,12.4]].map(end=>({end,line:box(scene,ink,0,0,-2,1,.085,.085)}))
   const survivor=actor('keeper','#ffac27')
   scene.add(survivor)
   survivor.scale.setScalar(.68)
   const heli=group(scene,0,0,0)
-  oval(heli,red,0,0,0,1.61,.91,.92)
-  oval(heli,'#233954',-.72,.19,.1,.97,.72,.86)
-  bar(heli,red,1,0,4,.63,0,.34)
-  bar(heli,red,4,.63,4.35,1.48,0,.27)
-  box(heli,ink,0,.92,0,.2,.77,.24)
-  const rotor=box(heli,ink,0,1.33,0,6.6,.1,.16)
-  box(heli,snow,0,-1.15,0,2.96,.14,.15)
-  for(const x of [-.78,.78])box(heli,ink,x,-.92,0,.11,.61,.12)
-  oval(heli,'!'+gold,-1.41,-.33,0,.18,.18,.18)
+  const rotor=group(heli,0,1.42,0)
   const rope=box(scene,'!'+snow,0,0,0,.06,1,.06)
-  box(land,ink,lamp,.8,-.4,.4,1.6,.5)
   const lens=group(scene,lamp,1.8,-.25)
-  box(lens,c.accent,0,0,0,1.46,1.31,1.17)
-  box(lens,'!'+snow,-.75,0,0,.15,1.17,1.23)
-  const beam=cone(lens,glow('#ffe899',.23),-5.8,0,0,1.57,11.6,1.57)
-  beam.rotation.z=-PI/2
   const mark=group(scene)
   for(const n of [-1,1])bar(mark,'!'+gold,0,0,.45*n,.44,0,.15)
   const flakes=new T.BufferGeometry()
   flakes.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:630},(_,i)=>i%3===0?rand()*60-18:i%3===1?rand()*24-5:rand()*8-5),3))
-  const dust=new T.Points(flakes,new T.PointsMaterial({color:snow,size:.062,transparent:true,opacity:.64}))
+  const dust=new T.Points(flakes,rounded(new T.PointsMaterial({color:snow,size:2.3,opacity:.75})))
   scene.add(dust)
   // Regrouper les triangles fixes sans charger de module externe.
   land.updateMatrixWorld(true)
   const batches=new Map()
   land.traverse(m=>{
     if(!m.isMesh)return
-    if(!batches.has(m.material))batches.set(m.material,[])
-    const arr=batches.get(m.material),g=m.geometry,v=new T.Vector3()
+    if(!batches.has(m.material))batches.set(m.material,[[],[]])
+    const [arr,nor]=batches.get(m.material),g=m.geometry,v=new T.Vector3(),turn=new T.Matrix3().getNormalMatrix(m.matrixWorld)
     for(let i=0;i<g.index.count;i++){
-      v.fromBufferAttribute(g.attributes.position,g.index.getX(i)).applyMatrix4(m.matrixWorld)
+      eased(v.fromBufferAttribute(g.attributes.position,g.index.getX(i)),g,g.index.getX(i),m.matrixWorld).applyMatrix4(m.matrixWorld)
       arr.push(v.x,v.y,v.z)
+      v.fromBufferAttribute(g.attributes.normal,g.index.getX(i)).applyNormalMatrix(turn);nor.push(v.x,v.y,v.z)
     }
   })
-  for(const [mat,pos] of batches){
+  for(const [mat,[pos,nor]] of batches){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-    g.computeVertexNormals()
+    g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
     scene.add(new T.Mesh(g,mat))
   }
   scene.remove(land)
@@ -307,30 +321,42 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   light.position.set(5,2,1);scene.add(light)
   const live=new T.PointLight(cyan,9,7)
   scene.add(live)
+  const set=stormPost({scene,T,c,heli,rotor,lens,lamp,car,dial}),beam=set.beam
+  set.halo('#ffdfae',0,0,-.3,9.5,9.5,.55,moon)
+  const pulse=set.halo('#ff7a4a',7.8,10.05,-2.6,2.6,2.6,.8)
+  for(const p of wound)set.halo('#ffb84a',0,0,-.7,3.1,3.1,.6,p)
   return (s,t)=>{
     const focus=clamp(s.x,-1,19.5)
+    set.tick(t,focus)
     camera.position.set(focus,11.1,44)
     camera.lookAt(focus,3.8,0)
     moon.position.x=focus*.64-5.8
     banks.forEach((g,i)=>g.position.x=-18+i*5+Math.sin(.19*t+i)*2.8)
-    dust.position.set(Math.sin(t*.52),-(t*.53%7),0)
+    dust.position.set(focus-9+Math.sin(t*.52),-(t*.53%7),0)
     hero.position.set(s.x,s.y,.57)
     hero.rotation.y=s.moving?s.dir*1.35:s.aim?-1.4:0
     hero.userData.speed=s.moving?1:0
-    shadow.position.set(s.x,.035,.57)
+    shadow.position.set(s.x,.03,.57)
+    // Both arms round the coil once it is won, one hand on the magnet before.
+    const facing=hero.rotation.y,fx=Math.sin(facing),fz=Math.cos(facing),pulling=s.stage===0&&s.grab>=0&&!s.carrying
+    hero.userData.pose=s.carrying?'guard':'stand'
+    hero.userData.reach=pulling||s.aim?1:0
     shield.position.set(s.x,1,.57)
     shield.visible=s.shield||s.shock>0&&Math.sin(t*23)>0
-    beacon.scale.setScalar(.19+.08*Math.sin(5*t))
+    beacon.scale.setScalar(.2+.025*Math.sin(5*t));pulse.scale.setScalar(1+.12*Math.sin(5*t))
     receiver.material=mats.get(s.stage?'!'+mint:'!'+red)
     coils.forEach((p,i)=>{
       const held=s.carrying&&i===s.gold,k=held?1:s.grab===i?s.progress:0
       p.visible=i!==s.gold||s.stage===0
-      p.position.set(slot(i)*(1-k)+(s.x+.75)*k,(2.75+.25*Math.sin(t*2+i))*(1-k)+1.62*k,-.8+1.6*k)
+      p.position.set(slot(i)*(1-k)+(s.x+fx*.62)*k,(2.75+.25*Math.sin(t*2+i))*(1-k)+.98*k,-.8*(1-k)+(.57+fz*.62)*k)
       p.rotation.y=t*1.2
       p.scale.setScalar(1-.48*k)
     })
     magnet.visible=s.stage===0&&!s.carrying
-    magnet.position.set(s.x+.76,1.06,1)
+    // Local hand of the leading arm, stretched out or hanging at the side.
+    const hx=pulling?.2:.36,hy=pulling?1.02:.56,hz=pulling?.56:.06
+    magnet.position.set(s.x+hx*fz+hz*fx,hy+(pulling?.16:0),.57-hx*fx+hz*fz)
+    magnet.rotation.set(0,facing,pulling?0:-.5)
     link.visible=s.grab>=0
     if(link.visible){
       const p=coils[s.grab].position,q=magnet.position
@@ -346,30 +372,28 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
     mark.visible=(s.carrying||s.stage===2&&!s.aim)
     mark.position.set(s.carrying?radio:lamp,3.38+.23*Math.sin(t*4),1.2)
     live.position.set(16+5*Math.sin(t*2),1,.5)
-    let last=3.4
-    bolts.forEach((p,i)=>{
-      const end=i===23?3.4:2.55+.67*Math.sin(i*17+Math.floor(t*13))
-      p.position.set(10.25+i*.5,(last+end)/2,-.7)
-      p.rotation.z=Math.atan2(end-last,.5)
-      p.scale.x=Math.hypot(.5,end-last)
-      last=end
-    })
     const angle=cabin(s,c),h=1.8+9*Math.tan(angle)
     car.position.y=h
     car.rotation.z=.08*Math.sin(t*2)
-    cable.position.y=h+1.94
+    for(const {end:[x,y],line} of spans){
+      const dx=x-17,dy=y-h-1.94
+      line.position.set(17+dx/2,h+1.94+dy/2,-2);line.scale.x=Math.hypot(dx,dy);line.rotation.z=Math.atan2(dy,dx)
+    }
     lens.rotation.z=-s.angle
     beam.visible=s.aim
-    beam.material.opacity=Math.abs(angle-s.angle)<tolerance(c)*.67?.44:.17
+    beam.material.uniforms.a.value=Math.abs(angle-s.angle)<tolerance(c)*.67?.42:.24
     const f=s.aim?s.progress:0,lift=clamp((f-.62)/.38,0,1)
     heli.visible=rope.visible=s.aim
     heli.position.set(12.7-14*Math.max(0,1-f*2),8.28,.36)
     rotor.rotation.y=t*41
-    survivor.position.set(17-4.3*lift,(h-.51)*(1-lift)+7.01*lift,-1+1.4*lift)
+    survivor.position.set(17-4.3*lift,(h-.98)*(1-lift)+7.01*lift,-1+1.4*lift)
     survivor.visible=s.status!=='won'
+    survivor.userData.pose=lift>0?'leap':'stand'
+    survivor.userData.mood=lift>0?'glad':'listen'
     rope.visible=s.aim&&f>.49&&f<1
-    const rx=survivor.position.x-12.7,ry=survivor.position.y-6.64
-    rope.position.set(12.7+rx/2,7.54+ry/2,.4)
+    // From the winch to the harness, behind the shoulders.
+    const rx=survivor.position.x-12.7,ry=survivor.position.y+.66-7.3
+    rope.position.set(12.7+rx/2,7.3+ry/2,.1)
     rope.rotation.z=Math.atan2(-rx,ry)
     rope.scale.y=Math.hypot(rx,ry)
   }

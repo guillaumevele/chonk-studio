@@ -28,8 +28,9 @@ async function verify(p,prior,{resetRace=true,resetStop=false,absent=false,revis
  const data=JSON.parse(mem.get(dest));
  assert.deepEqual(data.levels[1].history,resetRace?[]:history);
  if(p===mixed){
-   assert.deepEqual(data.levels[2].history,history);
-   assert.deepEqual(data.alternates['2-1'],history);
+   // The village rules changed too, so its replay restarts with the race.
+   assert.deepEqual(data.levels[2].history,resetRace?[]:history);
+   assert.deepEqual(data.alternates['2-1'],resetRace?undefined:history);
    assert.deepEqual(data.levels[3].history,resetStop?[]:history);
    assert.equal(data.levels[3].keepsake,true);
    assert.deepEqual(data.alternates['3-2'],resetStop?undefined:history);

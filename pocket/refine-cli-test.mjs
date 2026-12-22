@@ -53,7 +53,7 @@ assert.equal(read(first.file),saved)
 assert.equal(readdirSync(out).length,2)
 for(const [file,text] of Object.entries(originals))assert.equal(read(join(cwd,file)),text)
 console.log('OK, refresh and remix, mixed batch, HTML ignored, original files and previous reports preserved',out)
-const fixed=JSON.stringify({mode:'library',name:'Fixe',missions:[{id:'race',rules:{circuit:1,turbo:2},seed:213}]})
+const fixed=JSON.stringify({mode:'library',name:'Fixe',missions:[{id:'race',rules:{circuit:1,turbo:2,pit:'crew'},seed:213}]})
 writeFileSync(join(cwd,'fixed.json'),fixed,{flag:'wx'})
 const partial=run(['--remix','fixed.json','tram.json'],1)
 const [unchanged,remixed]=partial.data.items

@@ -5,7 +5,9 @@
   "missions": [
     {
       "rules": {
-        "turbo": 3
+        "turbo": 3,
+        "pit": "crew",
+        "secret": "on"
       },
       "id": "race",
       "title": "Le Grand Prix de Lou",

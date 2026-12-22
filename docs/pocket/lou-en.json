@@ -1,0 +1,24 @@
+{
+  "lang": "en",
+  "projectId": "lou-grand-prix-en",
+  "name": "Lou’s Grand Prix",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": {
+        "turbo": 3,
+        "pit": "crew",
+        "secret": "on"
+      },
+      "id": "race",
+      "title": "Lou’s Grand Prix",
+      "hero": "Lou",
+      "color": "#ed3c29",
+      "story": "Every summer you draw a racetrack on the backs of Mina’s postcards. This year, she built yours. Three laps to reach the podium.",
+      "ending": "Mina hands you a blank postcard. On the back, she has already drawn the first bend of next summer’s track.",
+      "alternate": "At the finish line, Mina unfolds an old postcard. It’s your very first drawing. She kept it all, even the lemon ice cream stain.",
+      "seed": 713,
+      "difficulty": 1
+    }
+  ]
+}

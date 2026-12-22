@@ -1,5 +1,6 @@
 // Deux pièces rigides par tenue. Les volumes, les filets et la broderie partagent
 // les mêmes attributs de couleur, sans modifier la géométrie animée du personnage.
+import {eased,softBox,softRod} from './soft.js';
 export function outfit(T,hero,c){
   if(c.id!=='village'&&c.id!=='escale')return;
   const garden=c.id==='village',basile=c.hero==='Basile',cat=c.kind==='cat',bird=c.kind==='bird';
@@ -9,8 +10,8 @@ export function outfit(T,hero,c){
   const fabric=garden?jade:basile?sea:cat?violet:train?ink:work?0x2d4556:flight?berry:0x154e84;
   const trim=garden?0xffcc48:basile?0x66e4cd:cat?0xffad83:train?brass:work?0x48ded0:ivory;
   const shapes={
-    box:new T.BoxGeometry(),oval:new T.SphereGeometry(.5,12,8),
-    band:new T.CylinderGeometry(.5,.5,1,32),ring:new T.TorusGeometry(.466,.034,6,36),
+    box:softBox(T),oval:new T.SphereGeometry(.5,18,12),
+    band:softRod(T,.5,.5,1,32),ring:new T.TorusGeometry(.466,.034,10,36),
     dome:new T.LatheGeometry([[0,-.5],[.49,-.5],[.5,-.35],[.48,.21],[.42,.4],[.33,.5],[0,.5]]
       .map(([r,y])=>new T.Vector2(r,y)),36)
   };
@@ -22,7 +23,7 @@ export function outfit(T,hero,c){
     matrix.makeRotationFromEuler(e.set(rx,ry,rz)).scale(v.set(w,h,d)).setPosition(x,y,z);
     normal.getNormalMatrix(matrix);tint.set(color);
     for(let i=0;i<g.attributes.position.count;i++){
-      v.fromBufferAttribute(g.attributes.position,i).applyMatrix4(matrix);
+      eased(v.fromBufferAttribute(g.attributes.position,i),g,i,matrix).applyMatrix4(matrix);
       xyz.push(v.x,v.y,v.z);rgb.push(tint.r,tint.g,tint.b);
       v.fromBufferAttribute(g.attributes.normal,i).applyNormalMatrix(normal);
       normals.push(v.x,v.y,v.z);

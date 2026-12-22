@@ -23,19 +23,26 @@ try{
   await page.locator('#start:enabled').waitFor()
   await page.locator('.plate img').evaluate(e=>e.decode())
   await page.screenshot({path:join(dir,w+'-base.png')})
-  const pixelAudit=await page.evaluate(()=>{
+  // The D-pad is fitted by default. Both controls sit on the same centre.
+  assert.equal(await page.locator('.unit.digital .cross').isVisible(),true)
+  for(const mode of ['digital','analog','digital']){
+  if(!await page.locator('[data-mode="'+mode+'"][aria-pressed=true]').count()){
+   await tap('#options');await tap('[data-mode="'+mode+'"]');await tap('#close')
+  }
+  const pixelAudit=await page.evaluate(part=>{
    const box=sel=>document.querySelector(sel).getBoundingClientRect()
-   const frame=box('.screen'),picture=box('iframe'),well=box('.well'),face=box('.plate')
+   const frame=box('.screen'),picture=box('iframe'),well=box(part),face=box('.plate')
    return {gutter:Math.abs(frame.width-picture.width),heightGap:Math.abs(frame.height-picture.height),
-     // The portrait grip places the stick below the display instead of beside it.
+     // The portrait grip places the control below the display instead of beside it.
      delta:document.body.classList.contains('grip')
        ?Math.max(Math.abs(well.top-frame.bottom-face.bottom+well.bottom),
           Math.abs(frame.left-face.left-face.right+frame.right),
           well.top<=frame.bottom||well.bottom>=face.bottom||well.left<=face.left||well.right>frame.left+frame.width/2?Infinity:0)
        :Math.abs(well.left-face.left-frame.left+well.right)}
-  })
-  console.log(w,pixelAudit)
-  assert(pixelAudit.gutter<.5&&pixelAudit.heightGap<.5&&pixelAudit.delta<.65,'Display or stick is off centre')
+  },mode==='digital'?'.cross':'.well')
+  console.log(w,mode,pixelAudit)
+  assert(pixelAudit.gutter<.5&&pixelAudit.heightGap<.5&&pixelAudit.delta<.65,'Display or '+mode+' control is off centre')
+  }
   const inspectDisplay=async()=>{
    const gap=await page.frameLocator('iframe').locator('#screen').evaluate(e=>{
     const r=e.getBoundingClientRect()

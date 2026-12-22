@@ -101,6 +101,17 @@ try {
    p.on('pageerror',e=>errors.push(String(e)));
    p.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
    p.setDefaultTimeout(16000);
+   // The game keeps its own clock and shows one frame in twenty. A software renderer
+   // would otherwise slow the race down, and this check is about controls.
+   await p.addInitScript(()=>{
+    let n=0;
+    const next=window.requestAnimationFrame.bind(window),gl=WebGL2RenderingContext.prototype;
+    window.requestAnimationFrame=fn=>next(t=>{n++;fn(t)});
+    for(const method of ['drawArrays','drawArraysInstanced','drawElements','drawElementsInstanced','clear']){
+     const draw=gl[method];
+     gl[method]=function(...args){if(n%20===0)return draw.apply(this,args)};
+    }
+   });
    await p.goto(pathToFileURL(file).href);
    const page=stick?p.frames().find(f=>f.parentFrame()):p;
    await p.locator(stick?'#start':'#go').click();

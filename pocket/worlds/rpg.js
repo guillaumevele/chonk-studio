@@ -42,7 +42,7 @@ function talk(s,c,a,b){
     s.bag.tonic--;s.trust[i]++;
     const token=f.gift==='charm'&&!s.bag.charm;
     if(token)s.bag.charm=1;
-    reply(s,f.thanks||'Tu as pensé à moi. À mon tour de veiller sur toi.',it.tonic+' −1   ·   Confiance +1'+(token?'   ·   '+it.charm+' +1':''));
+    reply(s,f.thanks||(c.lang==='en'?'You thought of me. Now it’s my turn to look after you.':'Tu as pensé à moi. À mon tour de veiller sur toi.'),it.tonic+(c.lang==='en'?' −1   ·   Trust +1':' −1   ·   Confiance +1')+(token?'   ·   '+it.charm+' +1':''));
     return;
   }
   if(!a&&!b)return;
@@ -54,8 +54,8 @@ function talk(s,c,a,b){
   const before=s.bag[reward];
   s.bag[reward]=Math.min(reward==='tonic'?3:1,before+units);
   if(help)s.trust[i]=f.affinity;
-  const result=s.bag[reward]===before?' déjà dans le sac':' +'+(s.bag[reward]-before);
-  reply(s,co.reply,it[reward]+result+(help?'   ·   Confiance +'+f.affinity:'   ·   Confiance inchangée'));
+  const result=s.bag[reward]===before?(c.lang==='en'?' already in the bag':' déjà dans le sac'):' +'+(s.bag[reward]-before);
+  reply(s,co.reply,it[reward]+result+(c.lang==='en'?(help?'   ·   Trust +'+f.affinity:'   ·   Trust unchanged'):help?'   ·   Confiance +'+f.affinity:'   ·   Confiance inchangée'));
 }
 function fight(s,c,dir,a,b){
   const d=s.duel;
@@ -110,15 +110,16 @@ export function step(s,u,c){
     if(dist<1.17){s.x=safe(p.x+(dist?dx/dist*1.17:0),-9,9);s.y=safe(p.y+(dist?dy/dist*1.17:-1.17),-3.2,3.2)}
   }
   if(!a)return;
-  if(s.near<0){announce(s,'Approche-toi d’un personnage pour parler.');return}
-  if(s.near===2&&s.stage<2){announce(s,'Écoute les deux témoins avant la confrontation.');return}
+  if(s.near<0){announce(s,c.lang==='en'?'Move closer to someone to talk.':'Approche-toi d’un personnage pour parler.');return}
+  if(s.near===2&&s.stage<2){announce(s,c.lang==='en'?'Hear both witnesses before the confrontation.':'Écoute les deux témoins avant la confrontation.');return}
   s.speaker=s.near;change(s,'talk');
 }
 export function hud(s,c){
   const names=[...c.saga.friends,c.saga.rival];
   const p=names[destination(s)],h=s.near>=0?names[s.near]:null;
-  const hint=s.life?s.toast:h&&s.near!==2?'Parler à '+h.name:s.stage===2?'Retrouve '+p.name+' en haut de la place.':'Rejoins '+p.name+(s.visited[0]?' à droite.':' à gauche.');
-  return {hint,a:h?'Parler':'Action',b:'Sac',stat:s.stage+' / 2',bonus:''};
+  const en=c.lang==='en';
+  const hint=s.life?s.toast:en?(h&&s.near!==2?'Talk to '+h.name:s.stage===2?'Find '+p.name+' at the top of the square.':'Join '+p.name+(s.visited[0]?' on the right.':' on the left.')):h&&s.near!==2?'Parler à '+h.name:s.stage===2?'Retrouve '+p.name+' en haut de la place.':'Rejoins '+p.name+(s.visited[0]?' à droite.':' à gauche.');
+  return {hint,a:h?(en?'Talk':'Parler'):'Action',b:en?'Bag':'Sac',stat:s.stage+' / 2',bonus:''};
 }
 // Server-side pilot, only digital controller input. Stripped from playable exports.
 export function solve(s,c,peace=false){

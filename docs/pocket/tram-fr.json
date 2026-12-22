@@ -43,7 +43,8 @@
     },
     {
       "rules": {
-        "horde": 2
+        "horde": 2,
+        "secret": "on"
       },
       "id": "watch",
       "title": "Le dernier tram",
@@ -79,7 +80,8 @@
       "rules": {
         "horde": 2,
         "arsenal": "scatter",
-        "station": "platform"
+        "station": "platform",
+        "secret": "on"
       },
       "id": "watch",
       "title": "À bout portant",

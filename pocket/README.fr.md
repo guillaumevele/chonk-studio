@@ -48,9 +48,9 @@ Dans l’atelier, ouvre **Mes cartouches** puis **Personnaliser Pocket Six**. S�
 
 Le sélecteur en haut de page règle la langue de l’atelier et de la carte. Le menu **Jeu** près de **Ta cartouche** change les commandes et le récit intégré. Les textes que tu as écrits restent intacts.
 
-Pour les onze jeux de l’atelier, passe `project.lang` à `en` ou `fr` (par défaut) dans `world_create`, en mode `studio`, `library` ou `campaign`. Pour créer deux versions, garde le même identifiant de projet et fournis une traduction de tes textes. Les anciens récits RPG demandent une adaptation manuelle. Le serveur règle la langue de la carte séparément avec `gift.lang`.
+Pour les onze jeux de l’atelier, passe `project.lang` à `en` ou `fr` (par défaut) dans `world_create`, en mode `studio`, `library` ou `campaign`. Pour créer deux versions, garde le même identifiant de projet et fournis une traduction de tes textes. Les trois épisodes RPG intégrés existent aussi dans les deux langues, dialogues et duels compris. Indique `lang` à la création. La carte cadeau suit la langue du projet, sauf si tu règles `gift.lang`.
 
-**Composer une collection.** Garde au moins deux parcours distincts dans la même langue de jeu. Dans **Mes cartouches → Composer une collection**, choisis de deux à sept parcours, nomme la collection et règle leur ordre. Partage le HTML et conserve le JSON pour le rouvrir dans l’atelier ou avec `world_create`. L’export rapide des derniers parcours reste disponible. Pour essayer sans partir de zéro, ouvre le fichier `web/six-fr.json` du kit et change l’ordre des six jeux.
+**Composer une collection.** Garde au moins deux parcours distincts dans la même langue de jeu. Dans **Mes cartouches → Composer une collection**, choisis de deux à sept parcours, nomme la collection et règle leur ordre. Partage le HTML et conserve le JSON pour le rouvrir dans l’atelier ou avec `world_create`. L’export rapide des derniers parcours reste disponible. Pour partir d’une collection toute prête, choisis **Personnaliser Pocket Six** et change l’ordre des six jeux.
 
 **Offrir une surprise.** Dans l’atelier, ajoute un message et choisis **Après la première étape**. Avec le MCP, passe `"reveal": "first_goal"` dans `gift` lors de `world_export`. Par défaut le texte apparaît dès l’ouverture. En mode différé, le joueur peut toujours le lire à l’avance et le retrouver en pause. Le texte est inclus dans le HTML cadeau et la carte imprimée. Le JSON du projet et la sauvegarde restent sans dédicace.
 
@@ -63,6 +63,86 @@ Essaie cette collection dans `world_create`.
 Dans **Zombies**, combine le rythme de la horde avec un armement et un lieu. Avec `arsenal`, choisis la carabine (`classic`), la rotation à chaque élimination (`ladder`), le tir automatique (`rapid`), la dispersion (`scatter`) ou la précision (`precision`). Avec `station`, choisis le quai (`platform`) ou ouvre aussi la billetterie (`hall`). Le défi **Une seule vie** (`"survival":true` dans `rules`) retire la seconde chance avec tout armement. Les anciennes recettes gardent la carabine, le quai et la seconde chance.
 
 Dans [Pocket Six](https://guillaumevele.github.io/chonk-studio/pocket/six-fr.html), utilise gauche et droite à l’accueil pour passer d’un jeu à l’autre. Dans les réglages, choisis l’un des onze motifs pour le garder, ou **Auto** pour que la console s’habille aux couleurs de chaque jeu.
+
+## Cacher un secret, relever un hameau
+
+Deux règles ajoutent un lieu qui n’existait pas. Elles restent coupées tant que le projet ne les demande pas, et un ancien JSON n’en reçoit aucune. Une chose change pour tous les hameaux : le potager a maintenant sa parcelle clôturée, à l’écart du chemin. Un village laissé en cours recommence, et ses victoires restent. Dans l’atelier, une nouvelle cartouche démarre avec elles. Cherche **Passage secret** et **Chantier**.
+
+`"secret": "on"` fonctionne dans six jeux. Chacun donne un indice, une entrée, quelque chose à rapporter et un dernier acte différent. On peut gagner sans le trouver. Évite d’en parler dans une fin, car certains joueurs passeront à côté.
+
+| Jeu | Comment entrer | Ce que tu rapportes | Le dernier acte |
+| --- | --- | --- | --- |
+| `race` | Rouler sur la plaque qui brille à gauche | Un raccourci par la cave, une accélération et un bouclier si tu n’as pas d’objet | Des obstacles traversent la route et les piliers de la cave se balancent |
+| `swim` | Tourner le volant au fond de l’eau, puis sonner la cloche du ferry | Une baleine à suivre et de l’air qui dure plus longtemps | La nuit tombe et des méduses barrent la sortie |
+| `soar` | Entrer dans la grotte qui chante, avant le phare | Avec trois cloches éveillées sur quatre, une allée libre entre les lanternes | Le crépuscule et des lanternes qui montent de la mer |
+| `brawl` | Casser la porte clouée de la troisième rue, puis suivre les tambours | Des gants d’or qui frappent plus fort et toute ta vie | Une panne de courant, avec des lanternes qui tombent sur tout le monde |
+| `pulse` | Briser la comète de glace derrière la garde | Un second canon si tu attrapes au moins 8 éclats sur 15 | La reine lève un vent solaire qui te déporte |
+| `watch` | Se placer sur la grille entre deux vagues et maintenir B | Toute ta vie et, une fois lancé, le tram 13 de ton côté | La brume. Le tram balaie les rails |
+
+`"build": "on"` appartient à `village`. Ramasse du bois et des pierres, retrouve trois pages d’un carnet et monte trois bâtiments, chacun en trois étapes. L’un est le moulin en ruine. Sur les deux terrains vides, tu choisis un puits ou un poulailler, puis un kiosque ou une cabane. Le moulin donne du pain pour les voisins. Le puits double chaque récolte. Le poulailler laisse une carotte et une fleur chaque matin. Avec le kiosque, les cadeaux comptent davantage. La cabane double tes trouvailles. Tu peux aussi lancer la fête en laissant les terrains vides.
+
+Envoie ceci à `world_create`. Tu obtiens un vol avec une grotte, un hameau à relever et un sauvetage vu de côté.
+
+```json
+{
+  "project": {
+    "mode": "studio",
+    "lang": "fr",
+    "name": "Le long week-end",
+    "games": [
+      {
+        "id": "soar",
+        "title": "La page manquante",
+        "hero": "Nina",
+        "rules": { "wind": 1, "secret": "on" },
+        "ending": "La pianiste du port ouvre le colis. C’est la page perdue au printemps. Elle la joue avant même de s’asseoir.",
+        "alternate": "Le colis atterrit sur le pont du bac. À l’arrivée sur l’île, tout l’équipage fredonne la mélodie."
+      },
+      { "id": "village", "rules": { "build": "on", "climate": 2 } },
+      "fog"
+    ]
+  }
+}
+```
+
+- La seule valeur acceptée est `"on"`. Pour couper la règle, ne l’écris pas. Dans un brouillon existant, utilise `world_revise` avec `clearRules: ["secret"]` ou `clearRules: ["build"]`.
+- `secret` se joue dans la plongée classique. Le serveur le refuse à côté de `"rescue": "expedition"` et explique pourquoi.
+- Pour l’ajouter à un jeu existant, appelle `world_revise` avec le brouillon, le numéro de mission et `remix: {"rules": {"secret": "on"}}`. Les autres règles restent en place.
+
+## Régler les jeux
+
+| Jeu | Règle | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| village | climate | Soleil | Alternance | Pluie et double récolte |
+| race | turbo | Court | Classique | Prolongé |
+| race | circuit | Corniche des agrumes | Col des sapins | Baie des néons |
+| swim | current | Faible | Changeant | Puissant |
+| brawl | supplies | 1 point de vie | 2 points de vie | 3 points de vie |
+| watch | horde | Lente | Mixte | Rapide |
+| pulse | volley | Verticale | Alternée | Éventail |
+| soar | wind | Brise | Alizé | Rafales |
+
+Certaines règles prennent un mot au lieu d’un niveau. `race` accepte aussi `"pit": "crew"`, trois gestes à faire à la main avant le feu vert. `world_catalog` donne les règles de tous les jeux.
+
+## Ce que le serveur vérifie avant d’écrire un fichier
+
+`world_export` lance deux contrôles. Si l’un des deux échoue, aucun fichier n’est écrit.
+
+**Il joue la partie.** Un pilote utilise les mêmes boutons que le joueur et doit atteindre toutes les fins, avec deux reprises de sauvegarde en route. Sur son trajet principal, il doit trouver le secret. Sur l’autre, il ne le cherche pas et doit gagner quand même. Dans un hameau en chantier, les trois bâtiments doivent être terminés. `world_playtest` lance cette partie seule. Chaque parcours indique alors `"secret": "found"` (trouvé) ou `"left alone"` (laissé), ou le nombre de bâtiments dans `built`.
+
+**Il cherche ce qui flotte.** Pour les sept jeux dessinés de côté (`fog`, `fold`, `reef`, `beat`, `moon`, `echo` et `tide`), [stage-check.js](worlds/stage-check.js) construit la scène en 3D sans navigateur et suit le trajet principal. Il cherche une surface sous chaque personnage, sauf si sa pose est un vol, un saut ou une nage. Chaque objet plein posé par le kit de décor doit toucher quelque chose à l’ouverture de la scène, sauf si le code le déclare en l’air. Les plus fins et ceux qui restent hors de l’image sont ignorés, comme les lanternes de papier et les autres formes lumineuses. Si un personnage flotte, l’erreur donne son nom et l’instant. Pour un objet, elle donne la position.
+
+Les autres jeux apparaissent avec `checked: false`. Personne ne les a regardés, alors ouvre `world_preview` et juge toi-même. Le résultat est dans `report.staging` et `rapport.json`. Voici ce que renvoie l’exemple ci-dessus. `looks` compte les poses regardées, `props` les objets pleins de la scène.
+
+```json
+{
+  "staging": [
+    { "mission": 1, "id": "soar", "checked": false, "reason": "Seen from above or behind: this check covers side-on worlds." },
+    { "mission": 2, "id": "village", "checked": false, "reason": "Seen from above or behind: this check covers side-on worlds." },
+    { "mission": 3, "id": "fog", "checked": true, "passed": true, "looks": 86, "props": 175, "loose": [], "floating": [] }
+  ]
+}
+```
 
 ## Se défier sur la même console
 
@@ -121,7 +201,7 @@ Sur le Col des sapins, sélectionne **Neige évolutive** dans l’atelier ou uti
 | world_playtest | Avec le nouveau **draft**, vérifie la réussite et la reprise de chaque parcours. La simulation ne mesure pas le plaisir de jouer. |
 | world_export | Récupère le jeu, le projet et le rapport. Active **console** pour la console virtuelle et **split** pour des fichiers distincts par mission. |
 
-Pour regarder une scène, utilise **world_preview**. Pour relier plusieurs épisodes, utilise **world_expand** avec **before** et **pages**. [Exemples d’escales](escales.json) · [Catalogue des réglages](README.md)
+Pour regarder une scène, utilise **world_preview**. Pour relier plusieurs épisodes, utilise **world_expand** avec **before** et **pages**. [Exemples d’escales](escales.json) · [Tableau des réglages](#régler-les-jeux)
 
 ## La quatrième note
 
@@ -161,5 +241,12 @@ node production.mjs optimize roman-long.json --batch=3 --passes=5
 ## Contrôler le résultat
 
 Dans le dossier Pocket après installation, lance **node test7.mjs essai** avec un nouveau dossier de destination pour chaque essai. La commande appelle le serveur MCP réel. **npm test** vérifie notamment les variantes et la reprise. **npm run test:studio** utilise Chrome pour tester les imports et les exports de l’atelier. Les sauvegardes dépendent du navigateur et de l’emplacement des fichiers. Garde tes projets JSON en lieu sûr.
+
+**npm test** couvre aussi les secrets, le chantier, les textes anglais et les objets qui flottent. Chaque contrôle se lance seul depuis ce dossier.
+
+- `node secret-test.mjs` passe par la cave sur les trois circuits. `node secrets-test.mjs` fait de même pour les cinq autres secrets.
+- `node hamlet-test.mjs` termine des villages avec et sans chantier.
+- `node english-test.mjs` joue chaque jeu en anglais, puis le joue mal pour faire apparaître les avertissements et les défaites. Il affiche toute ligne qui contient encore des accents ou des mots français courants. Les épisodes RPG ont leur contrôle dans `node languages-test.mjs`. Aucun des deux ne juge le style.
+- `node grounding-test.mjs` cherche ce qui flotte sur plusieurs graines et personnages. Ajoute un jeu, par exemple `fog`, pour ne tester que lui, ou `--all` pour essayer les sept personnages.
 
 [Licence ISC](LICENSE) · Les jeux exportés incluent les mentions relatives à Three.js, DM Sans et Fraunces.

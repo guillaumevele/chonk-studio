@@ -5,8 +5,8 @@ export function airframe({batch,group,c,bone,gold,blue,wood,white}){
   const brass=0xcb8134,leather=0x663428,glass=0x468ba7;
   const dihedral=.053,halfTurn=Math.PI/2;
   const aircraft=batch(group(),p=>{
-    p('egg',paint,0,0,0,1.66,1.6,5.6);
-    p('egg',bone,0,-.22,.14,1.63,1.34,5.45);
+    p('shell',paint,0,0,0,1.66,1.6,5.6);
+    p('shell',bone,0,-.22,.14,1.63,1.34,5.45);
     // Radial engine, copper rim and exhausts.
     p('disc',blue,0,.06,-2.16,1.45,.64,1.45,0,halfTurn);
     p('disc',brass,0,.06,-2.43,1.49,.11,1.49,0,halfTurn);
@@ -16,7 +16,7 @@ export function airframe({batch,group,c,bone,gold,blue,wood,white}){
       p('b',0x708796,.47*Math.sin(a),.06+.47*Math.cos(a),-2.49,.12,.32,.045,-a);
     }
     // Open cockpit with a raised padded rim, headrest and a brass windscreen.
-    p('egg',leather,0,.65,-.31,1.37,.54,2.1);
+    p('shell',leather,0,.65,-.31,1.37,.54,2.1);
     p('egg',blue,0,.71,-.31,1.24,.46,1.93);
     p('egg',wood,0,.93,.19,.91,.84,.42);
     p('egg',glass,0,.81,-1.03,1.07,.61,.41);
@@ -25,8 +25,8 @@ export function airframe({batch,group,c,bone,gold,blue,wood,white}){
     p('b',leather,0,.72,.92,.78,.21,.56,0,.11);
     p('b',bone,0,.842,.91,.53,.025,.36,0,.11);
     p('egg',paint,0,.868,.91,.105,.04,.105);
-    p('egg',paint,0,.19,2.23,3.98,.24,1.32);
-    p('egg',paint,0,.64,2.33,.24,1.84,1.48,0,.26);
+    p('shell',paint,0,.19,2.23,3.98,.24,1.32);
+    p('shell',paint,0,.64,2.33,.24,1.84,1.48,0,.26);
     p('b',bone,0,1.02,2.43,.245,.21,1.25,0,-.12);
     p('b',gold,0,.834,2.40,.25,.085,1.33,0,-.12);
     for(const side of [-1,1]){
@@ -39,7 +39,7 @@ export function airframe({batch,group,c,bone,gold,blue,wood,white}){
       wing(paint,2.56,4.7,-.654,1.452,.22);
       wing(paint,1.17,1.6,.18,.255,.19);
       wing(blue,3.33,2.72,.085,.075,.103);
-      p('egg',paint,side*4.86,.367,-.53,1.32,.245,1.76);
+      p('shell',paint,side*4.86,.367,-.53,1.32,.245,1.76);
       p('egg',paint,side*2.7,.254,-1.31,4.86,.28,.37,side*dihedral);
       wing(bone,3.96,.6,-.659,1.476,.244);
       wing(gold,3.43,.158,-.659,1.476,.244);
@@ -61,14 +61,15 @@ export function airframe({batch,group,c,bone,gold,blue,wood,white}){
       // Cross braces meet both wing spars and the upper float shells.
       const x=side*1.14;
       for(const z of [-1,.56]){
-        p('b',blue,side*.795,-.666,z,.099,1.28,.116,side*.55);
+        p('rod',blue,side*.795,-.666,z,.11,1.28,.13,side*.55);
         p('b',brass,x,-.89,z,.23,.18,.25);
       }
-      p('b',blue,side*2.37,-.344,-.84,2.73,.078,.099,side*.414);
-      p('egg',blue,x,-1.2,0,.68,.53,4.9);
-      p('egg',bone,x,-1.1,0,.69,.45,4.95);
-      p('egg',paint,x,-1.02,-1.87,.48,.36,1.32);
-      p('egg',paint,x,-1.13,1.96,.45,.34,1.01);
+      p('rod',blue,side*2.37,-.344,-.84,.1,2.73,.13,side*.414-halfTurn);
+      p('rod',blue,side*2.37,-.36,.1,.09,2.7,.11,side*.41-halfTurn);
+      p('shell',blue,x,-1.2,0,.68,.53,4.9);
+      p('shell',bone,x,-1.1,0,.69,.45,4.95);
+      p('shell',paint,x,-1.02,-1.87,.48,.36,1.32);
+      p('shell',paint,x,-1.13,1.96,.45,.34,1.01);
       p('egg',white,x,-1.108,2.32,.16,.14,.27);
     }
   });

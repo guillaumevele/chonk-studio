@@ -16,7 +16,7 @@
     buttons:Array.from({length:17},()=>({pressed:false,touched:false,value:0}))
   }
   const pending = new Set(), held = new Map(), keys = new Map()
-  let mode = 'analog', view = 'face', axisId = null, edge = 0, lastState = ''
+  let mode = 'digital', view = 'face', axisId = null, edge = 0, lastState = ''
   let observer = null
   const driving=()=>game()?.documentElement.hasAttribute('data-kart-input')
 

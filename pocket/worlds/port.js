@@ -83,7 +83,7 @@ export function port({THREE:T,scene}, platforms){
   function canvas(w,h,draw){
     const el=document.createElement('canvas');
     el.width=w;el.height=h;
-    draw(el.getContext('2d'),w,h);
+    draw(el.getContext('2d',{willReadFrequently:true}),w,h);
     const tex=new T.CanvasTexture(el);
     tex.colorSpace=T.SRGBColorSpace;
     return tex;
@@ -157,11 +157,10 @@ export function port({THREE:T,scene}, platforms){
   finish(coast);
   const flare=glow(coast,beacon,5.4,-26.1,3.8);
   const beam=new T.Mesh(new T.ConeGeometry(1.38,17,28,1,true),
-    new T.MeshBasicMaterial({map:canvas(8,128,(ctx,w,h)=>{
-      const g=ctx.createLinearGradient(0,0,0,h);
-      g.addColorStop(0,'#ffeebebb');g.addColorStop(1,'#ffeebe00');
-      ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    }),transparent:true,opacity:.58,depthWrite:false,blending:T.AdditiveBlending}));
+    // Thin at the rim: the beam has no outline against the sky.
+    new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+      vertexShader:'varying vec2 p;varying vec3 n;void main(){p=uv;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'varying vec2 p;varying vec3 n;void main(){float e=abs(normalize(n).z);gl_FragColor=vec4(vec3(1.,.86,.58)*.36*e*e*e*pow(p.y,1.5),1.);}'}));
   const pivot=layer(coast);
   pivot.position.set(beacon,5.38,-27);
   beam.rotation.z=PI/2;beam.position.x=8.5;pivot.add(beam);

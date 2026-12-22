@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#09131e"><title>Pocket Univers</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#09131e"><title>Pocket Studio</title>
 <style>
 @font-face{font-family:Fraunces;font-weight:800;font-style:italic;src:url(data:font/woff2;base64,FRAUNCES_DATA)}
 @font-face{font-family:DM;src:url(data:font/woff2;base64,DM_DATA);font-weight:100 1000}
@@ -72,6 +72,16 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 #kartHud kbd{font:800 .78em DM,sans-serif;background:#ffffff25;min-width:24px;padding:4px;border-radius:6px}
 #kartHud #kartMap{position:absolute;right:13px;bottom:67px;width:144px;height:117px;filter:drop-shadow(0 2px 3px #14233466)}
 #kartAlert{position:absolute;top:72px;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.01em;font-size:18px;padding:8px 15px;border-radius:24px;background:#101c32e8}
+#pitHud{position:absolute;inset:0;z-index:-1;pointer-events:none}
+#hud:has(#pitHud:not([hidden])){isolation:isolate}
+#pitIce{position:absolute;inset:0;width:100%;height:100%}
+#pitDial{position:absolute;right:34px;top:50%;width:190px;height:190px;margin-top:-112px}
+#pitDial #pitNeedle{transform-origin:100px 100px}
+#pitDial.good{animation:pitGood .3s cubic-bezier(.2,.8,.3,1)}
+#pitDial.bad{animation:pitBad .3s linear}
+@keyframes pitGood{35%{transform:scale(1.12)}}
+@keyframes pitBad{25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){#pitDial{animation:none!important}}
 #kartAlert.danger{background:#971d38;color:#fff}
 @media (pointer:coarse){
  #kartHud kbd{display:none}
@@ -83,7 +93,8 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
  [data-pocket] #kartHud button:is(.down,[aria-pressed=true])::before{background:#ffdf8a}
  [data-pocket] body:not(.tall) #kartHud button svg{width:32px;height:32px}
 }
-body.tall #kartHud{top:calc(50% - var(--half));bottom:calc(50% - var(--half))}
+body.tall #kartHud,body.tall #pitHud{top:calc(50% - var(--half));bottom:calc(50% - var(--half))}
+body.tall #pitDial{right:10px;width:124px;height:124px;margin-top:-86px}
 body.tall #kartHud button{top:auto;bottom:6px;min-height:44px;min-width:44px;padding:5px 9px;font-size:13px;gap:5px}
 body.tall #kartHud button svg{width:20px;height:20px}
 body.tall #kartRear{right:7px}
@@ -225,6 +236,7 @@ body.tall #loop svg{width:19px;height:19px}
 <svg id="kartMap" viewBox="0 0 128 104" aria-label="Positions sur le circuit, pilote en rouge" role="img"><path stroke="#102039" stroke-width="8"/><path stroke="#fff9df" stroke-width="3"/></svg>
 <span id="kartAlert" role="status" hidden></span>
 </div>
+<div id="pitHud" aria-hidden="true" hidden><canvas id="pitIce" width="480" height="300" hidden></canvas><svg id="pitDial" viewBox="0 0 200 200" hidden></svg></div>
 <div id="reward" role="status" hidden></div>
 <div id="bottom"><span id="hint"></span><label id="la"><b class="key">A</b><span id="aText"></span></label><label id="lb"><b class="key">B</b><span id="bText"></span></label></div>
 </section>

@@ -73,7 +73,7 @@ import * as T from 'three';
   globalThis.matchMedia=()=>reduce;
   try {
   const paint=view({scene,hero,THREE:T,c})
-  const strips=scene.children.filter(m=>m.geometry?.attributes.color?.itemSize===4)
+  const strips=scene.children.filter(m=>m.isMesh&&m.geometry.attributes.color?.itemSize===4)
   assert.equal(strips.length,2)
   const v=()=>new T.Vector3()
   let width=0,frames=0,kept=0

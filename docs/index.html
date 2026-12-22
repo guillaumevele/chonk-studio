@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chonk Studio · Pocket arcade</title><meta name="description" content="Play original pocket games and turn a sentence into your next cartridge. Customise the console and build a physical shell. Runs locally in your browser.">
+<title>Chonk Studio · Pocket arcade</title>
+<!-- share -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pocket Studio">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Chonk Studio · Pocket arcade">
+<meta property="og:description" content="Play original pocket games, turn a sentence into your next cartridge and customise the console. Runs in your browser.">
+<meta property="og:url" content="https://guillaumevele.github.io/chonk-studio/">
+<meta property="og:image" content="https://guillaumevele.github.io/chonk-studio/pocket/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share --><meta name="description" content="Play original pocket games and turn a sentence into your next cartridge. Customise the console and build a physical shell. Runs locally in your browser.">
 <meta name="theme-color" content="#f8f6f0"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23ff6022' d='M1 1h2v2h6V1h2v4h1v5H9v2H3v-2H0V5h1z'/%3E%3Cpath d='M3 5h1v2H3zm5 0h1v2H8zM5 8h2v1H5z'/%3E%3C/svg%3E">
 <style>:root{color-scheme:light;--ink:#1f201f;--muted:#64635e;--accent:#ff6327;--line:#deded6;--paper:#f8f7f2;--stage:#eeede5;--height:clamp(435px,calc(100dvh - 322px),650px);font:15px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
@@ -3312,7 +3324,7 @@ label('btitle',t('Build your console','Fabriquer sa console'))
 label('return',t('Console','Console'),'back')
 $('return').onclick=()=>go('play')
 const parts=[
- ['pocket/front.webp','Pocket 01',t('Start with one of 36 finishes. Mix colours, then print a case for a Raspberry Pi 5 and 5″ Touch Display 2. The printed buttons are decorative.','Choisis l’un des 36 styles et personnalise la coque pour Raspberry Pi 5 et Touch Display 2 de 5 pouces. Les boutons imprimés sont décoratifs.'),[t('Customise Pocket','Personnaliser Pocket'),url('hardware/pocket/index.html')]],
+ ['pocket/front.webp','Pocket 01',t('Start with one of 42 finishes. Mix colours, then print a case for a Raspberry Pi 5 and 5″ Touch Display 2. The printed buttons are decorative.','Choisis l’un des 42 styles et personnalise la coque pour Raspberry Pi 5 et Touch Display 2 de 5 pouces. Les boutons imprimés sont décoratifs.'),[t('Customise Pocket','Personnaliser Pocket'),url('hardware/pocket/index.html')]],
  ['grip.png',t('Grip 01 · Phone grip','Grip 01 · Poignée mobile'),t('Measure your phone with its case. Adjust the fit, check the cable opening and export a custom grip.','Mesure le téléphone avec sa coque. Ajuste le jeu de montage, vérifie le passage du câble et exporte une poignée sur mesure.'),[t('Customise Grip','Personnaliser Grip'),url('hardware/grip/index.html')]],
  ['charm.png',t('Pixel charm','Breloque pixel'),t('Draw a motif, hang it on your virtual console and download the same shape for your printer.','Dessine un motif, accroche-le à ta console virtuelle et retrouve sa forme dans le fichier à imprimer.'),[t('Design a charm','Dessiner la breloque'),maker()]],
  ['case.svg',t('microSD case','Étui microSD'),t('Keep your games on a microSD card. Open the HTML manually or import a .chonk file in the console. The case is passive.','Range tes jeux sur une microSD. Ouvre le fichier HTML ou importe une cartouche .chonk dans la console. L’étui est passif.'),[t('Download the kit','Télécharger le kit'),'hardware/print/case.zip']]

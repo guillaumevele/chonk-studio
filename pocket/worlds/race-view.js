@@ -1,16 +1,32 @@
+import {detail} from './race-detail.js';
+import {softBox,softRod,softStone} from './soft.js';
 import {snowSurface,powder} from './traces.js';
 import {track,lap} from './circuits.js';
-import {landscape} from './race-landscape.js';
+import {landscape,village,facade,timber} from './race-landscape.js';
+import {heaven,clouds,starlight} from './race-sky.js';
 import {rivalColors} from './race-hud.js';
 import {raceCrates} from './race-crates.js';
 import {kartEffects} from './race-effects.js';
+import {roadMarks} from './race-marks.js';
+import {raceLight,grounded,solid} from './race-light.js';
+import {raceProps,landmarks} from './race-props.js';
+import {raceCrowd} from './race-crowd.js';
+import {raceHomes} from './race-homes.js';
+import {foliage,alpine} from './race-foliage.js';
+import {signs} from './race-signs.js';
+import {raceHall,dip} from './race-hall.js';
+import {raceMood,raceRollers} from './race-finale.js';
+import {covered,route,mouth} from './race-secret.js';
+import {cats} from './race-props.js';
 import {motor} from './motors.js';
+import {pitStage} from './pit-view.js';
+import {pitting} from './pit.js';
 
 // Paint one repeating section of asphalt, in road coordinates. The tyre lines,
 // ice fringe and reflected rails stay attached to the bends in both cameras.
 function tarmac(T,ice,night){
  const width=256,height=512,rgba=new Uint8Array(width*height*4);
- const base=night?[36,34,65]:ice?[84,103,127]:[78,84,100];
+ const base=night?[56,51,98]:ice?[118,140,166]:[172,166,170];
  let seed=903;
  for(let row=0;row<height;row++){
    const phase=row*2*Math.PI/height;
@@ -22,7 +38,7 @@ function tarmac(T,ice,night){
      seed=Math.imul(seed,1664525)+1013904223>>>0;
      const grit=seed/4294967296-.5;
      const wheel=Math.max(0,1-Math.abs(Math.abs(x-bend)-.86)*3.2);
-     const rubber=wear*(wheel*wheel*12+Math.max(0,1-Math.abs(x-bend)/2.3)*5);
+     const rubber=wear*(wheel*wheel*24+Math.max(0,1-Math.abs(x-bend)/2.3)*9);
      const verge=edge**3;
      const snow=ice?Math.max(0,edge-.48+grit*.08+.038*bend)**2*310:0;
      const sheen=night?verge*(.54+light+grit*.33):0;
@@ -47,50 +63,55 @@ export function view({scene,hero,THREE:T,c}){
  const course=c.rules?.circuit??1,ice=course===2,night=course===3;
  const sky=new T.Color(night?0x141331:ice?0x659cd3:0x36a9eb);
  const mist=night?0x6a468d:ice?0xffe6d1:0xffeed3;
- scene.background=sky;scene.fog=new T.FogExp2(mist,night?.0088:.0061);
- const horizon=new T.Color(mist),skyGeo=new T.SphereGeometry(290,40,22),rgb=[];
- for(let i=0;i<skyGeo.attributes.position.count;i++){
-   const h=skyGeo.attributes.position.getY(i)/290;
-   const shade=horizon.clone().lerp(sky,Math.min(1,Math.max(0,h*3.1)));
-   // A warm band on the sunward side turns with the world, not the camera.
-   const facing=(skyGeo.attributes.position.getZ(i)*.81-skyGeo.attributes.position.getX(i)*.58)/290;
-   if(!night)shade.lerp(new T.Color(0xffebad),.92*Math.pow(Math.max(0,facing+h*.18),12));
-   if(night)shade.lerp(new T.Color(0x0d102e),Math.min(1,Math.max(0,h-.3)));
-   rgb.push(shade.r,shade.g,shade.b);
- }
- skyGeo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
- const dome=new T.Mesh(skyGeo,new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true,fog:false}));
- scene.add(dome);
+ scene.background=sky;scene.fog=new T.FogExp2(mist,night?.0066:.0056);
+ const dome=heaven(T,scene,{sky,mist,night});
  if(night)for(const l of scene.children)if(l.isLight){
    l.intensity*=.68;l.color.setHex(l.isHemisphereLight?0xbccaff:0xffc7ea);
  }
  const tmp=new T.Object3D(),v=new T.Vector3(),color=new T.Color();
- const geometry={box:new T.BoxGeometry(),cone:new T.ConeGeometry(.5,1,7),ball:new T.DodecahedronGeometry(.5),disc:new T.CylinderGeometry(.5,.5,1,12),peak:new T.ConeGeometry(.4,1,5)};
+ const geometry={box:softBox(T),slab:new T.BoxGeometry(1,1,1),tower:softBox(T),timber:softBox(T),cone:new T.ConeGeometry(.5,1,18),ball:softStone(T,new T.DodecahedronGeometry(.5)),disc:softRod(T,.5,.5,1,20),...landmarks(T),...foliage(T),...signs(T)};
+ const plainer={ball:softStone(T,new T.DodecahedronGeometry(.5),7,9),disc:softRod(T,.5,.5,1,10),...foliage(T,true)},levels=detail();
+ // Walls and summits carry their own drawing; everything else shares one paint.
+ const drawn={tower:facade,timber,alp:alpine},paints={};
+ for(const g of [...Object.values(geometry),...Object.values(plainer)])if(!g.attributes.color)grounded(T,g);
  let n=c.seed;const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
- const lambert=new T.MeshLambertMaterial({side:T.DoubleSide}),flat=new T.MeshBasicMaterial({side:T.DoubleSide});
+ const lambert=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),flat=new T.MeshBasicMaterial({side:T.DoubleSide});
  const bins={};
+ let hush=false;
  function place(kind,tint,x,y,z,w,h,d,yaw=0,rx=0,rz=0,basic=false){
+   if(hush)return;
+   // Thin boards have no edge worth rounding.
+   if(kind==='box'&&Math.min(w,h,d)<.17)kind='slab';
    tmp.position.set(x,y,z);tmp.rotation.set(rx,yaw,rz,'YXZ');tmp.scale.set(w,h,d);tmp.updateMatrix();
    const bin=bins[kind+basic]??={kind,basic,list:[]};bin.list.push([tmp.matrix.clone(),tint]);
  }
- const road=(z,x=0)=>{const p=track(z,c.seed,course);p.x+=x*cos(p.yaw);p.z-=x*sin(p.yaw);return p};
+ const base=(z,x=0)=>{const p=track(z,c.seed,course);p.x+=x*cos(p.yaw);p.z-=x*sin(p.yaw);return p};
+ // The hidden cellar lies on the left of the road, a little below it.
+ const den=c.rules?.secret==='on'?route(c.seed,course):null;
+ const cleared=(d,side,room=0)=>!!den&&side<0&&d>den.a-room&&d<den.b+room;
+ const road=(z,x=0)=>{const p=base(z,x);if(den&&x<-9)p.y-=dip(den,((z%lap)+lap)%lap);return p};
+ // Hand-built scenes come first. Trees keep their random draws but step aside.
+ const props=raceProps(T,scene,{road,course,lap,title:c.title||c.hero,blocked:d=>cleared(d,-1,14),verges:den?[[den.a+5,-1,3],[den.a+17,-1,7.6],[den.b-20,-1,7.6],[den.b-7,-1,3]]:[],open:(d,side)=>!cleared(d,side,12)&&(!ice||[-6,0,6].every(k=>village(d+k)===null))});
+ const crowd=raceCrowd(T,scene,{road,course,lap,busy:(d,side,reach)=>cleared(d,side,8)||props.busy(d,side,reach)});
+ if(course===1)raceHomes(T,scene,{road,lap,levels,open:(d,side)=>!cleared(d,side,9)});
+ const aside=(d,side,draw)=>{const was=hush;hush=was||cleared(d,side,6)||props.busy(d,side)||crowd.busy(d,side);draw();hush=was};
  const palette=[0xff613e,0xffcf34,0x098887,0xff8054,0x177db3];
  const cream=0xfff0cc,terra=0xd14e30;
  function local(p,tint,y,w,h,d,shape='box',rot=0){
    place(shape,tint,p.x,p.y+y,p.z,w,h,d,p.yaw,0,rot);
  }
  function pine(p,h){
-   local(p,0x915237,h*.31,.4,h*.62,.4,'disc');
-   local(p,0x08594d,h*.64,h*.41,h*.88,h*.41,'cone');
-   local(p,0x20785e,h*.78,h*.34,h*.68,h*.34,'cone');
+   place('pine',0xffffff,p.x,p.y-.05,p.z,h,h,h,p.x*3.1+p.z);
  }
  function citrus(p,h){
    local(p,0x82423b,h*.3,.42,h*.58,.42,'disc');
-   local(p,0x367535,h*.69,h*.91,h*.8,h*.91,'ball');
-   local(p,0x7eaa39,h*.85,h*.7,h*.59,h*.7,'ball');
+   place('tuft',0x4c8f3c,p.x,p.y+h*.72,p.z,h*.96,h*.84,h*.96,p.x+p.z);
+   place('tuft',0x8fbb45,p.x,p.y+h*.9,p.z,h*.68,h*.54,h*.68,p.z);
    for(let i=0;i<7;i++){
      const ph=PI*2*i/7;
-     place('ball',0xff8a15,p.x+cos(ph)*.414*h,p.y+h*(.6+rnd()*.23),p.z+sin(ph)*.414*h,.36,.36,.36);
+     // Half sunk in the leaves, on the curve of the crown.
+     const up=.56+rnd()*.27,r=.455*Math.sqrt(1-((up-.72)/.42)**2);
+     place('fruit',i%3?0xff8a15:0xffa32e,p.x+cos(ph)*r*h,p.y+h*up,p.z+sin(ph)*r*h,.42,.42,.42);
    }
  }
  // Join adjacent samples with shared corners to keep the verge flush through bends.
@@ -114,7 +135,10 @@ export function view({scene,hero,THREE:T,c}){
        const across=.58*cos(p.yaw)+.81*sin(p.yaw);
        const rhythm=.53+.27*cos(d*PI/3)+.2*sin(d*PI/9);
        const shadow=Math.max(0,-side*across)*rhythm;
-       light.push(1-.55*shadow,1-.42*shadow,1-.25*shadow);
+       // Lanterns warm the asphalt through each village on the pass.
+       const town=ice?village(d):null;
+       const glow=town===null?0:Math.min(1,(town+2)/3)*(.62+.38*cos(town*PI/4.5))*(.45+.55*Math.abs(side));
+       light.push(1-.55*shadow+.44*glow,1-.42*shadow+.2*glow,1-.25*shadow-.12*glow);
      }
    }
  }
@@ -140,6 +164,7 @@ export function view({scene,hero,THREE:T,c}){
  // Bake a soft root shadow into the verge batch. Sample the track rise at
  // each fan vertex so the contact stays anchored on both sides of the pass.
  function rootShade(d,x,h){
+   if(hush)return;
    const side=Math.sign(x),radius=Math.min(2.15,h*.32),center=road(d,x);
    const shade=ice?0x6888a9:side<0?0x365433:0x9c5d42;
    const inner=ice?0xeaf9ff:side<0?0x99b84d:0xf2c178;
@@ -178,6 +203,12 @@ export function view({scene,hero,THREE:T,c}){
      const verge=night?0x343150:ice?0xeaf9ff:side<0?0x99b84d:0xf2c178;
      const railShade=night?(side<0?0x80365d:0x235578):ice?0x94b9d1:side<0?0x627c39:0xbb8651;
      const flank=night?0x1b1937:ice?0xadc4e7:side<0?0x416846:0xe2a971;
+     // The rail ends on a stake wherever the hidden passage interrupts it.
+     if(den&&side<0)for(const end of [den.a-1,den.b+1,den.a+mouth,den.b-mouth])if(i===Math.floor(end))local(road(end,-8.5),0xffffff,0,1,1,1,'stake');
+     if(cleared(i,side,.5)){
+       if(i>=den.a+mouth&&i<den.b-mouth&&i%2===0)railing(i,side);
+       continue;
+     }
      strip(i,side*7.65,side*8.52,0,verge,railShade);
      strip(i,side*8.52,side*9.5,0,railShade,verge);
      strip(i,side*9.5,side*(ice||side<0?17:13.9),0,verge,flank);
@@ -186,12 +217,13 @@ export function view({scene,hero,THREE:T,c}){
        const p=road(i,side*9.34);
        if(p.curve*side>.016){
          // Outside kerb. Point toward the apex when approaching on the racing line.
-         local(p,0x293d53,.69,.14,1.46,.14);
-         place('box',0x1b2b41,p.x,p.y+2.01,p.z,1.58,1.6,.15,p.yaw);
-         // Steel back and reflective cross rail, visible when checking behind.
-         for(const [tint,w,h,z] of [[0x90a7b3,1.48,1.5,.09],[0xc5d5d9,1.43,.13,.13]])
-           place('box',tint,p.x-sin(p.yaw)*z,p.y+2.01,p.z-cos(p.yaw)*z,w,h,.05,p.yaw);
-         for(const j of [-1,1])place('box',night?0xff64b1:0xffda49,p.x+sin(p.yaw)*.12,p.y+2.01+.28*j,p.z+cos(p.yaw)*.12,.85,.25,.08,p.yaw,0,side*j*.75,true);
+         const [post,plate,rim,mark]=night?[0x293d53,0x1b2b41,0x7d3dd0,0xff64b1]:ice?[0x8a5a3c,0xfaf6ea,0xd9402f,0xd9402f]:[0x8a5a3c,0xe2512f,0xfff3d6,0xfff3d6];
+         const sign=(kind,tint,z,w,h,d,turn=0,lit=false)=>place(kind,tint,p.x+sin(p.yaw)*z,p.y+1.7,p.z+cos(p.yaw)*z,w,h,d,p.yaw,0,turn,lit);
+         local(p,post,.85,.15,1.7,.12);
+         sign('plate',rim,.085,1.44,1.36,.05,0,!night);sign('plate',plate,.12,1.28,1.2,.05,0,!night);
+         sign('arrow',mark,.15,.62,.8,.03,side>0?0:PI,true);
+         // Steel back and one rail, visible when checking behind.
+         sign('plate',0x90a7b3,-.085,1.4,1.32,.05);sign('box',0xc5d5d9,-.13,1.1,.11,.05);
        }
      }
      if(i%4===0){
@@ -201,71 +233,58 @@ export function view({scene,hero,THREE:T,c}){
        if(i%12===0)local(p,0xffad39,1.17,.23,.22,.23,'ball');
      }
      if(i%2===0)railing(i,side);
+     // One continuous tube of light: its corners are shared, so it follows the bend.
+     if(night){const neon=side>0?0x35eddc:0xff477d;strip(i,side*8.47,side*8.47,.9,neon,neon,1.02);strip(i,side*8.47,side*8.59,1.02,neon)}
    }
    if(course!==1)continue;
    if(i%3===0){
     const p=road(i,-15);
-    local(p,0xc28355,-6.7,14,11.8,10,'box');local(p,0x94b74f,-.7,13,.22,8);
+    if(!cleared(i,-1,4)){local(p,0xc28355,-6.7,14,11.8,10,'box');local(p,0x94b74f,-.7,13,.22,8)}
     const q=road(i,10);
     local(q,0xdd9664,-6.8,5.3,11.8,8);
     if(i>145&&i<317||i>490&&i<625){
       local(q,0xeeba77,-.8,7,.28,8);
       if(i%9===0){
         const h=3+rnd()*2.9;
-        citrus(road(i,11.8),h);rootShade(i,11.8,h);
+        aside(i,1,()=>{citrus(road(i,11.8),h);rootShade(i,11.8,h)});
       }
     }else if(i%27===0){
-      local(q,0xd38756,-2,7,5,7,'ball');
+      aside(i,1,()=>local(q,0xd38756,-2,7,5,7,'ball'));
     }
-    const hill=road(i,-26-rnd()*9);
-    local(hill,0xc26840,-3,27,17+rnd()*10,21,'ball');
-    local(hill,0x499250,2,28,8+rnd()*13,20,'ball');
+    const hill=road(i,-35-rnd()*9);hill.yaw+=i*1.7;
+    local(hill,0xc26840,-3,29,17+rnd()*10,23,'hill');
+    local(hill,0x499250,2,31,8+rnd()*13,24,'hill');
     if(i%6===0){
       const x=-11.2-rnd()*2,orange=i%18===0,h=orange?3+rnd()*3:4+rnd()*5;
-      (orange?citrus:pine)(road(i,x),h);rootShade(i,x,h);
+      aside(i,-1,()=>{(orange?citrus:pine)(road(i,x),h);rootShade(i,x,h)});
     }
-    if(i%12===0){
-      const home=road(i,-18);home.y+=1.2;
-      const h=4+rnd()*5;
-      local(home,i%24?0xffdeb0:cream,h*.36,6,h+4,7);
-      local(home,terra,h*.86+2.25,7,.54,8);
-      local(home,cream,h*.86+2.9,1,1.55,1.2);
-      for(const row of [0,1])for(const offset of [-2,0,2]){
-        const face=road(i,-14.94);
-        place('box',0x1e696e,face.x+sin(face.yaw)*offset,home.y+h*.86+.41-row*2.35,face.z+cos(face.yaw)*offset,.14,1.46,1.08,face.yaw);
-      }
-      const ledge=road(i,-14.78);
-      local(ledge,cream,h*.86+.83,.57,.15,6.42);
-      local(ledge,i%36?0xec6533:0x25888d,h*.86+.65,.56,.27,6.42);
-    }
-   }
-   if(i%24===0){
-     const p=road(i,8.94);
-     local(p,0x28374e,2.1,.12,4,.12);local(p,palette[i/24%5],3.64,.07,1.33,2.4);
+    if(i%12===0)rnd();
+    // Gardens climb behind the houses and hide the foot of the hill.
+    const slope=abs(sin(i*12.99)*43.7)%1,garden=road(i,-23.5-slope*3);
+    place('tuft',[0x4c8f3c,0x3d7d42,0x6da341][i/3%3],garden.x,garden.y+1.2+slope*2.4,garden.z,5+slope*2.5,4.4+slope*2,5+slope*2,i);
    }
    if(i%120===36){
      const p=road(i,48);p.y=-.3;
      local(p,0xe79162,-.3,25,5,23,'ball');
-     for(let j=0;j<5;j++)local(p,j%2?0xf66138:cream,3+j*3,6-j*.53,3.05,6-j*.53,'disc');
-     local(p,0x263e52,16.3,5,.65,5,'disc');
-     local(p,0xffc833,17.4,3.35,1.77,3.35,'disc');
-     local(p,terra,19.5,4.65,2.65,4.65,'cone');
+     place('beacon',0xffffff,p.x,p.y+.6,p.z,1,1,1,p.yaw);
    }
  }
- if(course!==1)landscape(course,{road,place,local,rnd,lap,pine,rootShade});
+ const stars=[],heaps=[];
+ if(course!==1)landscape(course,{road,place,local,rnd,lap,pine,rootShade,aside,cleared,mute:on=>{hush=on},stars});
  if(course===1)for(let i=0;i<60;i++){
-   const p=road(i*12,32+rnd()*61);p.y=0;
-   local(p,cream,.14,1.83,.77,5.32,'ball');
-   local(p,0x43324b,3,.1,6,.1);
-   local(p,palette[i%5],3.14,.35,5.33,2.59,'peak',.1);
-   const land=road(i*12,97+rnd()*28);
-   local(land,0x7299ae,-5,57,38+rnd()*49,58,'ball');
-   place('ball',0x7196ad,land.x+17,0,land.z-9,43,18+rnd()*30,47);
+   // Hulls sit in the water, not on the air above it.
+   const p=road(i*12,32+rnd()*61);p.y=-1.12;
+   place('yacht',0xffffff,p.x,p.y,p.z,1,1,1,p.yaw+.3*sin(i*4));place('sail',[0xfff3df,palette[i%5],0xfff3df][i%3],p.x,p.y,p.z,1,1,1,p.yaw+.3*sin(i*4));
+   const land=road(i*12,97+rnd()*28);land.yaw+=i*2.3;
+   local(land,0x7299ae,-5,64,38+rnd()*49,64,'hill');
+   place('hill',0x7196ad,land.x+17,0,land.z-9,43,18+rnd()*30,47);
  }
  if(!night)for(let i=0;i<35;i++){
    const p=road(18*i,41+rnd()*64);
-   for(let j=0;j<4;j++)place('ball',j%2?0xfff9f0:0xfff2e3,p.x+7*j,42+rnd()*4,p.z,24,7+rnd()*8,14,0,0,0,true);
+   let y=0,h=0;for(let j=0;j<4;j++){y+=rnd()/4;h+=rnd()/4}
+   heaps.push([p.x+10.5,42+y*4,p.z,40+10*h,14+8*h,i*1.7]);
  }
+ const banks=heaps.length?clouds(T,scene,heaps,ice?{shade:0xc3c9ea}:{}):null;if(stars.length)starlight(T,scene,stars);
  const surfaceGeo=new T.BufferGeometry();
  surfaceGeo.setAttribute('position',new T.Float32BufferAttribute(surface,3));
  surfaceGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
@@ -277,24 +296,38 @@ export function view({scene,hero,THREE:T,c}){
  scene.add(new T.Mesh(surfaceGeo,asphalt));
  const mesh=new T.BufferGeometry();
  mesh.setAttribute('position',new T.Float32BufferAttribute(pts,3));mesh.setAttribute('color',new T.Float32BufferAttribute(cols,3));
- scene.add(new T.Mesh(mesh,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+ const verge=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});scene.add(new T.Mesh(mesh,verge));
  const sea=new T.Mesh(new T.PlaneGeometry(800,800),new T.MeshBasicMaterial({color:night?0x191d3a:ice?0xb5cfe3:0x14b8cf}));sea.rotation.x=-PI/2;sea.position.y=-1;scene.add(sea);
  if(course===1)for(let i=0;i<900;i++){
    const p=road(rnd()*lap,14+rnd()*100);p.y=-.972;
    local(p,i%4?0x79e9e9:0xe4fdff,0,1+rnd()*4,.024,.18);
  }
  for(let i=0;i<2;i++){
-   local(road(0,i?8.62:-8.62),0x183648,3.2,.53,6.6,.6);
+   local(road(0,i?9.05:-9.05),0xffffff,0,1,1,1,'gantry');
+   for(const y of [6.13,7.57])local(road(0,i?4.38:-4.38),0x183648,y,8.76,.14,.62);
    for(let j=0;j<22;j++){
      const p=road(0,(j-10.5)*.79),co=(i+j)%2?0x1c3455:0xfff7db;
      local(p,co,6.52+.66*i,.80,.67,.5);
      local(road(i*.68,(j-10.5)*.665),co,.033,.67,.035,.68);
    }
  }
+ // One batch per square of land: the camera then skips everything behind it.
  for(const {list,kind,basic} of Object.values(bins)){
-   const inst=new T.InstancedMesh(geometry[kind],basic?flat:lambert,list.length);
-   list.forEach(([m,col],i)=>{inst.setMatrixAt(i,m);inst.setColorAt(i,color.setHex(col))});
-   scene.add(inst);
+   const squares=new Map(),side=plainer[kind]?45:90;
+   for(const item of list){
+     const m=item[0].elements,key=Math.floor(m[12]/side)+','+Math.floor(m[14]/side);
+     if(!squares.has(key))squares.set(key,[]);
+     squares.get(key).push(item);
+   }
+   for(const square of squares.values()){
+     const inst=new T.InstancedMesh(geometry[kind],drawn[kind]?paints[kind]??=drawn[kind](T):basic?flat:lambert,square.length);
+     square.forEach(([m,col],i)=>{inst.setMatrixAt(i,m);inst.setColorAt(i,color.setHex(col))});
+     inst.computeBoundingSphere();inst.castShadow=inst.receiveShadow=!basic;
+     // Hills stand past the reach of the sun's shadow map, or cover it whole.
+     if(kind==='hill'||kind==='alp')inst.castShadow=false;
+     if(plainer[kind])levels.add(inst,geometry[kind],plainer[kind],{tuft:26,pine:22,fir:20,fruit:16,bulb:14,ball:18,disc:14,hill:42}[kind]??60);
+     scene.add(inst);
+   }
  }
  const fleet=[motor(T,c.color,true,hero),motor(T,c.color,false,null),...rivalColors.map((col,i)=>motor(T,col,i%2===1,null))];
  // A soft contact patch at each wheel and a broader falloff under the chassis.
@@ -316,8 +349,8 @@ export function view({scene,hero,THREE:T,c}){
  for(const [i,car] of fleet.entries()){
    const kart=i===0||i>1&&i%2===1;
    const shadow=new T.Mesh(new T.PlaneGeometry(3.6,kart?4.8:5.7),tyreShadow(kart));
-   shadow.rotation.x=-PI/2;shadow.position.y=.005;
-   car.add(shadow);scene.add(car);
+   shadow.rotation.x=-PI/2;shadow.position.y=.005;shadow.renderOrder=3;
+   car.add(shadow);solid(car);scene.add(car);
  }
  const lamps=scene.children.filter(n=>n.isDirectionalLight).map(l=>({l,pos:l.position.clone(),power:l.intensity}));
  let garage=false;
@@ -336,15 +369,20 @@ export function view({scene,hero,THREE:T,c}){
    car.rotation.set(Math.atan2(front.y-back.y,Math.hypot(front.x-back.x,front.z-back.z)),p.yaw-turn*.145,-turn*Math.min(.062,speed*.002),'YXZ');
    car.userData.drive(speed,turn,t);
  }
+ const hall=den?raceHall(T,scene,{base,road,r:den,course,en:c.lang==='en',cats}):null,roll=den?raceRollers(T,scene,{road,course}):null;
  const crates=raceCrates(T,scene,road);
  const effects=kartEffects(T,scene,road,geometry);
- const follow=new T.Vector3();
+ const sun=raceLight(T,scene,{ice,night,grounds:[surfaceGeo,mesh]});
+ const mood=raceMood(T,scene,{course,dome,banks,ground:[asphalt,verge]});
+ const marks=roadMarks(T,scene,road,{ice,night,lap,geometry,fleet,tracks});
+ const follow=new T.Vector3(),stages=c.rules?.pit==='crew'?[0,1].map(i=>pitStage(T,scene,fleet[i],road)):null;
  return function paint(s,clock,dt,mode){
   const cover=mode==='cover',kart=cover||s.kart,car=fleet[kart?0:1];
   fleet[0].visible=kart;fleet[1].visible=!kart;
   if(cover)drive(car,0,0,0,0,0);
   else drive(car,s.d,s.x,s.v,s.turn,clock);
-  portraitLight(cover,car);
+  stages?.forEach((stage,i)=>stage.dress(s,!cover&&i===(kart?0:1),clock,dt));
+   portraitLight(cover||!!stages&&pitting(s)&&!s.dialog,car);
   s.cars.forEach((op,i)=>{
     const m=fleet[i+2];m.visible=!cover;
     drive(m,op.d,op.x,op.speed,Math.max(-1,Math.min(1,op.dx/7)),clock);
@@ -352,6 +390,10 @@ export function view({scene,hero,THREE:T,c}){
   const direction=s.rear?-1:1;
   crates(s,cover);
   effects(s,car,cover);
+  marks(s,cover);
+  crowd.update(s,car,clock);
+  hall?.(s,clock,cover);roll?.(s,cover);
+  sun(car,garage,s.rear?-26:34);
   imprint?.(s);spray?.(s,cover);
   if(cover){
    // Camera, aim and up share the whole local frame, including road pitch.
@@ -361,12 +403,14 @@ export function view({scene,hero,THREE:T,c}){
   }else{
    eye.up.set(0,1,0);
    // The rear view has its own chase point. It never flips steering or changes the simulation.
-   const rear=road(s.d-direction*(s.rear?6.95:7.9),s.x*.89);
-   const ahead=road(s.d+direction*(s.rear?8.2:6.6),s.x*.94);
-   eye.position.set(rear.x,rear.y+(s.rear?4.1:4.4),rear.z);
+   const rear=road(s.d-direction*(s.rear?6.95:6.35),s.x*.9);
+   const ahead=road(s.d+direction*(s.rear?8.2:8.6),s.x*.9);
+   eye.position.set(rear.x,rear.y+(s.rear?4.1:3.12),rear.z);
    eye.lookAt(follow.set(ahead.x,ahead.y+1.04,ahead.z));
-   eye.fov=(s.rear?63:54)+s.v*.14+Math.min(s.boost,1)*1.12;
+   eye.fov=(s.rear?63:57)+s.v*.14+Math.min(s.boost,1)*1.12;
   }
-  dome.position.copy(eye.position);eye.updateProjectionMatrix();return {camera:eye};
+  if(!cover&&stages){eye.updateMatrixWorld();stages[kart?0:1].frame(s,eye,dt,!dt);}
+   mood(s,cover,clock,dt,eye.position,track(s.d,c.seed,course).yaw+(s.rear?PI:0),!cover&&covered(s,c));
+   levels.update(eye.position);dome.position.copy(eye.position);eye.updateProjectionMatrix();return {camera:eye};
  };
 }

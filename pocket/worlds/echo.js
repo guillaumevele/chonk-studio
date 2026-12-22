@@ -2,6 +2,8 @@
 // Seed chooses phrases, difficulty sets tempo, length and retries. The pilot uses only
 // physical directions and button presses. The host sounds each change of noteID once:
 // note 0 = A (D4), 1 = B (A4), -1 = missed note.
+import {eased,softBox,softRod,softSkirt,softStone} from './soft.js'
+import {bellIslands} from './dressing.js'
 const altars=[8,-8,0]
 const path=x=>-1.42+.92*Math.max(0,1-x*x/23)
 const period=c=>[0,53,45,38][c.difficulty]
@@ -110,31 +112,33 @@ export function hud(s,c){
 export function view({scene,camera,THREE:T,hero,c}){
   camera.position.set(0,9,45)
   camera.lookAt(0,0,0)
-  // Geometry is batched per moving part. Flat vertex colours keep the draw count low.
-  const matte=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.88})
+  // Geometry is batched per moving part. Vertex colours keep the draw count low.
+  const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:.88})
   const lit=new T.MeshBasicMaterial({vertexColors:true})
-  const cube=new T.BoxGeometry(), stone=new T.IcosahedronGeometry(1,0)
-  const cylinder=new T.CylinderGeometry(1,1,1,12), peak=new T.ConeGeometry(1,1,8)
-  const rim=new T.TorusGeometry(1,.085,6,24)
+  const cube=softBox(T), stone=softStone(T,new T.IcosahedronGeometry(1,0))
+  const cylinder=softRod(T,1,1,1,20), peak=new T.ConeGeometry(1,1,18),skirt=softSkirt(T)
+  const rim=new T.TorusGeometry(1,.085,10,32)
   const v=new T.Vector3(),e=new T.Euler(),tint=new T.Color()
   function batch(parent=scene,material=matte){
-    const xyz=[],rgb=[]
+    const xyz=[],rgb=[],nor=[]
     function part(g,color,x,y,z,w=1,h=w,d=w,r=0,rx=0,ry=0){
       const p=g.attributes.position
       e.set(rx,ry,r,'ZXY')
       tint.set(color)
       for(let i=0;i<(g.index?.count??p.count);i++){
-        v.fromBufferAttribute(p,g.index?g.index.getX(i):i)
+        const j=g.index?g.index.getX(i):i
+        eased(v.fromBufferAttribute(p,j),g,j,[w,h,d])
         v.set(v.x*w,v.y*h,v.z*d).applyEuler(e)
         xyz.push(x+v.x,y+v.y,z+v.z)
         rgb.push(tint.r,tint.g,tint.b)
+        v.fromBufferAttribute(g.attributes.normal,j);v.set(v.x/(w||1),v.y/(h||1),v.z/(d||1)).normalize().applyEuler(e);nor.push(v.x,v.y,v.z)
       }
     }
     function done(){
       const g=new T.BufferGeometry()
       g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
       g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
-      g.computeVertexNormals()
+      g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
       const m=new T.Mesh(g,material)
       parent.add(m)
       return m
@@ -161,7 +165,7 @@ export function view({scene,camera,THREE:T,hero,c}){
   const [put,bake]=batch(),[shine,light]=batch(scene,lit)
   const ink='#27203e',beams='#703049',gold='#ffd588',tile='#264467'
   // Light above the sea of clouds.
-  const disc=new T.CylinderGeometry(1,1,1,64)
+  const disc=softRod(T,1,1,1,64)
   shine(disc,'#fff2c0',6,1.18,-18,2.26,.05,2.26,0,Math.PI/2)
   disc.dispose()
   for(let i=0;i<165;i++){
@@ -183,15 +187,10 @@ export function view({scene,camera,THREE:T,hero,c}){
       shine(stone,Math.abs(x-5)<2?'#ffe9a7':'#fbac9f',x,-3.24-t*7,-6.8,.26+rnd()*.79,.008+rnd()*.026,.07)
     }
   }
-  for(let i=0;i<17;i++){
-    const dye=new T.Color('#935684').lerp(new T.Color('#443573'),i/17)
-    shine(cube,dye,0,-4.41-i*.22,3.54,26,.238,.12)
-    for(let j=0;j<5;j++)shine(stone,j%2?'#cd799d':'#ed9a9d',rnd()*26-13,-4.49-i*.22,3.72,.24+rnd()*.63,.018,.062)
-  }
   for(const sign of [-1,1]){
     for(let i=0;i<18;i++){
       const x=sign*(4.7+rnd()*8),y=-4.15-rnd()*.4
-      put(stone,i%2?'#423656':'#675483',x,y,-.6,1.5,2.39+rnd()*.53,1.91)
+      rnd()
     }
     put(cylinder,'#3f5464',sign*9,-1.92,-.1,4.62,.75,3.8)
     put(cylinder,'#43867b',sign*9,-1.47,-.1,4.65,.24,3.85)
@@ -203,7 +202,7 @@ export function view({scene,camera,THREE:T,hero,c}){
     for(const x of [5.4,6.1,10.6,11.8]){
       const h=1.6+rnd()*3.8
       put(cylinder,ink,x*sign,-1+h*.28,-1.9,.14,h*.9,.14)
-      for(let j=0;j<3;j++)put(peak,['#244060','#276169','#3d9282'][j],x*sign,-1+h*(.35+j*.21),-1.9,(1.27-j*.21),h*.55,(1.27-j*.21))
+      for(let j=0;j<3;j++)put(skirt,['#244060','#276169','#3d9282'][j],x*sign,-1+h*(.35+j*.21),-1.9,(1.27-j*.21),h*.55,(1.27-j*.21))
     }
     // Paired timber bell towers.
     const x=sign*8
@@ -235,7 +234,7 @@ export function view({scene,camera,THREE:T,hero,c}){
   bake();light()
   // The travelling owl has its own amber silhouette, even for a bird protagonist.
   const [plume,fledge]=batch(),cream='#ffebca'
-  const ball=new T.SphereGeometry(1,14,9)
+  const ball=new T.SphereGeometry(1,18,12)
   plume(ball,'#c6753b',0,0,0,.54,.58,.41)
   plume(ball,cream,0,-.074,.34,.39,.39,.1)
   for(const d of [-1,1]){
@@ -244,12 +243,19 @@ export function view({scene,camera,THREE:T,hero,c}){
     plume(ball,cream,d*.23,.16,.34,.255,.24,.14)
     plume(ball,ink,d*.2,.18,.45,.116,.147,.06)
     plume(ball,'#fff5b9',d*.18,.24,.52,.039)
-    plume(ball,'#ac5934',d*.49,-.13,0,.19,.33,.15,-d*.3)
-    plume(ball,'#ffb23a',d*.23,-.52,.16,.13,.08,.08)
+    plume(ball,'#ffb23a',d*.2,-.53,.1,.13,.09,.15)
   }
   plume(peak,'#ffa82b',0,.012,.51,.122,.21,.135,Math.PI)
+  // Two real wings, hinged at the shoulder: three rows of feathers.
+  const owl=new T.Group();scene.add(owl);owl.add(fledge());owl.userData.pose='perch';owl.userData.foot=-.58;owl.name='owl'
+  const wings=[-1,1].map(d=>{
+    const [w,end]=batch(owl)
+    w(ball,'#8f4a2f',d*.2,0,0,.3,.2,.09)
+    for(let j=0;j<5;j++)w(ball,j%2?'#a5603a':'#c6753b',d*(.26+j*.15),-.16-.05*j+.012*j*j,-.02,.12,.32-.022*j,.05,d*(.1+j*.13))
+    for(let j=0;j<4;j++)w(ball,'#f3bb64',d*(.2+j*.14),-.05,.05,.1,.12,.04,d*.2)
+    const m=end();m.position.set(d*.44,.13,-.02);return m
+  })
   ball.dispose()
-  const owl=fledge()
   const bells=altars.map((x,i)=>{
     const [p,end]=batch()
     p(cylinder,c.accent,0,0,0,.49,.75,.49)
@@ -262,7 +268,7 @@ export function view({scene,camera,THREE:T,hero,c}){
     q(rim,'#fff4bf',0,0,0,.86)
     q(stone,gold,0,1.14,0,.13,.29,.12)
     const ring=finishRing()
-    ring.position.copy(bell.position)
+    ring.position.copy(bell.position);ring.position.z=-.3
     return {bell,ring}
   })
   // Musical notation is built from strokes so it also works offline and muted.
@@ -293,22 +299,39 @@ export function view({scene,camera,THREE:T,hero,c}){
   pShadow(cylinder,'#54314c',0,0,0,.52,.02,.28)
   const shadow=eShadow()
   finish()
+  const set=bellIslands({scene,T,c,path})
+  let placed=false,seen=0,spread=0
   return (s,t)=>{
+    set.tick(t)
     hero.position.set(s.x,s.y+.049,.4)
     hero.rotation.y=s.dir*(s.speed?1.32:.4)
     hero.userData.speed=s.speed
     shadow.position.set(s.x,s.y+.075,.4)
-    const side=s.stage===1?1:-1
-    const perch=s.x+side*1.32
-    owl.position.set(Math.max(-11.49,Math.min(11.49,perch)),s.y+1.61+.19*Math.sin(t*3),.15)
+    // The owl flies beside its friend on the way, then lands to listen: on the
+    // stone lantern of each sanctuary, and on the frame of the bridge bell.
+    const side=s.stage===1?1:-1,roost=set.perches[Math.min(2,s.stage)],listening=s.phase!=='walk'
+    const flap=t*12,to=listening?roost:[Math.max(-11.3,Math.min(11.3,s.x+side*1.5)),s.y+1.75+.09*Math.sin(flap+2.4),.6]
+    const dt=Math.min(.1,Math.max(0,t-seen));seen=t
+    if(!placed||!dt){owl.position.set(...to);placed=true}
+    const far=Math.hypot(to[0]-owl.position.x,to[1]-owl.position.y),k=1-Math.exp(-dt*(listening?4.2:7))
+    owl.position.x+=(to[0]-owl.position.x)*k;owl.position.y+=(to[1]-owl.position.y)*k+(listening&&far>.5?dt*1.1:0);owl.position.z+=(to[2]-owl.position.z)*k
+    const settled=listening&&far<.07
+    if(settled)owl.position.set(...to)
+    spread+=((settled?0:1)-spread)*(dt?1-Math.exp(-dt*11):1)
+    owl.userData.pose=settled?'perch':'fly'
     owl.scale.setScalar(.91)
-    owl.rotation.y=-side*.33
+    owl.rotation.y=settled?(roost[0]>s.x?-.5:.5):-side*.75
+    owl.rotation.z=-side*.16*spread
+    wings.forEach((w,i)=>{
+      const d=i?1:-1
+      w.rotation.set(0,d*.5*(1-spread),d*(-1.12*(1-spread)+spread*(.18+.78*Math.sin(flap))))
+      w.scale.set(.72+.43*spread,1,1)
+    })
     for(const [i,{bell,ring}] of bells.entries()){
       ring.visible=i<=s.stage
       ring.scale.setScalar(i===s.stage?1+.13*Math.sin(t*4):.75)
       ring.rotation.z=i===s.stage?0:t*.42
       bell.rotation.z=i===s.stage&&s.pulse?Math.sin(s.pulse*.33)*.27:0
-      if(i===2)bell.visible=ring.visible
     }
     const song=s.songs[s.stage]??[]
     for(const [i,card] of cards.entries()){

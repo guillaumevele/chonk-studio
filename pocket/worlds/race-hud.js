@@ -1,4 +1,5 @@
 import {lap,track} from './circuits.js';
+import {pitting} from './pit.js';
 // Shared silhouettes keep the box and the held power identifiable without colour.
 export const powers={
  boost:['Turbo','#ffac3a','M4 5l7 7-7 7M13 5l7 7-7 7'],
@@ -29,7 +30,7 @@ export function instruments(el,text,show,en=false){
    for(const p of ring.querySelectorAll('path'))p.setAttribute('d',path);
  }
  return function update(c,s,dialog){
-   const active=c.id==='race'&&!dialog;
+   const active=c.id==='race'&&!dialog&&!pitting(s);
    show('kartHud',active);
    if(!active)return;
    if(game!==c){game=c;map(c);frame=0;last=undefined}

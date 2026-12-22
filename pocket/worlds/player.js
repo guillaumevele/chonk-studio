@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {englishHUD,englishDialog} from './game-en.js';
+import {pitting,pitHud,pitLoose} from './pit.js';
+import {pitPanel} from './pit-view.js';
 
 // Only engine notices pass through this table. Authored fields remain literal.
 const notices=new Map([
@@ -59,7 +61,7 @@ export function run(engines,makePress){
   }:undefined);
   let store=restore();
   const input=controls(el),music=audio(el);
-  const game=el('game'),kart=instruments(el,text,show,en);
+  const game=el('game'),kart=instruments(el,text,show,en),pitBoard=pitPanel(el);
   const grid=startingLights(el,music,en);
   if(practice)show('records',false);
   const records=practice?{active:()=>false,cover:()=>{}}:podium({en,el,key:el('project').dataset.key,reset:input.reset,
@@ -68,9 +70,11 @@ export function run(engines,makePress){
   try{renderer=new T.WebGLRenderer({canvas:game,antialias:true,alpha:false,powerPreference:'high-performance'})}
   catch{message('WebGL 2 indisponible. Active l’accélération graphique pour jouer.');show('cover',false);return}
   renderer.setSize(960,600,false);renderer.autoClear=false;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
   const print=makePress?.(T,renderer);
   document.title=book.name;text('brand',games.length===1&&games[0].title===book.name?'Pocket Studio':book.name);
   let mode='cover',index=store.initial,world,c,s,m,hero,scene,camera,paint,interior,dress,portrait,profile,closeup;
+  let cast=[];
   let clock=0,lock=false,stamp=0,flash=0,broken=false;
   let posing=null,showcase=false,blockB=false;
   const stops=games.map((g,i)=>g.stop?i:-1).filter(i=>i>=0);
@@ -182,11 +186,13 @@ export function run(engines,makePress){
     music.stop();interior?.dispose();interior=null;paint?.dispose?.();release(scene);release(portrait);index=i;store.select(i);
     m=engines[games[i].id];world=store.setup(i,m);s=world.state;c=world.c;
     scene=new T.Scene();scene.background=new T.Color(c.sky);lights(scene);
-    camera=new T.OrthographicCamera(-12,12,7.5,-7.5,.1,400);camera.position.set(0,0,45);
+    camera=new T.OrthographicCamera(-12,12,7.5,-7.5,.1,400);camera.position.set(0,0,45);cast=[];
     const medal=book.mode==='campaign'&&i>0?c.trait:null;
     hero=actor(c.kind,c.color,medal,c.id==='race'?0:undefined);scene.add(hero);
     dress=outfit(T,hero,c);
     paint=m.view({scene,camera,hero,actor,THREE:T,c,lights,release,medal});
+    // Friends breathe, blink and leap too. The other worlds drive their own.
+    if(['fog','fold','reef','beat','moon','echo','tide'].includes(c.id))scene.traverse(o=>{if(o!==hero&&o.userData.pose!==undefined)cast.push(o)});
     portrait=new T.Scene();lights(portrait);
     profile=new T.OrthographicCamera(-12,12,7.5,-7.5,.1,400);
     profile.position.set(0,0,45);
@@ -282,7 +288,7 @@ export function run(engines,makePress){
     if(!fresh&&mode==='cover'&&store.get(index).won&&!world.resumed&&(c.routes.length||store.get(index).last)){modal('won');return}
     if(fresh){store.restart(index);open(index)}
     // A drive saved on the grid has a vehicle choice but no driving ticks yet.
-    if(mode==='cover'&&c.id==='race'&&s.mode==='race'&&s.age===0)grid.begin();
+    if(mode==='cover'&&c.id==='race'&&s.mode==='race'&&s.age===0&&!pitting(s))grid.begin();
     state('play');lock=false;hud();stamp=Math.floor(s.time);
   }
   function routes(){
@@ -290,8 +296,11 @@ export function run(engines,makePress){
     return c.routes.filter(r=>!r.when||r.when===outcome);
   }
   function readHUD(){
+    if(c.id==='race'&&pitting(s))return pitHud(s,en);
     const h=m.hud(s,c);
     const result=en&&c.id!=='watch'&&!s.rescue?englishHUD(c.id,h,c):h;
+    const loose=c.id==='race'&&pitLoose(s,en);
+    if(loose)result.hint=loose;
     const buttonHint=c.id==='brawl'&&s.mode!=='choice'||
       c.id==='swim'&&(s.rescue||h.hint==='Maintiens B pour couper le filet.');
     if(buttonHint&&result.hint&&input.keyboard()){
@@ -379,6 +388,10 @@ export function run(engines,makePress){
     ['Hold A and steer with the stick.','Hold Space and steer with the arrow keys.'],
     ['Maintiens A pour partir au vert.','Maintiens Espace pour partir au vert.'],
     ['Hold A to go on green.','Hold Space to go on green.'],
+    ['Maintiens A. Relâche dans le vert.','Maintiens Espace. Relâche dans le vert.'],
+    ['Hold A. Let go in the green.','Hold Space. Let go in the green.'],
+    ['Tourne la croix vers la droite pour serrer.','Fais tourner les flèches vers la droite pour serrer.'],
+    ['Turn the pad clockwise to tighten.','Circle the arrow keys clockwise to tighten.'],
     ['Relâche B pour repartir en accélération.','Relâche le frein pour accélérer.'],
     ['Release B to boost out of the turn.','Release the brake for a boost.'],
     ['Garde le doigt sur Vue arrière.','Maintiens R pour regarder derrière.'],
@@ -391,7 +404,7 @@ export function run(engines,makePress){
     show('loop',!!h.loopReady);
     const source=(c.stop||c.id==='village'||c.id==='race')&&s.dialog;
     const dialog=en&&source?englishDialog(c.id,source,c):source;
-    show('talk',!!dialog);show('bottom',!dialog);kart(c,s,dialog);
+    show('talk',!!dialog);show('bottom',!dialog);kart(c,s,dialog);pitBoard(c,s,dialog);
     if(dialog){
       text('speaker',dialog.speaker);text('line',c.id==='race'&&input.keyboard()?
         (en?'Three laps. Aim for the podium. Hold Space to accelerate. E uses an item. Hold R to look behind.':
@@ -408,7 +421,7 @@ export function run(engines,makePress){
   }
   function tick(){
     if(records.active())return;
-    const {u,pressed}=input.poll(c.id==='race'&&mode==='play'&&!s.dialog&&grid.readyNextTick,c.id==='soar'&&mode==='play');
+    const {u,pressed}=input.poll(c.id==='race'&&mode==='play'&&!s.dialog&&!pitting(s)&&grid.readyNextTick,c.id==='soar'&&mode==='play');
     if(mode==='journal'){
       if(pressed.p||pressed.b)journal();
       else if(pressed.dir)browse(pressed.dir);
@@ -431,10 +444,10 @@ export function run(engines,makePress){
     if(answer&&s.dialog&&!s.prevA&&!s.prevB){u.a=answer==='a';u.b=answer==='b';answer=''}
     paint.input?.(u,s);
     const prev={hits:s.puzzle?.hits,fixed:s.puzzle?.done,event:s.event,duel:s.duel?.round,stage:s.stage,time:s.time,noteID:s.noteID,misses:s.misses};
-    const before=s.dialog;
+    const before=s.dialog,held=!!s.dialog||pitting(s);
     m.step(s,u,c);world.append(u);
     if(pendingLetter&&(s.stage>0||s.status==='won'))revealMilestone();
-    const chosen=c.id==='race'&&before&&!s.dialog;
+    const chosen=c.id==='race'&&held&&!s.dialog&&!pitting(s);
     if(chosen)grid.begin();
     else music.step(c.id,s,prev);
     if(before!==s.dialog)answer='';
@@ -470,6 +483,7 @@ export function run(engines,makePress){
     const frame=(indoor?interior:paint)(s,frozen?0:clock,frozen?0:dt,mode);
     const gridPortrait=c.id==='race'&&mode==='cover';
     animate(hero,gridPortrait?0:Math.min(2,s.stage),frozen||gridPortrait&&motion.matches?0:clock);dress?.(motion.matches?0:clock,s.moving);
+    if(!frozen)cast.forEach((o,i)=>{if(o.visible&&o.parent.visible)animate(o,Math.min(2,s.stage),clock+i*.7)});
     // Keep landmarks alongside the portrait, never directly on the character’s head.
     const inset=album&&!showcase;
     if(camera.userData.inset!==inset&&posing){

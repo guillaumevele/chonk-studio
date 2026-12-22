@@ -1,4 +1,5 @@
 export {view} from './pulse-view.js';
+import {freshRift,hitComet,enterRift,fly,wind,riftHint,riftRecap,solveRift} from './pulse-secret.js';
 
 export const template={
   title:'La reine des aurores',gear:['Réacteur','Bouclier','Prisme'],place:'Le cirque des pôles',hero:'Iona',kind:'pilot',companion:'Alba',
@@ -28,6 +29,7 @@ function wave(s,c){
 export function create(c){
   const s={time:0,status:'playing',stage:0,fin:'',event:0,sound:[],x:0,phase:(c.seed%997)*.017,
     maxHp:8-c.difficulty,delay:0,inv:0,misses:0,choice:false,ready:false,sparks:[]};
+  if(c.rules?.secret==='on')s.secret=freshRift();
   wave(s,c);return s;
 }
 function burst(s,x,y,tone){
@@ -112,12 +114,17 @@ export function step(s,u,c){
     }
     return;
   }
+  if(s.secret?.run){
+    if(!fly(s,u,c,(...n)=>signal(s,...n))){s.stage++;wave(s,c)}
+    return;
+  }
+  if(s.secret)fly(s,u,c,(...n)=>signal(s,...n));
   s.tick++;
   if(s.inv)s.inv--;
   if(s.delay)s.delay--;
   if(s.lock)s.lock--;
   if(s.flare)s.flare--;
-  s.x=max(-10,min(10,s.x+(u.x||0)*(c.trait==='agile'?.205:.17)));
+  s.x=max(-10,min(10,s.x+(u.x||0)*(c.trait==='agile'?.205:.17)+(s.secret?wind(s):0)));
   s.guarding=!!u.b&&!s.lock;
   if(!s.guarding&&s.charge)counter(s);
   if(s.guarding){
@@ -151,10 +158,13 @@ export function step(s,u,c){
     }
   }
   if(u.a&&!s.delay){
-    s.shots.push({x:s.x,y:floorY+.65});s.delay=c.trait==='swift'?6:8;
+    if(s.secret?.twin)s.shots.push({x:s.x-.42,y:floorY+.65},{x:s.x+.42,y:floorY+.65});
+    else s.shots.push({x:s.x,y:floorY+.65});
+    s.delay=c.trait==='swift'?6:8;
   }
   s.shots=s.shots.filter(p=>{
     if(p.prism)guide(p,s.foes);else p.y+=.36;
+    if(s.secret&&hitComet(s,p,(...n)=>signal(s,...n))){burst(s,p.x,p.y,'ice');return false}
     const f=s.foes.find(q=>q.hp&&abs(p.x-q.x)<(boss?1.45:c.trait==='steady'?.99:.8)&&abs(p.y-q.y)<(boss?1.03:.7));
     if(!f)return p.y<7&&(!p.prism||p.age<48);
     f.flash=5;f.hp--;
@@ -165,7 +175,7 @@ export function step(s,u,c){
   if(!s.foes.length){
     if(boss){
       s.choice=true;s.hits=[];s.shots=[];s.warn=null;s.echo=null;s.guarding=false;s.charge=0;s.flare=0;
-    }else{
+    }else if(!s.secret||!enterRift(s)){
       s.stage++;wave(s,c);
     }
     signal(s,392,523,659);return;
@@ -195,9 +205,11 @@ export function step(s,u,c){
   }
 }
 export function hud(s,c){
+  if(s.secret&&s.status==='won')return {recap:riftRecap(s,c)};
   if(s.choice)return {stat:'Aurores libres',hint:s.ready?'A disperse les aurores · B les rend à '+c.companion:'Relâche A et B pour choisir.',
     a:'Disperser',b:'Rendre',bonus:'Le dernier vol'};
-  const boss=s.stage===2;
+  const boss=s.stage===2,found=s.secret?riftHint(s,c):null;
+  if(s.secret?.run)return found;
   const hint=s.inv>80?'Renforts en place. Reprends le tir.':
     s.charge?'Prisme '+s.charge+'/3 · Relâche B pour riposter.':
     s.flare?'Riposte du prisme !':
@@ -207,9 +219,14 @@ export function hud(s,c){
     boss?'Phase '+s.queenPhase+'/3 · Vise le cœur doré.':
     'B absorbe les tirs roses · Relâche pour riposter.';
   return {stat:'Coque '+s.health+' · B '+Math.ceil(s.energy)+' %',hint,a:'Tirer',b:'Bouclier',
-    bonus:boss?'Armure '+s.foes[0].hp:'Gardes '+s.foes.length};
+    bonus:boss?'Armure '+s.foes[0].hp:'Gardes '+s.foes.length,...(s.inv>80||s.charge||s.warn||s.lock?null:found)};
 }
 export function solve(s,c,alternate=false){
+  const u=aim(s,c,alternate);
+  return s.secret&&!s.choice?solveRift(s,c,u,alternate):u;
+}
+function aim(s,c,alternate){
+  if(s.secret?.run)return {x:0,y:0,a:false,b:false};
   if(s.choice)return s.ready?{a:!alternate,b:alternate,x:0,y:0}:{a:false,b:false,x:0,y:0};
   const target=s.foes[0];
   const x=abs(target.x-s.x)<.11?0:Math.sign(target.x-s.x);

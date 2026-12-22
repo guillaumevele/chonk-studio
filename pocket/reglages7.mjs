@@ -10,7 +10,7 @@ for(const id of ['village','race','swim','brawl','pulse','watch','bloom','forge'
 }
 for(const [id,name] of Object.entries({village:'climate',race:'turbo',swim:'current',brawl:'supplies',pulse:'volley'})){
  const m=await import('./worlds/'+id+'.js');
- assert.deepEqual(switches[id],id==='race'?[name,'circuit','snow']:id==='swim'?[name,'rescue']:[name]);
+ assert.deepEqual(switches[id],{race:[name,'circuit','snow','pit','secret'],swim:[name,'rescue','secret'],village:[name,'build']}[id]||[name,'secret']);
  const report=[];
  for(const n of [1,2,3]){
   const game=compile({mode:'library',name:id,missions:[{id,rules:{[name]:n}}]});

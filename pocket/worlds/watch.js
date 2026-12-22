@@ -1,4 +1,5 @@
 import {travel,visible,guide} from './station.js';
+import {freshUnder,under,shielded,descend,haunt,underHint,underRecap,solveUnder} from './watch-secret.js';
 export {view} from './watch-view.js';
 export const template={
   title:'Le dernier tram',place:'La gare des brumes',hero:'Iona',kind:'pilot',companion:'Jo',
@@ -22,7 +23,7 @@ function roll(s){
 // All modes run on the same recorded inputs. Old cartridges stay on the platform.
 const names=['classic','rapid','scatter','precision'];
 const weaponName=(s,en)=>(en?['Carbine','Auto','Scatter','Marksman']:['Carabine','Auto','Dispersion','Précision'])[s.weapon];
-const clear=(s,f)=>!s.hall||visible(s,f);
+const clear=(s,f,c)=>(!s.hall||visible(s,f))&&!(c&&s.secret&&shielded(s,f,c));
 const waypoint=(s,f)=>s.hall?guide(s,f):f;
 const gates=[[-8,-9],[0,-9],[8,-9],[-9,-3],[9,-3],[9,6],[-9,6],[0,9]];
 function spawn(s,c,position){
@@ -61,6 +62,7 @@ export function create(c){
     weapon:max(0,names.indexOf(c.rules?.arsenal)),shift:0,
     x:0,z:5,yaw:0,fire:0,hit:0,hurt:0,charge:0,wave:0,delay:0,aim:-1,priorB:false,
     maxHp:8-c.difficulty,sparks:[],nextId:1,misses:0,kills:0,chain:0,combo:0,best:0,shotsFired:0,shotsHit:0,ready:false,choice:false};
+  if(c.rules?.secret==='on')s.secret=freshUnder();
   startWave(s,c);
   s.aim=target(s,c)?.id??-1;
   return s;
@@ -69,7 +71,7 @@ function aimFits(s,c,f,d,angle){
   const radius=f.kind==='guard'?.66:.43;
   const assist=c.trait==='steady'?.09:.055;
   const spread=s.weapon===2?.22:s.weapon===3?-.018:0;
-  return (s.weapon!==2||d<=6.5)&&angle<=atan2(radius,d)+assist+spread&&clear(s,f);
+  return (s.weapon!==2||d<=6.5)&&angle<=atan2(radius,d)+assist+spread&&clear(s,f,c);
 }
 function target(s,c){
   let candidate,best=Infinity;
@@ -144,6 +146,12 @@ export function step(s,u,c){
   s.sparks=s.sparks.filter(p=>++p.age<25);
   for(const name of ['inv','hurt','wave','hit','fire','delay','shift'])if(s[name])s[name]--;
   if(s.chain&&!--s.chain)s.combo=0;
+  if(s.secret){
+    const ring=(...n)=>signal(s,...n);
+    if(descend(s,u,c,ring))return;
+    haunt(s,c,ring,(f,d)=>{const {weapon,shift}=s;impact(s,f,d);s.weapon=weapon;s.shift=shift});
+    s.foes=s.foes.filter(f=>f.hp);
+  }
   if(s.choice){
     if(!u.a&&!u.b)s.ready=true;
     if(s.ready&&!!u.a!==!!u.b){
@@ -222,6 +230,8 @@ function nearest(s){
   return closest;
 }
 export function solve(s,c,alternate=false){
+  const below=s.secret&&solveUnder(s,c,alternate);
+  if(below)return below;
   if(s.choice)return {x:0,y:0,a:s.ready&&!alternate,b:s.ready&&alternate};
   if(s.beacon){
     const angle=bearing(s,waypoint(s,s.beacon)),inside=distance(s,s.beacon)<1.2;
@@ -245,12 +255,14 @@ export function hud(s,c){
   if(s.status==='won'){
     const accuracy=s.shotsFired?Math.round(100*s.shotsHit/s.shotsFired):null;
     const rate=accuracy===null?'—':accuracy+(en?'%':' %');
-    return {gear,recap:(en?'Accuracy '+rate+' · Best streak ×':'Précision '+rate+' · Meilleure série ×')+s.best};
+    return {gear,recap:s.secret?(en?'Accuracy ':'Précision ')+rate+' · '+underRecap(s,c):(en?'Accuracy '+rate+' · Best streak ×':'Précision '+rate+' · Meilleure série ×')+s.best};
   }
   if(s.choice)return {gear,stat:en?'Track clear':'Voie libre',
     hint:!s.ready?(en?'Release A and B to choose.':'Relâche A et B pour choisir.'):
       (en?'A · Save the harbour   B · Save the lighthouse':'A · Sauver le port   B · Sauver le phare'),
     a:en?'Harbour':'Port',b:en?'Light':'Phare',bonus:en?'Last call':'Dernier appel'};
+  const found=s.secret?underHint(s,c):null;
+  if(found&&(under(s)||s.beacon))return {gear,stat:s.beacon?Math.ceil(distance(s,s.beacon))+' m':undefined,...Object.fromEntries(Object.entries(found).filter(([,v])=>v!==undefined))};
   if(s.beacon){
     const delta=bearing(s,waypoint(s,s.beacon));
     const hint=s.beacon.hold?(en?'Hold position':'Reste sur la balise'):
@@ -275,6 +287,6 @@ export function hud(s,c){
     s.tick<300?(en?'Turn with left/right · Hold A to fire':'Gauche et droite pour viser · Maintiens A'):
     (en?'Up/down to move · B to reload':'Avance ou recule · B recharge');
   return {gear,stat:(en?'HP ':'PV ')+s.health+' · '+s.ammo+'/'+s.reserve+' · '+(en?'Left ':'Reste ')+(s.left+s.foes.length),
-    hint,a:en?'Fire':'Tir',b:s.charge===3?(en?'Pulse':'Onde'):(en?'Reload':'Charger'),
+    hint:found?.hint??hint,a:en?'Fire':'Tir',b:s.charge===3?(en?'Pulse':'Onde'):(en?'Reload':'Charger'),
     bonus:(en?'Wave ':'Vague ')+(s.stage+1)+'/3'};
 }

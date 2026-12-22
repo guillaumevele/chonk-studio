@@ -12,26 +12,27 @@ export function scenarios(c){
   const paths=c.saga||c.alternate||c.id==='crossing'?[false,true]:[false];
   return paths.flatMap(peace=>c.stop?[{peace,seek:false},{peace,seek:true}]:[{peace}]);
 }
+const discovered={race:z=>z.visits>0,swim:z=>z.rung,soar:z=>z.visits>0,brawl:z=>z.gold,pulse:z=>z.visits>0,watch:z=>z.visits>0};
 export async function pilot(c,{record=false,peace=false,seek=peace}={}){
-  if(!ids.includes(c.id))throw Error('Moteur inconnu.');
+  if(!ids.includes(c.id))throw Error('Unknown game engine.');
   const m=await import('./'+c.id+'.js'),state=m.create(c),frames=[],times=[];
   const records=new Map(),storage={getItem:k=>records.get(k),setItem:(k,v)=>records.set(k,v)};
   function resume(){
     return progress({mode:'library',games:[c]},'test',msg=>{throw Error(msg)},storage).setup(0,m);
   }
   let live=resume(),changed=0,total=0,checkpoints=0;
-  if(state.stage!==0||state.status!=='playing')throw Error('Départ invalide');
+  if(state.stage!==0||state.status!=='playing')throw Error('Invalid start');
   for(;total<60*180&&state.status==='playing';total++){
     const u=m.solve(snapshot(state),c,peace,seek);
     const input=testFlight(c,state,peace,{x:u.x||0,y:u.y||0,a:!!u.a,b:!!u.b});
-    if(![-1,0,1].includes(input.x)||![-1,0,1].includes(input.y))throw Error('Entrée non numérique à la trame '+total);
+    if(![-1,0,1].includes(input.x)||![-1,0,1].includes(input.y))throw Error('Non-digital input at frame '+total);
     if(record)frames.push(input);
     if(state.mode==='setback')break;
     m.step(state,input,c);
     m.step(live.state,input,live.c);
     live.append(input);
     if(state.stage!==changed){
-      if(state.stage!==changed+1)throw Error('Évolution sautée.');
+      if(state.stage!==changed+1)throw Error('A stage was skipped.');
       if(state.stage<3){
         live.checkpoint();
         live=resume();
@@ -60,6 +61,16 @@ export async function pilot(c,{record=false,peace=false,seek=peace}={}){
   if(c.id==='soar'){
     result.loops=state.loops;
     result.won=result.won&&state.loops===(peace?3:0);
+  }
+  // On its main route the pilot must reach the secret. A secret nobody
+  // can find, or a hamlet nobody can finish, is a broken promise.
+  if(state.secret){
+    result.secret=discovered[c.id](state.secret)?'found':'left alone';
+    if(result.secret!=='found'&&!peace)result.won=false;
+  }
+  if(state.build){
+    result.built=state.build.sites.filter(q=>q.step===3).length;
+    result.won=result.won&&result.built===state.build.sites.length;
   }
   if(!result.won||!restored)result.diagnostic=m.hud(state,c);
   if(record)result.frames=frames;
@@ -109,10 +120,10 @@ async function compare(c,mission,pilots){
   const shortcuts=trials.filter(t=>t.won).map(t=>t.pattern);
   const wins=pilots.filter(r=>r.won),best=trials.reduce((a,b)=>a.stages.length>=b.stages.length?a:b);
   const advice=shortcuts.length?
-    'Rejouer '+shortcuts.join(', ')+'. Vérifier si cette victoire est voulue. Sinon, exiger un choix selon un signal visible et retester.':
-    !wins.length?'Revoir la première étape manquée par le pilote avant de régler la difficulté.':
-    best.stages.length?'Rejouer '+best.pattern+' et vérifier le choix demandé à l’étape '+best.stages.length+'.':
-    'Faire essayer la première étape sans aide pour vérifier que le geste attendu est compris.';
+    'Replay '+shortcuts.join(', ')+'. Check whether this win is intended. If not, require a choice based on a visible signal and test again.':
+    !wins.length?'Review the first stage the test driver missed before tuning the difficulty.':
+    best.stages.length?'Replay '+best.pattern+' and check the choice required at stage '+best.stages.length+'.':
+    'Have someone try the first stage without help, to check that the expected move is understood.';
   return {mission,id:c.id,trait:c.trait,tracked:effects[c.id]||[],pilotWins:wins.length,pilotAttempts:pilots.length,
     fastestPilotSteps:wins.length?Math.min(...wins.map(r=>r.steps)):null,shortcuts,advice,trials};
 }
@@ -127,8 +138,8 @@ export async function playtest(config,{challenge=false}={}){
   }
   const report={passed:runs.every(r=>r.won&&r.restored),runs};
   if(challenge)report.challenge={maxSteps:limit,hz:60,
-    protocol:'Une trame neutre puis commandes fixes. tapA et tapB pressent 6 trames sur 18. alternateAB ajoute B décalé de 9 trames à tapA. rightA maintient droite et A. Hors menus et compte à rebours.',
-    limits:'Toute fin gagnée compte. Le pilote vise des fins précises. effectFrames compte les trames actives après chaque pas pour les états suivis. Une clé absente vaut zéro parmi ces états. Ces essais ne mesurent ni le plaisir ni toutes les stratégies.',
+    protocol:'One neutral frame, then fixed controls. tapA and tapB press for 6 frames out of 18. alternateAB adds B to tapA, 9 frames later. rightA holds right and A. Menus and countdown excluded.',
+    limits:'Any winning ending counts. The test driver aims for specific endings. effectFrames counts the active frames after each step for the tracked states. A missing key means zero for these states. These trials measure neither fun nor every strategy.',
     cases};
   return report;
 }

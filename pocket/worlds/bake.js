@@ -16,7 +16,7 @@ export async function duelPlugin(config,dir){
     args:['--mute-audio','--disable-accelerated-2d-canvas','--use-angle=swiftshader','--enable-unsafe-swiftshader']};
   const bundle=await build({entryPoints:[join(dir,'sprites.js')],platform:'browser',format:'iife',globalName:'Frames',bundle:true,write:false,minify:true});
   const browser=await chromium.launch({...opts,channel:'chrome'}).catch(()=>chromium.launch(opts))
-    .catch(()=>{throw Error('Export pixel indisponible. Installer Chrome ou Chromium localement, ou choisir duelStyle "3d".')});
+    .catch(()=>{throw Error('Pixel export is unavailable. Install Chrome or Chromium locally, or choose duelStyle "3d".')});
   try{
     const page=await browser.newPage({serviceWorkers:'block'});
     await page.context().setOffline(true);

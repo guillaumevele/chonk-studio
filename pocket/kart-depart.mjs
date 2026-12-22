@@ -30,6 +30,14 @@ try{
      for(const fn of next.splice(0))fn(elapsed*1000/60);
     }while(frames>0);
    };
+   // Every tick runs, every frame is composed, but only the captured ones are rasterized:
+   // a software renderer takes about a second for each view of the circuit.
+   window.paint=false;
+   const gl=WebGL2RenderingContext.prototype;
+   for(const method of ['drawArrays','drawArraysInstanced','drawElements','drawElementsInstanced','clear']){
+    const draw=gl[method];
+    gl[method]=function(...args){if(window.paint)return draw.apply(this,args)};
+   }
    window.notes=[];
    const play=OscillatorNode.prototype.start;
    OscillatorNode.prototype.start=function(...args){
@@ -48,7 +56,11 @@ try{
     colors:[...document.querySelectorAll('#kartStart i')].map(e=>getComputedStyle(e).backgroundColor),
     frames:history.reduce((sum,[,n])=>sum+n,0),notes:[...notes],choice:Math.floor(history[0]?.[0]/40401)};
   });
-  const capture=name=>p.screenshot({path:join(dir,(coupe?'coupe':'kart')+'-'+name+'.png')});
+  const capture=async name=>{
+   // No time passes here: the same instant is composed again, this time with its pixels.
+   await p.evaluate(()=>{window.paint=true;window.advance(0);window.paint=false});
+   await p.screenshot({path:join(dir,(coupe?'coupe':'kart')+'-'+name+'.png')});
+  };
   const checkGeometry=async()=>{
    const overlaps=await p.evaluate(()=>{
     const rect=id=>document.getElementById(id).getBoundingClientRect();

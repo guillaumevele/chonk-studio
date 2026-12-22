@@ -1,3 +1,4 @@
+import {pitHud,freshPit} from './worlds/pit.js';
 import assert from 'node:assert/strict';
 import {readFileSync,mkdtempSync} from 'node:fs';
 import {resolve,join} from 'node:path';
@@ -8,6 +9,8 @@ import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {compile,adventures} from './worlds/catalog.js';
 import {compose} from './worlds/compose.js';
 import {saveKey} from './worlds/render.js';
+import {normalize} from './worlds/author.js';
+import * as rpg from './worlds/rpg.js';
 const ids=[...Object.keys(adventures),'crossing'];
 const sample=JSON.parse(readFileSync('worlds/sky-run.json','utf8'));
 const same={mode:'studio',games:ids,projectId:'two-languages'};
@@ -20,6 +23,34 @@ for(const [i,g] of en.games.entries()){
  for(const key of ['title','place','story','ending','chapters','gear',...(orig.alternate?['alternate']:[])]){
   assert.notDeepEqual(g[key],orig[key],g.id+' '+key);
   assert(!/\{(hero|companion)\}/.test(String(g[key])));
+ }
+}
+// Play each episode to both endings and read every line a player can see.
+const french=/[àâçèéêëîïôùûœ«»]|\b(?:le|la|les|des|une|est|avec|pour|dans|sur|vous|ton|dégâts|élan|PV)\b/i;
+const words=(v,out=[])=>{
+ if(typeof v==='string')out.push(v.replace(/Kéo|Zélie|Véra/g,'')); // A name in both versions.
+ else if(v&&typeof v==='object')for(const x of Object.values(v))words(x,out);
+ return out;
+};
+for(const biome of ['harbor','grove','summit']){
+ const [source,local]=[undefined,'en'].map(lang=>compile(normalize({mode:'rpg',biome,lang})).games[0]);
+ assert.equal(local.gear.length,source.gear.length);assert(local.gear.every((g,i)=>g!==source.gear[i]),`${biome} : tenues restées en français`);
+ assert.equal(local.lang,'en');
+ assert.deepEqual(words({story:local.story,chapters:local.chapters,saga:local.saga}).filter(t=>french.test(t)),[],biome);
+ assert(french.test(source.story)&&source.story!==local.story);
+ for(const peace of [false,true]){
+  const run=c=>{
+   const s=rpg.create(c),seen=new Set();
+   for(let i=0;i<60*600&&s.status==='playing';i++){
+    rpg.step(s,rpg.solve(s,c,peace),c);
+    for(const t of words([rpg.hud(s,c),s.duel,s.reply,s.gain,s.toast,s.fin]))seen.add(t);
+   }
+   assert.equal(s.status,'won',biome+' '+peace);
+   return {time:s.time,seen:[...seen]};
+  };
+  const a=run(source),b=run(local);
+  assert.equal(a.time,b.time);
+  assert.deepEqual(b.seen.filter(t=>french.test(t)),[],biome+' '+peace);
  }
 }
 const client=new Client({name:'pocket-language-test',version:'1'});
@@ -42,6 +73,13 @@ try{
  for(const page of [result.gift,result.page,...result.cartridges.map(c=>c.page)])assert.equal(game(page).lang,'en');
  assert(text(result.gift).includes('id="present" lang="fr"'));
  assert(!text(result.project).includes('Pour toi.'));
+ const own=await call('world_export',{draft,gift:{to:'Lou'}});
+ assert(text(own.gift).includes('id="present" lang="en"'));
+ const episode=await call('world_create',{project:{mode:'rpg',biome:'harbor',lang:'en'}});
+ const saga=await call('world_export',{draft:episode.draft});
+ assert(saga.report.passed);assert.equal(game(saga.page).lang,'en');
+ for(const job of [0,1,2]){const s={pit:{...freshPit(),job}},en=pitHud(s,true),fr=pitHud(s,false);
+  assert.notEqual(en.hint,fr.hint);assert.notEqual(en.stat,fr.stat);assert.doesNotMatch(JSON.stringify(en),/[\u00c0-\u017f]/)}
  console.log('EN/FR templates',ids.length,'MCP export 2 games, split, author text, independent French card OK');
 }finally{await client.close()}
 if(process.argv.includes('--browser')){

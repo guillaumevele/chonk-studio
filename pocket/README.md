@@ -1,6 +1,6 @@
 # Pocket Studio
 
-[Create a cartridge](https://guillaumevele.github.io/chonk-studio/pocket/#village) · [Play the campaign](https://guillaumevele.github.io/chonk-studio/pocket/ville.html) · [Play on Pocket 01](https://guillaumevele.github.io/chonk-studio/pocket/stick.html)
+[Create a cartridge](https://guillaumevele.github.io/chonk-studio/pocket/?lang=en#village) · [Play the campaign, in French](https://guillaumevele.github.io/chonk-studio/pocket/ville.html) · [Play on Pocket 01](https://guillaumevele.github.io/chonk-studio/pocket/reef-en.html)
 
 Build a small game in your browser or connect an MCP client for longer stories. Open the local workshop with `npm ci` and `npm run studio:offline`, then open `Pocket-Studio.html` in your browser. The links above point to the published edition, which may have different features.
 
@@ -40,9 +40,9 @@ In the workshop, open **My games** and choose **Customize Pocket Six**. Pick at 
 
 The selector at the top changes the editor and gift card language. The **Game** selector beside **Your cartridge** changes the game controls and built-in story. Your own writing stays as you wrote it.
 
-For the 11 workshop games, set `project.lang` to `en` or `fr` (default) in `world_create`. This works with `studio`, `library` and `campaign`. To release both versions, reuse the project ID and supply translated copies of any custom lines. Keep legacy RPG stories in their original language unless you adapt them yourself. The MCP gift card has its own setting, `gift.lang`.
+For the 11 workshop games, set `project.lang` to `en` or `fr` (default) in `world_create`. This works with `studio`, `library` and `campaign`. To release both versions, reuse the project ID and supply translated copies of any custom lines. The three built-in RPG episodes also exist in both languages, including dialogue and duels: set `lang` when you create one. The gift card follows the project language unless you set `gift.lang`.
 
-**Make a collection.** Save at least two distinct courses in the same game language. Open **My games → Arrange collection**, pick two to seven courses, name the collection and set the order. Share the HTML. Keep the JSON to reopen it in the workshop or with `world_create`. You can still export the most recent courses in one click. To try it with an existing collection, open `web/six.json` from the kit and reorder the six games.
+**Make a collection.** Save at least two distinct courses in the same game language. Open **My games → Arrange collection**, pick two to seven courses, name the collection and set the order. Share the HTML. Keep the JSON to reopen it in the workshop or with `world_create`. You can still export the most recent courses in one click. To start from a finished collection, choose **Customize Pocket Six** and reorder the six games.
 
 **Hide a surprise.** Add a note and choose **After the first milestone** in the workshop, or pass `"reveal": "first_goal"` inside `gift` when calling `world_export`. The default shows the note immediately. Players can read a delayed note early or revisit it on pause. The gift HTML and printed card contain the full text. The project JSON and game saves omit it.
 
@@ -58,9 +58,54 @@ In **Zombies**, combine horde speed, weapon and location. Set `arsenal` to `clas
 - **[Aurora Queen](https://guillaumevele.github.io/chonk-studio/pocket/aurora.html)**. Hold **B** to absorb enemy shots, then release for a counterattack. `rules.volley` changes the queen’s firing pattern.
 - **[Race the cup](https://guillaumevele.github.io/chonk-studio/pocket/cup.html)**. Pick a vehicle, collect an item and look back before using it.
 
+## Hide a secret, rebuild a hamlet
+
+Two rules add a place that wasn’t there before. Both are off unless the project asks for them, so an older JSON gets neither. One thing did change for every hamlet: the vegetable garden now has its own fenced plot, away from the main path. A village you had left halfway starts again, and its victories stay. In the workshop, a new cartridge starts with them on. Look for **Secret** and **Building**.
+
+`"secret": "on"` works in six games. Each one gives a clue, a way in, something to take back with you and a different last act. You can win without finding it. An ending shouldn’t mention it either, since some players will drive straight past.
+
+| Game | How you get in | What you leave with | The last act |
+| --- | --- | --- | --- |
+| `race` | Drive over the glowing plate on the left | A shortcut through the cellar, a burst of speed and a shield if your hands are empty | Things roll across the road and the cellar pillars start to swing |
+| `swim` | Turn the wheel on the sea bed, then ring the bell inside the ferry | A whale to follow, and air that lasts longer | Night falls and jellyfish drift across the way out |
+| `soar` | Fly into the singing cave before the lighthouse | With three of the four bells awake, an open lane between the lanterns | Dusk, with wish lanterns rising from the sea |
+| `brawl` | Punch through the boarded door in the third street, then follow the drums | Golden gloves that hit harder, and full health | A blackout, with lanterns falling on everyone |
+| `pulse` | Break the ice comet behind the guard | A second gun if you catch at least 8 of the 15 shards | The queen raises a solar wind that pushes you sideways |
+| `watch` | Stand on the grate between two waves and hold B | Full health, and tram 13 on your side once it’s running | Fog. The tram sweeps the rails |
+
+`"build": "on"` belongs to `village`. Pick up wood and stone, find three pages of a notebook and raise three buildings, each in three steps. One is the ruined mill. On the two empty lots you choose a well or a henhouse, then a bandstand or a treehouse. The mill bakes bread for the neighbours. The well doubles every harvest. The henhouse leaves a carrot and a flower each morning. The bandstand makes gifts count for more. The treehouse doubles what you find. You can still hold the party with the lots empty.
+
+Send this to `world_create`. It holds a flight with a cave in it, a hamlet to rebuild and a side-on rescue.
+
+```json
+{
+  "project": {
+    "mode": "studio",
+    "lang": "en",
+    "name": "The Long Weekend",
+    "games": [
+      {
+        "id": "soar",
+        "title": "The Missing Page",
+        "hero": "Nina",
+        "rules": { "wind": 1, "secret": "on" },
+        "ending": "The harbour pianist opens the parcel. It’s the page she lost last spring. She plays it before she’s even sat down.",
+        "alternate": "The parcel lands on the ferry deck. By the time the boat reaches the island, the whole crew can hum it."
+      },
+      { "id": "village", "rules": { "build": "on", "climate": 2 } },
+      "fog"
+    ]
+  }
+}
+```
+
+- The only accepted value is `"on"`. Leave the rule out to turn it off. In an existing draft, use `world_revise` with `clearRules: ["secret"]` or `clearRules: ["build"]`.
+- `secret` belongs to the classic dive. The server refuses it next to `"rescue": "expedition"` and says why.
+- To add one to a game you already have, call `world_revise` with the draft, the mission number and `remix: {"rules": {"secret": "on"}}`. The other rules stay.
+
 ## What can I make?
 
-- **Quick start** lets you name a game and play it on the virtual console.
+- **Quick start** (`npm run quick`) lets you name a game and play it on the virtual console.
 - **Workshop** lets you tune the rules, characters and endings. Try a different course seed or create a collection. In [Pocket Six](https://guillaumevele.github.io/chonk-studio/pocket/six.html), each game has its own design. Choose any of the eleven faceplates in Settings or select **Auto** to match the current game.
 - **MCP** lets a connected agent turn a brief into a project using the available game types and rules. Ask it to list the supported mechanics first, tell you which requests do not fit, test the routes and return the HTML and editable project. The server runs locally. Your choice of agent determines which services see your brief.
 
@@ -130,7 +175,7 @@ With an MCP agent, call `world_export` with your draft ID and an optional `gift`
 }
 ```
 
-The response adds a `gift` path to `cadeau.html` alongside the ordinary files. It contains the whole project as a playable game, even with `split` enabled. The card language can be `fr` (default) or `en`. Only `to` is required. Names support up to 32 UTF-16 units and the note up to 180, as in the editor. Spaces and line breaks are condensed. When using an agent, its provider may see the message. Use the offline workshop to keep it on your device.
+The response adds a `gift` path to `cadeau.html` alongside the ordinary files. It contains the whole project as a playable game, even with `split` enabled. The card follows the project language. Set `gift.lang` to `fr` or `en` to choose another. Only `to` is required. Names support up to 32 UTF-16 units and the note up to 180, as in the editor. Spaces and line breaks are condensed. When using an agent, its provider may see the message. Use the offline workshop to keep it on your device.
 
 For a complete example, create an empty folder called `demo` then run `node cadeau-vol.mjs demo`. This asks the local server to create, test and export the flight story with its two endings. Open the HTML with a WebGL 2 browser. You can also import the JSON into the workshop, rewrite the endings and make another gift.
 
@@ -163,11 +208,34 @@ Try asking your agent to build a coastal relay. Give the diver a reason to make 
 | --- | --- | --- | --- | --- |
 | village | climate | Sunny | Mixed | Rain and double harvest |
 | race | turbo | Short | Standard | Extended |
-| race | circuit | Citrus Coast | Pine Pass | Neon Bay |
-| swim | current | Gentle | Regular | Strong |
+| race | circuit | Tangerine Coast | Pine Pass | Neon Bay |
+| swim | current | Gentle | Changing | Strong |
 | brawl | supplies | 1 health | 2 health | 3 health |
 | watch | horde | Slow | Mixed | Fast |
 | pulse | volley | Vertical | Alternating | Fan |
+| soar | wind | Breeze | Trade winds | Gusts |
+
+Some rules take a word instead of a level. `race` also accepts `"pit": "crew"`, three jobs to do by hand before the lights. `world_catalog` lists the rules of every game.
+
+## What the server checks before it writes a file
+
+`world_export` runs two checks. If either one fails, no file is written.
+
+**It plays the game.** A pilot uses the same buttons as a player and has to reach every ending, with the save reloaded at two checkpoints on the way. On its main route it must find the secret. On the other route it doesn’t go looking and still has to win. In a hamlet with a building site, all three buildings have to be finished. You can run this part alone with `world_playtest`. Each run then carries `"secret": "found"` or `"left alone"`, or the number of buildings in `built`.
+
+**It looks for anything floating.** For the seven games drawn from the side (`fog`, `fold`, `reef`, `beat`, `moon`, `echo` and `tide`), [stage-check.js](worlds/stage-check.js) builds the 3D scene without a browser and follows the main route. Under each character it looks for a surface, unless the pose is a flight, a leap or a swim. Each solid prop placed by the scenery kit has to touch something when the scene opens, unless the code marks it as airborne. Very thin ones and those outside the frame are skipped, and so are paper lanterns and other glowing shapes. If a character floats, the error gives its name and the moment it happens. For a prop, it gives the position.
+
+Other games are listed with `checked: false`. That means nobody looked, so open `world_preview` and see for yourself. The result goes into `report.staging` and `rapport.json`. Here is what the example above returns. `looks` counts the poses checked, `props` the solid objects in the scene.
+
+```json
+{
+  "staging": [
+    { "mission": 1, "id": "soar", "checked": false, "reason": "Seen from above or behind: this check covers side-on worlds." },
+    { "mission": 2, "id": "village", "checked": false, "reason": "Seen from above or behind: this check covers side-on worlds." },
+    { "mission": 3, "id": "fog", "checked": true, "passed": true, "looks": 86, "props": 175, "loose": [], "floating": [] }
+  ]
+}
+```
 
 ## The Fourth Note
 
@@ -203,6 +271,11 @@ The first command pauses after one batch with exit code 2. Use the printed job I
 
 - `npm test` includes the server checks for gifts and ordinary exports. `npm run test:gift` exercises both examples offline in a local Chrome installation. It also checks A6 print layout, project round trips, keyboard and touch, French and English controls and the first kart pickup. The suite creates fresh folders under `../livraison` and `../preuves`. The full editor suite includes these browser checks.
 
+- `npm test` also covers the secrets, the building site, the English text and the floating props. Run any of them on its own from this folder.
+  - `node secret-test.mjs` races through the cellar on all three tracks. `node secrets-test.mjs` does the same job for the five other secrets.
+  - `node hamlet-test.mjs` finishes villages with and without the building site.
+  - `node english-test.mjs` plays each game in English, then plays it badly to bring up the warnings and defeats. It lists every line that still contains accents or common French words. The RPG episodes have their own check in `node languages-test.mjs`. Neither one judges the writing.
+  - `node grounding-test.mjs` runs the floating check on several seeds and characters. Add a game such as `fog` to test only that one, or `--all` to try all seven characters.
 - `npm run test:flight` checks acrobatic flight and the score and replay rules. `node podium-test.mjs --browser` checks the challenge panel. To exercise the exported files, run `node cadeau-test.mjs --browser demo1` then `node defis-visite.mjs ../livraison/demo1 ../proof-demo1` with a fresh name and Chrome installed.
 - `npm test` exercises both endings, input interruptions, collisions, interiors and previous saves.
 - `npm run test:studio` builds the offline workshop and checks Chrome imports, mobile layouts and exported games. Use a clean folder for generated outputs. This test needs Google Chrome.

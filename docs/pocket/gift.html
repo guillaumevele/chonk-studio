@@ -4,6 +4,19 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Pocket Studio · Game postcard</title>
+<!-- share -->
+<meta name="description" content="Put someone behind the wheel. Enter a name, print the postcard and save their race project.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pocket Studio">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Pocket Studio · Game postcard">
+<meta property="og:description" content="Put someone behind the wheel. Enter a name, print the postcard and save their race project.">
+<meta property="og:url" content="https://guillaumevele.github.io/chonk-studio/pocket/gift.html">
+<meta property="og:image" content="https://guillaumevele.github.io/chonk-studio/pocket/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
 <style>
 *{box-sizing:border-box}
 :root{--ink:#172e3b;--line:#d3d5cb;--paper:#f6f6ef;color:var(--ink);background:var(--paper);font:16px/1.45 system-ui,sans-serif}
@@ -95,7 +108,7 @@ figcaption{margin-top:26px;font-size:14px;color:#415969;text-align:center}
 <h1 data-en="A postcard for your game" data-fr="Une carte pour ton jeu"></h1>
 <p data-en="Put someone behind the wheel of their own race. The name and title go into both the card and the game project. Your note stays on the card." data-fr="Offre à quelqu’un sa propre course. Le prénom et le titre passent de la carte au projet de jeu. Ton petit mot reste sur la carte."></p>
 <label><span data-en="Driver’s first name" data-fr="Prénom du pilote"></span><input id="name" maxlength="14" value="Lou" autocomplete="off" required></label>
-<label><span data-en="Game title" data-fr="Titre du jeu"></span><input id="title" maxlength="32" value="Le Grand Prix de Lou" autocomplete="off" required></label>
+<label><span data-en="Game title" data-fr="Titre du jeu"></span><input id="title" maxlength="32" value="Lou’s Grand Prix" autocomplete="off" required></label>
 <label><span data-en="Your note" data-fr="Ton message"></span><textarea id="message" rows="2" maxlength="54" autocomplete="off"></textarea></label>
 <fieldset>
 <legend data-en="Time of day" data-fr="Lumière"></legend>
@@ -106,11 +119,11 @@ figcaption{margin-top:26px;font-size:14px;color:#415969;text-align:center}
 <button id="prepare" data-en="Save my race project (.json)" data-fr="Télécharger ma course (.json)"></button>
 <button id="print" data-en="Print or save as PDF" data-fr="Imprimer ou enregistrer en PDF"></button>
 <small id="result" role="status"></small>
-<small><a href="https://guillaumevele.github.io/chonk-studio/pocket/#race" target="_blank" rel="noopener noreferrer" data-en="Open the workshop" data-fr="Ouvrir l’atelier"></a> · <span data-en="Mes cartouches → Ouvrir un projet JSON → Exporter le jeu. Give them the HTML file and the postcard." data-fr="Mes cartouches → Ouvrir un projet JSON → Exporter le jeu. Offre le fichier HTML avec la carte."></span></small>
+<small><a href="https://guillaumevele.github.io/chonk-studio/pocket/?lang=en#race" id="workshop" target="_blank" rel="noopener noreferrer" data-en="Open the workshop" data-fr="Ouvrir l’atelier"></a> · <span data-en="My games → Open a JSON project → Export game. Give them the HTML file and the postcard." data-fr="Mes cartouches → Ouvrir un projet JSON → Exporter le jeu. Offre le fichier HTML avec la carte."></span></small>
 </aside>
 </main>
-<footer><strong data-en="Original sample · Le Grand Prix de Lou" data-fr="Exemple original · Le Grand Prix de Lou"></strong>
-<nav><a href="lou.html" data-en="Play in French" data-fr="Jouer"></a><a href="lou.html" download="lou.html" data-en="Save game (.html)" data-fr="Jeu hors ligne (.html)"></a><a href="lou.json" download="lou.json" data-en="Lou’s project (.json)" data-fr="Projet de Lou (.json)"></a></nav></footer>
+<footer><strong data-en="Original sample · Lou’s Grand Prix" data-fr="Exemple original · Le Grand Prix de Lou"></strong>
+<nav><a href="lou-en.html" data-sample=".html" data-en="Play" data-fr="Jouer"></a><a href="lou-en.html" data-sample=".html" download="lou-en.html" data-en="Save game (.html)" data-fr="Jeu hors ligne (.html)"></a><a href="lou-en.json" data-sample=".json" download="lou-en.json" data-en="Lou’s project (.json)" data-fr="Projet de Lou (.json)"></a></nav></footer>
 <script>
 const byId=id=>document.getElementById(id);
 const notes={en:'You drew the track. Now take the wheel.',fr:'Tu as dessiné le circuit. À toi de prendre le volant.'};
@@ -118,13 +131,19 @@ const themes={day:['#6acfd2','#ffe4a0','#22adb6','#0b6788'],sunset:['#ec756e','#
 let lang=new URLSearchParams(location.search).get('lang')==='fr'?'fr':'en';
 let personalised=false;
 let titleEdited=false;
-const sample={"rules":{"turbo":3},"id":"race","title":"Le Grand Prix de Lou","hero":"Lou","color":"#ed3c29","story":"Chaque été, tu dessines un circuit au dos des cartes de Mina. Cette année, elle a construit le tien. Trois tours pour monter sur le podium.","ending":"Mina te tend une carte postale vierge. Au dos, elle a déjà dessiné le premier virage du circuit de l’été prochain.","alternate":"À l’arrivée, Mina déplie une vieille carte. C’est ton tout premier dessin. Elle a gardé jusqu’à la tache de glace au citron.","seed":713,"difficulty":1};
+const sample={"rules":{"turbo":3,"pit":"crew","secret":"on"},"id":"race","color":"#ed3c29","seed":713,"difficulty":1};
+const stories={
+en:{"story":"Every summer you draw a racetrack on the backs of Mina’s postcards. This year, she built yours. Three laps to reach the podium.","ending":"Mina hands you a blank postcard. On the back, she has already drawn the first bend of next summer’s track.","alternate":"At the finish line, Mina unfolds an old postcard. It’s your very first drawing. She kept it all, even the lemon ice cream stain."},
+fr:{"story":"Chaque été, tu dessines un circuit au dos des cartes de Mina. Cette année, elle a construit le tien. Trois tours pour monter sur le podium.","ending":"Mina te tend une carte postale vierge. Au dos, elle a déjà dessiné le premier virage du circuit de l’été prochain.","alternate":"À l’arrivée, Mina déplie une vieille carte. C’est ton tout premier dessin. Elle a gardé jusqu’à la tache de glace au citron."}
+};
 if(location.protocol==='file:')document.querySelectorAll('a[download]').forEach(a=>a.hidden=true);
 byId('title').oninput=()=>titleEdited=!!byId('title').value.trim();
-byId('name').oninput=()=>{
+function suggestTitle(){
  const driver=byId('name').value.trim();
- if(!titleEdited)byId('title').value=driver?'Le Grand Prix d'+(/^[aeiouyàâäéèêëîïôöùûü]/i.test(driver)?'’':'e ')+driver:'';
-};
+ if(titleEdited)return;
+ byId('title').value=!driver?'':lang==='en'?driver+'’s Grand Prix':'Le Grand Prix d'+(/^[aeiouyàâäéèêëîïôöùûü]/i.test(driver)?'’':'e ')+driver;
+}
+byId('name').oninput=suggestTitle;
 byId('prepare').onclick=()=>{
  const title=byId('title').value.trim(),hero=byId('name').value.trim();
  for(const field of [byId('name'),byId('title')]){
@@ -133,7 +152,7 @@ byId('prepare').onclick=()=>{
   if(!field.reportValidity())return;
  }
  const projectId=crypto.randomUUID?.()||'race-'+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
- const project={mode:'library',name:title,projectId,missions:[{...sample,title,hero}]};
+ const project={lang,mode:'library',name:title,projectId,missions:[{...sample,...stories[lang],title,hero}]};
  const url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='pocket-race.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -162,6 +181,12 @@ function translate(){
  byId('lang').textContent=lang==='fr'?'English':'Français';
  byId('lang').lang=lang==='fr'?'en':'fr';
  if(!personalised)byId('message').value=notes[lang];
+ suggestTitle();
+ byId('workshop').href='https://guillaumevele.github.io/chonk-studio/pocket/?lang='+lang+'#race';
+ document.querySelectorAll('[data-sample]').forEach(a=>{
+  a.href=(lang==='fr'?'lou':'lou-en')+a.dataset.sample;
+  if(a.download)a.download=a.getAttribute('href');
+ });
  refresh();
 }
 byId('lang').onclick=()=>{lang=lang==='fr'?'en':'fr';translate()};

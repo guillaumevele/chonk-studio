@@ -7,9 +7,9 @@ import {canonical,compile} from './catalog.js';
 import {testFlight} from './aerobatics.js';
 import {variants,pilot,scenarios} from './prove.js';
 export const options={
-  job:z.string().uuid().optional().describe('Reprise d’une passe locale. Utiliser uniquement cet identifiant.'),
-  batch:z.number().int().min(1).max(4).optional().describe('Chapitres par appel. Deux par défaut.'),
-  passes:z.number().int().min(1).max(8).optional().describe('Doses de perturbation ou variantes. Trois par défaut.')
+  job:z.string().uuid().optional().describe('Resume a local batch. Send this identifier only.'),
+  batch:z.number().int().min(1).max(4).optional().describe('Chapters per call. Two by default.'),
+  passes:z.number().int().min(1).max(8).optional().describe('Disturbance levels or variants. Three by default.')
 };
 function atomic(file,data){
  const tmp=file+'.'+randomUUID();
@@ -60,11 +60,11 @@ const engine=digest(readdirSync(new URL('.',import.meta.url),{withFileTypes:true
  .filter(f=>f.isFile()&&f.name.endsWith('.js')).map(f=>f.name).sort()
  .map(name=>[name,digest(read(new URL(encodeURIComponent(name),import.meta.url),'utf8'))]));
 function invalid(reason){
- throw Error(reason+'. Restaurer les fichiers du lot ou vérifier original.json et le renvoyer à world_create pour lancer un nouveau lot.');
+ throw Error(reason+'. Restore the batch files, or check original.json and send it to world_create to start a new batch.');
 }
 function load(file){
  try{return JSON.parse(read(file,'utf8'))}
- catch{invalid('Fichier absent ou illisible : '+file)}
+ catch{invalid('File missing or unreadable: '+file)}
 }
 function manifest(job,optimize,batch,passes,original){
  const settings={format:4,job,engine,optimize,batch,passes,original};
@@ -95,7 +95,7 @@ function validateRoutes(run,config,i,samples){
 // Always derive variants from the current recipe, never from a saved change.
 async function measureChapter(project,config,i,samples,passes,optimize){
  const c=config.games[i],before=await inspect(config,i,samples);
- if(!before.passed)throw Error('Échec du parcours initial '+(i+1)+' '+JSON.stringify(before.reason));
+ if(!before.passed)throw Error('The initial run failed: '+(i+1)+' '+JSON.stringify(before.reason));
  let best=before;
  const attempts=[];
  if(optimize)for(let k=1;k<=passes&&best.wins<before.attempts;k++){
@@ -120,20 +120,20 @@ export async function pipeline(root,source,{optimize,job,resume,batch=2,passes=3
   atomic(state,manifest(job,optimize,batch,passes,original));
  }
  const saved=load(state);
- if(![3,4].includes(saved?.format))invalid('Format de reprise inconnu');
- if(saved.optimize!==optimize)throw Error('Reprendre ce lot avec '+(saved.optimize?'world_optimize':'world_produce')+' et job uniquement.');
- if(!isDeepStrictEqual(load(recipe),saved.original))invalid('Recette incohérente');
+ if(![3,4].includes(saved?.format))invalid('Unknown batch format');
+ if(saved.optimize!==optimize)throw Error('Resume this batch with '+(saved.optimize?'world_optimize':'world_produce')+' and job only.');
+ if(!isDeepStrictEqual(load(recipe),saved.original))invalid('The recipe does not match');
  const expected=manifest(job,optimize,saved.batch,saved.passes,saved.original);
  const legacy=saved.format===3;
  if(legacy){
   // v3 reports had no binding to the recipe. Preserve them and recompute by batch.
-  if(!isDeepStrictEqual(saved,{format:3,optimize,batch:saved.batch,passes:saved.passes,original:saved.original}))invalid('Format historique incohérent');
+  if(!isDeepStrictEqual(saved,{format:3,optimize,batch:saved.batch,passes:saved.passes,original:saved.original}))invalid('The older format does not match');
   dir=join(dir,'reprise-v4');
   const migration=join(dir,'travail.json');
   mkdirSync(dir,{recursive:true});
   if(!existsSync(migration))atomic(migration,expected);
-  if(!isDeepStrictEqual(load(migration),expected))invalid('Migration différente du lot historique');
- }else if(!isDeepStrictEqual(saved,expected))invalid('Lot, paramètres ou version du moteur différents');
+  if(!isDeepStrictEqual(load(migration),expected))invalid('The migration differs from the older batch');
+ }else if(!isDeepStrictEqual(saved,expected))invalid('The batch, its parameters or the engine version differ');
  batch=options.batch.unwrap().parse(saved.batch);passes=options.passes.unwrap().parse(saved.passes);
  let p=canonical(saved.original);
  const total=compile(p).games.length;
@@ -145,15 +145,15 @@ export async function pipeline(root,source,{optimize,job,resume,batch=2,passes=3
    const config=compile(p),c=config.games[i],samples=optimize?4:passes;
    if(existsSync(file)){
      const {seal,...body}=load(file)??{};
-     if(seal!==digest([previous,body]))invalid('Rapport périmé ou altéré au chapitre '+(i+1));
+     if(seal!==digest([previous,body]))invalid('Report outdated or altered at chapter '+(i+1));
      if(!Array.isArray(body.attempts)||body.before?.change!==undefined||body.before?.seed!==c.seed)
-       invalid('Paramètres de départ incohérents au chapitre '+(i+1));
+       invalid('Starting parameters do not match at chapter '+(i+1));
      // Replay only chapters with a variant search. Verify the whole search,
      // including rejected attempts, stopping condition and selected index.
      if(body.attempts.length||body.selected!==-1||(optimize&&body.before.wins<body.before.attempts)){
        const measured=await measureChapter(p,config,i,samples,passes,optimize);
        if(!isDeepStrictEqual(body,JSON.parse(JSON.stringify(measured))))
-         invalid('Variantes non reproductibles au chapitre '+(i+1));
+         invalid('Variants cannot be reproduced at chapter '+(i+1));
      }
      report={...body,seal};
    }
@@ -167,14 +167,14 @@ export async function pipeline(root,source,{optimize,job,resume,batch=2,passes=3
    if(report.chapter!==i+1||report.id!==c.id||report.title!==c.title||
       !validateRoutes(report.before,config,i,samples)||
       (best!==report.before&&!validateRoutes(best,config,i,samples))||
-      (report.selected!==-1&&(!optimize||!improves(best,report.before))))invalid('Rapport incohérent au chapitre '+(i+1));
+      (report.selected!==-1&&(!optimize||!improves(best,report.before))))invalid('The report does not match at chapter '+(i+1));
    previous=report.seal;
    if(best.change){candidate(p,i,best.change);revised++}
    stable+=best.wins;probes+=best.attempts;initial+=report.before.wins;done++;
  }
  const complete=done===total;
  const receipt={job,dir,done:complete,chapters:done,total,revised,initial,stable,probes,
-   ...(legacy?{migratedFrom:3,notice:'Rapports v3 préservés. Recalcul séparé par lots avec le même identifiant.'}:{})};
+   ...(legacy?{migratedFrom:3,notice:'v3 reports kept. Recalculated separately in batches under the same identifier.'}:{})};
  atomic(join(dir,'bilan.json'),receipt);
  if(complete){
   compile(p);atomic(join(dir,'version.json'),p);

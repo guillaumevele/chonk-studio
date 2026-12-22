@@ -1,5 +1,6 @@
 // One coloured mesh per character. Each rigid part owns a contiguous vertex range.
 // Authored in local metres, +Z forward. World movement belongs to the cartridge.
+import {eased,softBox,softRod} from './soft.js'
 import * as T from 'three'
 
 const navy=0x17223f, coal=0x171629, blue=0x304875, milk=0xfff0ce, ice=0xe6fcff,
@@ -13,13 +14,13 @@ const unit={
   cap:spun([[0,-.50],[.39,-.49],[.46,-.34],[.5,-.05],[.48,.21],[.42,.37],[.28,.47],[0,.5]]),
   band:spun([[0,-.5],[.436,-.5],[.49,-.40],[.5,-.27],[.5,.27],[.49,.4],[.436,.50],[0,.5]]),
   coat:spun([[0,-.5],[.43,-.5],[.493,-.437],[.495,-.35],[.447,-.15],[.468,.14],[.46,.31],[.36,.45],[.19,.49],[0,.5]]),
-  block:new T.BoxGeometry().toNonIndexed(),
+  block:softBox(T).toNonIndexed(),
   soft:new T.SphereGeometry(.5,20,13).toNonIndexed(),
-  round:new T.SphereGeometry(.5,10,6).toNonIndexed(),
-  cone:new T.ConeGeometry(.5,1,8).toNonIndexed(),
-  disc:new T.CylinderGeometry(.5,.5,1,12).toNonIndexed(),
-  flare:new T.CylinderGeometry(.38,.5,1,10).toNonIndexed(),
-  rim:new T.TorusGeometry(.44,.06,5,16).toNonIndexed()
+  round:new T.SphereGeometry(.5,14,9).toNonIndexed(),
+  cone:new T.ConeGeometry(.5,1,18).toNonIndexed(),
+  disc:softRod(T,.5,.5,1,20).toNonIndexed(),
+  flare:softRod(T,.38,.5,1,20).toNonIndexed(),
+  rim:new T.TorusGeometry(.44,.06,10,32).toNonIndexed()
 }
 function sculpture(){
   const coords=[],colors=[],parts=[],smooth=[],matrix=new T.Matrix4(),e=new T.Euler(),v=new T.Vector3(),rgb=new T.Color()
@@ -31,10 +32,10 @@ function sculpture(){
   function shape(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
     matrix.makeRotationFromEuler(e.set(rx,ry,rz)).scale(v.set(w,h,d)).setPosition(x,y,z)
     rgb.set(c)
-    if(g!==unit.block&&g!==unit.cone) smooth.push({start:coords.length,geometry:g,normal:new T.Matrix3().getNormalMatrix(matrix)})
+    smooth.push({start:coords.length,geometry:g,normal:new T.Matrix3().getNormalMatrix(matrix)})
     const a=g.attributes.position
     for(let i=0;i<a.count;i++){
-      v.fromBufferAttribute(a,i).applyMatrix4(matrix)
+      eased(v.fromBufferAttribute(a,i),g,i,matrix).applyMatrix4(matrix)
       coords.push(v.x,v.y,v.z)
       colors.push(rgb.r,rgb.g,rgb.b)
     }
@@ -90,7 +91,8 @@ function outfit(kind,color,stage,medal,tailored){
   joint('torso',0,.63)
   if(bird){
     orb(color,0,.76,0,.74,.85,.67)
-    orb(milk,0,.75,.14,.56,.67,.47)
+    // Set forward and shallow: it leaves the body at a clean angle, never flush.
+    orb(milk,0,.745,.2,.53,.65,.39)
   }else{
     shell(coat,0,.787,0,.736,.70,.61)
     band(keeper?accent:navy,0,.502,0,.748,.073,.626)
@@ -307,10 +309,6 @@ function outfit(kind,color,stage,medal,tailored){
       }
       if(mech) for(const s of signs) for(let j=0;j<3;j++)
         orb(cocoa,s*(.175+j*.039),1.345+.022*(j%2),.342-j*.019,.022,.021,.015)
-      if(pilot){
-        box(milk,-.235,1.297,.291,.106,.039,.017,.24,-.685,.25)
-        box(orange,-.241,1.295,.298,.035,.04,.008,.24,-.685,.25)
-      }
     }
   }
 
@@ -459,8 +457,8 @@ export function animate(hero,stage,t){
   const {pose,speed,mood}=hero.userData
   const face=Object.hasOwn(expressions,mood)?expressions[mood]:expressions.idle
   const glad=mood==='glad', hurt=mood==='hurt', doubt=mood==='doubt', brave=mood==='brave', listen=mood==='listen'
-  const sit=pose==='sit', fly=pose==='fly', swim=pose==='swim', guard=pose==='guard'
-  const k=Math.min(1,Math.max(0,speed||0)), walking=!sit&&!fly&&!swim
+  const sit=pose==='sit', fly=pose==='fly', swim=pose==='swim', guard=pose==='guard', leap=pose==='leap'
+  const k=Math.min(1,Math.max(0,speed||0)), walking=!sit&&!fly&&!swim&&!leap
   const reach=hero.userData.reach||0,brace=hero.userData.brace||0
   const cycle=t*9.6, swing=Math.sin(cycle)*k*(1-reach), breath=Math.sin(t*2.7)
   const lift=walking?Math.abs(swing)*.048:0
@@ -484,13 +482,16 @@ export function animate(hero,stage,t){
     if(name.endsWith('Leg')){
       y=lift
       if(guard)rz=side*.19
-      rx=sit?-1.31:fly?.55+side*.22:swim?side*.47*Math.sin(cycle):side*swing*.72
+      rx=sit?-1.31:leap?(side>0?-.95:.7):fly?.55+side*.22:swim?side*.47*Math.sin(cycle):side*swing*.72
       if(walking&&!guard)rx+=side*(.21*reach+.18*brace)
     }else if(name.endsWith('Arm')){
       if(guard){
         rx=-1.42+side*.17+.042*breath
         ry=-side*.44
         rz=side*.16
+      }else if(leap){
+        rx=-.5-side*.25
+        rz=side*(1.75+.12*Math.sin(t*9))
       }else if(fly||swim){
         rz=side*((fly?1.19:1.55)+Math.sin(t*(fly?7:4))*.41)
         rx=swim?-.52+.47*Math.cos(t*4):-.16

@@ -1,0 +1,24 @@
+{
+  "lang": "fr",
+  "projectId": "carnet-meunier",
+  "name": "Le carnet du meunier",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": { "build": "on", "climate": 2 },
+      "id": "village",
+      "title": "Le carnet du meunier",
+      "place": "Moulin-Bas",
+      "hero": "Lou",
+      "companion": "Alba",
+      "gear": ["Chapeau", "Tablier", "Tournesol"],
+      "chapters": ["Première récolte", "Cadeaux aux voisins", "La fête du village"],
+      "story": "Le moulin est arrêté depuis la tempête. Ses plans sont éparpillés dans le hameau. Alba pense qu’à deux, on peut le relever avant la fête de ce soir.",
+      "ending": "Les ailes tournent pour la première fois depuis des années. Alba écrit une dernière page : bâti avec Lou.",
+      "alternate": "On danse sous les ailes qui tournent. Le carnet reste ouvert sur le banc, à une page blanche, pour l’an prochain.",
+      "finaleTitles": ["La dernière page", "Une page blanche"],
+      "seed": 521,
+      "difficulty": 2
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 // Origine au sol, proue vers -Z. Une géométrie peinte par ensemble mobile.
+import {eased,softBox,softRod} from './soft.js';
 export function motor(T,color,kart,hero){
   const car=new T.Group(),sides=[-1,1],pi=Math.PI,q=pi/2;
   const ink=0x17192b,tire=0x20202c,steel=0x68718b,milk=0xfff0cc,chrome=0xc6deec,
@@ -6,8 +7,8 @@ export function motor(T,color,kart,hero){
   const paint=new T.Color(color),low=paint.clone().lerp(new T.Color(ink),.58);
   const number=hero?7:2+paint.getHex()%5;
   const material=new T.MeshPhongMaterial({vertexColors:true,shininess:27,specular:0x28242b,side:T.DoubleSide});
-  const box=new T.BoxGeometry(),oval=new T.SphereGeometry(.5,14,9),
-    drum=new T.CylinderGeometry(.5,.5,1,20),loop=new T.TorusGeometry(.45,.05,6,24);
+  const box=softBox(T),oval=new T.SphereGeometry(.5,18,12),
+    drum=softRod(T,.5,.5,1,20),loop=new T.TorusGeometry(.45,.05,10,32);
   const matrix=new T.Matrix4(),e=new T.Euler(),v=new T.Vector3(),rgb=new T.Color();
   const normal=new T.Matrix3();
   let points=[],normals=[],colors=[],indices=[];
@@ -16,7 +17,7 @@ export function motor(T,color,kart,hero){
     normal.getNormalMatrix(matrix);rgb.set(col);
     const offset=points.length/3,attr=geo.attributes;
     for(let i=0;i<attr.position.count;i++){
-      v.fromBufferAttribute(attr.position,i).applyMatrix4(matrix);points.push(v.x,v.y,v.z);
+      eased(v.fromBufferAttribute(attr.position,i),geo,i,matrix).applyMatrix4(matrix);points.push(v.x,v.y,v.z);
       v.fromBufferAttribute(attr.normal,i).applyNormalMatrix(normal);normals.push(v.x,v.y,v.z);
       colors.push(rgb.r,rgb.g,rgb.b);
     }
@@ -117,11 +118,11 @@ export function motor(T,color,kart,hero){
       b(steel,k*.517,.31,-.92,.47,.088,.098);
       b(amber,k*.684,.31,-1.431,.22,.077,.11);
       b(red,k*.395,.51,1.36,.22,.101,.027);
-      b(ink,k*.39,.82,.955,.064,.75,.084);
-      b(paint,k*.79,1.19,.97,.072,.235,.47);
+      b(ink,k*.39,.72,.955,.064,.55,.084);
+      b(paint,k*.79,.99,.97,.072,.235,.47);
     }
-    b(paint,0,1.19,.97,1.56,.087,.41,-.14);
-    b(milk,0,1.17,1.166,1.53,.044,.026);
+    b(paint,0,.99,.97,1.56,.087,.41,-.14);
+    b(milk,0,.97,1.166,1.53,.044,.026);
     for(let j=0;j<5;j++)b(steel,0,.53+j*.068,.865,.61,.039,.41);
     if(hero){
       hero.visible=true;hero.userData.pose='sit';hero.rotation.y=pi;hero.scale.setScalar(.81);
@@ -196,5 +197,6 @@ export function motor(T,color,kart,hero){
       rim.rotation.x=spin*k;
     }
   };
+  car.userData.wheels=wheels;
   return car;
 }

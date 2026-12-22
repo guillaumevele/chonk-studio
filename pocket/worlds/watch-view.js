@@ -1,4 +1,8 @@
+import {softBox,softRod,softStone} from './soft.js';
 import {walls,guide,visible} from './station.js';
+import {tramCar,viaduct,mirrored,pillow,gable} from './watch-tram.js';
+import {underQuay,depth} from './watch-under.js';
+import {tramAt,under,rail} from './watch-secret.js';
 // The last tram. World units are metres. The overlay has a separate depth
 // buffer so the barrel cannot cut through a nearby attacker.
 export function view({scene,hero,THREE:T,c,lights,release}){
@@ -6,8 +10,10 @@ export function view({scene,hero,THREE:T,c,lights,release}){
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const hall=c.rules?.station==='hall';
   const cam=new T.PerspectiveCamera(63,1.6,.045,152);
-  const front=new T.Scene(),eye=new T.OrthographicCamera(-480,480,300,-300,1,1600);
-  eye.position.z=800;
+  // The overlay is drawn in pixels but lives at arm's length: the shared
+  // rounding is a few centimetres, invisible on a rifle a hundred metres long.
+  const S=.012,front=new T.Scene(),rig=new T.Group(),eye=new T.OrthographicCamera(-480*S,480*S,300*S,-300*S,S,1600*S);
+  eye.position.z=800*S;rig.scale.setScalar(S);front.add(rig);
   lights(front);
   hero.visible=false;
   scene.fog=new T.FogExp2(0x544979,.028);
@@ -18,24 +24,41 @@ export function view({scene,hero,THREE:T,c,lights,release}){
   const tmp=new T.Object3D(),color=new T.Color(),local=new T.Matrix4(),origin=new T.Object3D();
   // One matrix palette per rigid surface type, without individual limb meshes.
   const mirrors=[];
+  // A contact shadow fades out: it is not a plate under the feet.
+  const contact=new T.MeshBasicMaterial({transparent:true,depthWrite:false});
+  contact.onBeforeCompile=q=>{
+    q.vertexShader='varying vec2 spot;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nspot=position.xy*2.;');
+    q.fragmentShader='varying vec2 spot;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=.72*pow(max(0.,1.-dot(spot,spot)),1.3);');
+  };
+  // Lay a part between two joints, a little longer than the bone.
+  const limb=(put,k,ax,ay,az,bx,by,bz,w,d=w,over=.5)=>{
+    const x=bx-ax,y=by-ay,z=bz-az,n=hypot(x,y,z)||1;
+    put(k,(ax+bx)/2,(ay+by)/2,(az+bz)/2,w,n+w*over,d,0,Math.acos(max(-1,min(1,y/n))),Math.atan2(x,z));
+  };
   function layer(parent,dynamic){
-    const matte=new T.MeshLambertMaterial({flatShading:true}),neon=new T.MeshBasicMaterial({fog:false});
+    const matte=new T.MeshLambertMaterial(),neon=new T.MeshBasicMaterial({fog:secret&&!dynamic});
     if(!dynamic)matte.color.setRGB(.63,.72,.92);
     function make(shape,material,cap){
       const o=new T.InstancedMesh(shape,material,cap);
       if(dynamic)o.instanceMatrix.setUsage(T.DynamicDrawUsage);
       o.count=0;o.frustumCulled=false;parent.add(o);return o;
     }
-    const block=make(new T.BoxGeometry(),matte,dynamic?1024:1800),
-      lamp=make(new T.BoxGeometry(),neon,512),
-      stone=make(new T.DodecahedronGeometry(.5),matte,180),
-      disc=make(new T.CylinderGeometry(.5,.5,1,16),matte,110),
-      halo=make(new T.TorusGeometry(.48,.02,6,36),neon,32);
-    const all=[block,lamp,stone,disc,halo];
+    const block=make(softBox(T),matte,dynamic?1024:1800),
+      lamp=make(softBox(T),neon,512),
+      stone=make(softStone(T,new T.DodecahedronGeometry(.5)),matte,180),
+      disc=make(softRod(T,.5,.5,1,28),matte,110),
+      halo=make(new T.TorusGeometry(.48,.02,10,48),neon,32),
+      // Limbs and heads, small rounded parts, plain slats, gable ends, contact shadows.
+      bulk=make(pillow(T),matte,dynamic?420:40),bean=make(new T.SphereGeometry(.5,9,6),matte,dynamic?900:16),
+      slat=make(new T.BoxGeometry(1,1,1),matte,dynamic?140:560),wedge=make(gable(T),matte,16),
+      blot=make(new T.PlaneGeometry(1,1),contact,40),
+      orb=make(new T.SphereGeometry(.5,28,18),neon,6);
+    blot.renderOrder=.5;
+    const all=[block,lamp,stone,disc,halo,bulk,bean,slat,wedge,blot,orb];
     if(parent===scene){
       // Reuse instance data, including the actual moving feet. Reflect only
       // the quay, never the first-person overlay, terrain or combat rings.
-      for(const src of [block,lamp,disc]){
+      for(const src of dynamic?[block,lamp,disc,bulk,bean]:[block,lamp,disc,slat,wedge]){
         const material=src.material.clone();
         material.onBeforeCompile=shader=>{
           shader.vertexShader='varying vec3 mirrorPoint;\n'+shader.vertexShader.replace(
@@ -49,7 +72,10 @@ export function view({scene,hero,THREE:T,c,lights,release}){
             if(max(abs(q.x),abs(q.z))>12.5)discard;
           `);
         };
-        const echo=new T.InstancedMesh(src.geometry,material,0);
+        // Ripples hide the rounding, so the reflection uses the plain solids.
+        const plain=src===disc?new T.CylinderGeometry(.5,.5,1,14):src===bulk?pillow(T,3.2,8,5):src===bean?new T.SphereGeometry(.5,6,4):
+          src===wedge?src.geometry:new T.BoxGeometry(1,1,1);
+        const echo=new T.InstancedMesh(plain,material,0);
         echo.scale.y=-1;echo.frustumCulled=false;
         echo.instanceMatrix=src.instanceMatrix;
         parent.add(echo);mirrors.push({src,echo});
@@ -69,17 +95,17 @@ export function view({scene,hero,THREE:T,c,lights,release}){
         mesh.setColorAt(i,color.set(k));
       };
     }
-    return {box:shape(block),light:shape(lamp),rock:shape(stone),round:shape(disc),ring:shape(halo),pose,
+    return {box:shape(block),light:shape(lamp),rock:shape(stone),round:shape(disc),ring:shape(halo),bulk:shape(bulk),bean:shape(bean),slat:shape(slat),wedge:shape(wedge),blot:shape(blot),orb:shape(orb),pose,
       begin(){for(const m of all)m.count=0;pose()},
       end(){for(const m of all)if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}};
   }
-  const clock={value:0};
+  const clock={value:0},veil={value:0},lead={value:-99},secret=c.rules?.secret==='on',mist0=new T.Color(0x544979),mist1=new T.Color(0x41577f);
   // Paint a seamless distant shoreline once. The nearer quay, pier and
   // houses remain in world space so they move relative to the mountains.
   function coast(){
     const canvas=document.createElement('canvas'),w=4096,h=512;
     canvas.width=w;canvas.height=h;
-    const g=canvas.getContext('2d');
+    const g=canvas.getContext('2d',{willReadFrequently:true});
     const roll=(x,y,n=1)=>{const u=sin(x*157.3+y*71.7+n)*9513;return u-Math.floor(u)};
     const ridge=(x,i)=>{
       const a=2*PI*x/w;
@@ -90,14 +116,23 @@ export function view({scene,hero,THREE:T,c,lights,release}){
       const ramp=g.createLinearGradient(0,280+i*48,0,490);
       ramp.addColorStop(0,['#975e8d','#55517d','#2b395f'][i]);
       ramp.addColorStop(1,['#ffa880','#cf8192','#785883'][i]);
-      for(let x=0;x<w;x++){
-        const y=Math.floor(ridge(x,i));
-        g.fillStyle=ramp;g.fillRect(x,y,1,h-y);
-        if(i===0&&ridge(x+8,i)>y){
-          g.fillStyle='#ffba9a90';g.fillRect(x,y,1,1+roll(x,2)*max(0,ridge(x+10,i)-y));
+      // One path per range, so the crest is smoothed instead of stepping by pixels.
+      const crest=under=>{g.beginPath();g.moveTo(-4,under(-4));for(let x=0;x<=w+4;x+=2)g.lineTo(x,under(x))};
+      crest(x=>ridge(x,i));g.lineTo(w+4,h);g.lineTo(-4,h);g.closePath();g.fillStyle=ramp;g.fill();
+      if(i===0){
+        // Snow lies on the high crests and runs down their lit side.
+        crest(x=>ridge(x,i));
+        for(let x=w+4;x>=-4;x-=2){
+          const a=2*PI*x/w,y=ridge(x,i);
+          g.lineTo(x,y+max(0,344-y)*(.3+.16*sin(a*83)+.1*sin(a*131+1)));
         }
-        if(i===2&&roll(x,6)>.64){
-          g.fillStyle='#364164';g.fillRect(x,y-2-6*roll(x,1),2,10);
+        g.closePath();g.fillStyle='#ffba9a88';g.fill();
+      }
+      if(i===2){
+        g.fillStyle='#364164';
+        for(let x=0;x<w;x+=5)if(roll(x,6)>.3){
+          const y=ridge(x,i)+3,tall=8+8*roll(x,1),half=2.4+1.5*roll(x,3);
+          g.beginPath();g.moveTo(x-half,y);g.lineTo(x,y-tall);g.lineTo(x+half,y);g.fill();
         }
       }
     }
@@ -117,6 +152,8 @@ export function view({scene,hero,THREE:T,c,lights,release}){
         x+=size;
       }
     }
+    // The last rows stretch down to the horizon and below it: keep them plain.
+    g.fillStyle='#1d2c49';g.fillRect(0,h-9,w,9);
     const map=new T.CanvasTexture(canvas);
     map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;
     return map;
@@ -134,11 +171,12 @@ export function view({scene,hero,THREE:T,c,lights,release}){
   lattice.magFilter=lattice.minFilter=T.LinearFilter;
   lattice.wrapS=lattice.wrapT=T.RepeatWrapping;
   lattice.needsUpdate=true;
+  const seen={x:0,z:0};
   const sky=new T.Mesh(new T.SphereGeometry(110,40,20),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,uniforms:{clock,shore:{value:coastline},lattice:{value:lattice}},
+    side:T.BackSide,depthWrite:false,uniforms:{clock,veil,haze:{value:mist1},shore:{value:coastline},lattice:{value:lattice}},
     vertexShader:`varying vec3 dir;
       void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 dir;uniform float clock;uniform sampler2D shore,lattice;
+    fragmentShader:`varying vec3 dir;uniform float clock,veil;uniform vec3 haze;uniform sampler2D shore,lattice;
       float hash(vec2 p){vec3 s=fract(p.xyx*vec3(.1031,.103,.0973));s+=dot(s,s.yzx+33.33);return fract((s.x+s.y)*s.z);}
       float noise(vec2 p){
         vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -151,20 +189,24 @@ export function view({scene,hero,THREE:T,c,lights,release}){
         col=mix(col,vec3(.012,.018,.088),smoothstep(.38,.72,h));
         vec3 axis=normalize(vec3(.125,.358,-1.));
         float moon=length(n-axis);
+        // Measured on the picture, so the moon stays round near its edges.
+        vec3 va=(viewMatrix*vec4(n,0.)).xyz,vb=(viewMatrix*vec4(axis,0.)).xyz;
+        float disc=va.z<-.02&&vb.z<-.02?length(va.xy/va.z-vb.xy/vb.z):9.;
         col+=vec3(.88,.52,.17)*exp(-6.*moon)+vec3(.40,.16,.07)*exp(-11.*abs(h-.214));
         vec2 cell=vec2(a,h)*143.;
         col+=step(.989,hash(floor(cell)))*(1.-smoothstep(.045,.31,length(fract(cell)-.5)))*smoothstep(.29,.50,h)*.69;
         vec2 p=vec2(n.x-n.z*.62,h)*vec2(14.,55.);
         float dust=noise(p*2.)*.08+noise(p*.7)*.13;
-        col=mix(col,vec3(1.,.98,.83)-dust*vec3(.15,.55,1.),1.-smoothstep(.069,.071,moon));
+        col=mix(col,vec3(1.,.98,.83)-dust*vec3(.15,.55,1.),1.-smoothstep(.076,.079,disc));
         // Long, edge-lit, broken clouds, drifting independently of the ridge.
         vec2 q=vec2(n.x*5.+n.z*1.65+clock*.013,h*21.+n.z*1.45+n.x*1.36);
         float c=noise(q)+.42*noise(q*2.8)+.19*noise(q*7.);
         vec3 cloud=mix(vec3(.99,.52,.36),vec3(.12,.066,.235),smoothstep(.82,1.14,c));
-        col=mix(col,cloud,(.22+.48*smoothstep(.04,.18,moon))*smoothstep(.79,.93,c)*(1.-smoothstep(.48,.75,h)));
+        col=mix(col,cloud,(.22+.48*smoothstep(.04,.18,disc))*smoothstep(.79,.93,c)*(1.-smoothstep(.48,.75,h)));
         vec2 uv=vec2(a*.15915494,h*1.46);
         vec4 back=texture2D(shore,uv, -.28);
         col=mix(col,back.rgb,back.a);
+        col=mix(col,haze*(1.+.5*exp(-5.*moon)),veil*(1.-.72*smoothstep(.12,.7,h+.05*noise(vec2(a*9.+clock*.05,h*12.)))));
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`
@@ -172,10 +214,10 @@ export function view({scene,hero,THREE:T,c,lights,release}){
   sky.renderOrder=2;scene.add(sky);
   // Rain-dark paving. Break the station reflections along tile joints.
   const quay=new T.Mesh(new T.PlaneGeometry(25,25),new T.ShaderMaterial({
-    uniforms:{clock},transparent:true,depthWrite:false,
-    vertexShader:`varying vec2 p;
-      void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 p;uniform float clock;
+    uniforms:{clock,veil,lead,haze:{value:mist1}},transparent:true,depthWrite:false,
+    vertexShader:`varying vec2 p;varying float far;
+      void main(){p=position.xy;far=length((modelViewMatrix*vec4(position,1.)).xyz);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 p;varying float far;uniform float clock,veil,lead;uniform vec3 haze;
       void main(){
         vec2 st=p*vec2(.65,1.2);st.x+=.5*mod(floor(st.y),2.);
         vec2 edge=abs(fract(st)-.5);
@@ -194,12 +236,17 @@ export function view({scene,hero,THREE:T,c,lights,release}){
         col+=vec3(.016,.16,.28)*exp(-abs(abs(local.x+3.4)-7.8)*.9)*smoothstep(3.,11.,abs(p.y));
         col+=vec3(.096,.055,.12)*gloss*exp(-abs(p.x-.25*p.y)*.62);
         float reflectivity=(.1+.36*wet)*(1.-seam)*(.88+.07*swash);
-        gl_FragColor=vec4(col*(1.-.59*seam),1.-reflectivity);
+        col*=1.-.59*seam;
+        // The headlamp of tram 13 slides over the wet stone.
+        float ahead=-p.y-lead;
+        col+=vec3(1.,.66,.3)*.62*gloss*exp(-abs(p.x+3.4)*(.95-.022*min(ahead,24.)))*smoothstep(-.4,.6,ahead)*exp(-max(0.,ahead)*.09)*(1.-.5*seam);
+        float mist=veil*(1.-exp(-pow(far*.085,2.)));
+        gl_FragColor=vec4(mix(col,haze,mist),mix(1.-reflectivity,1.,mist));
         #include <colorspace_fragment>
       }`
   }));
   quay.rotation.x=-PI/2;scene.add(quay);
-  const {box,rock,light,pose,round}=layer(scene,false);
+  const {box,rock,light,pose,round,slat,wedge,bulk}=layer(scene,false);
   // One additive draw for the mist around the brightest lamps. Place them
   // in the lamp's local frame and depth-test against approaching enemies.
   const hazePositions=[],hazeColors=[],radii=[];
@@ -212,69 +259,39 @@ export function view({scene,hero,THREE:T,c,lights,release}){
   }
   // Leave depth behind the platform free for the reflected geometry.
   const sea=new T.Mesh(new T.PlaneGeometry(156,156),new T.ShaderMaterial({
-    uniforms:{clock},
+    uniforms:{clock,veil,haze:{value:mist1}},
     vertexShader:`varying vec2 p;
       void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 p;uniform float clock;
+    fragmentShader:`varying vec2 p;uniform float clock,veil;uniform vec3 haze;
       void main(){
         if(max(abs(p.x),abs(p.y))<12.5)discard;
         float a=sin(p.x*.9+clock*.79)+sin(p.y*2.4-clock*1.3);
         float r=.5+.24*sin(p.y*8.15+p.x*.31+1.9*a+clock)+.25*sin(p.x*3.+4.*p.y-clock);
         vec3 water=mix(vec3(.015,.044,.107),vec3(.21,.105,.177),r);
         water+=vec3(.85,.35,.17)*smoothstep(.52,.96,r)*exp(-abs(p.x-.15*p.y+a)*.42);
-        gl_FragColor=vec4(water,1.);
+        gl_FragColor=vec4(mix(water,haze,veil*.96),1.);
         #include <colorspace_fragment>
       }`
   }));
   sea.rotation.x=-PI/2;sea.position.y=-.72;scene.add(sea);
+  const cars=[];viaduct(T,scene);
   for(const z of [-11,11]){
     const x=z<0?-3.4:3.4;
     pose(x,0,z,z>0?PI:0);
-    // Two vintage motor cars, brass stripes, illuminated destination boards.
-    box(ink,0,1.7,-5,2.95,3.06,10);
-    box(0x92223a,0,1,-5,3.1,1.32,10.1);
-    box(0xe79055,0,1.57,-5,3.18,.13,10.18);
-    box(steel,0,3.23,-5,3.24,.31,10.3);
-    box(ink,0,.32,.16,3.06,.31,.3);
-    box(ink,0,3.46,-5,2.5,.18,4);
-    // Recessed roll sign, bronze trim, coupler and roof collector.
-    box(0x101324,0,2.95,.07,2.31,.43,.12);
-    light(gold,0,2.95,.15,1.96,.29,.05);
-    for(let i=0;i<8;i++)box(ink,-.73+.205*i,2.95,.19,i%3?.13:.058,.16,.03);
-    box(ink,0,.37,.31,.62,.34,.34);
-    box(slate,0,.39,.51,.51,.24,.13);
-    box(0xeb9848,0,1.32,.08,.28,.28,.09,PI/4);
-    box(ink,0,1.32,.135,.17,.17,.03,PI/4);
-    for(let i=-1;i<=1;i++)box(ink,0,.77+i*.114,.077,.71,.057,.086);
-    for(const d of [-1,1]){
-      box(steel,d*.31,3.8,-1.34,.075,1.04,.08,-d*.65);
-      box(steel,d*.31,4.62,-1.34,.075,1.04,.08,d*.65);
-    }
-    box(ink,0,5.02,-.31,.085,.081,2.1);
-    for(const sign of [-1,1]){
-      box(0x477387,sign*.71,2.22,.04,1.28,1.03,.08);
-      box(0x7199aa,sign*.71,2.54,.1,1.24,.1,.02);
-      box(ink,sign*.74,1.93,.117,.69,.044,.032,-sign*.43);
-      box(0xe79055,sign*1.41,2.26,.092,.057,1.24,.07);
-      box(ink,sign*1.57,2.38,.13,.24,.16,.35);
-      box(ink,sign*1.66,2.37,.14,.12,.43,.28);
-      box(ink,sign*.92,.28,-1.45,.29,.59,2.75);
-      for(const depth of [-1.46,-8.4])round(ink,sign*1.14,.36,depth,.73,.32,.73,PI/2);
-      round(ink,sign*.96,.94,.085,.5,.16,.5,0,PI/2);
-      round(0xbc7836,sign*.96,.94,.18,.4,.05,.4,0,PI/2);
-      light(milk,sign*.96,.94,.225,.264,.264,.04);
-      glow(sign*.96,.94,.31,0xffbb61,2.6);
-      for(let j=0;j<7;j++){
-        const d=-.82-j*1.38;
-        light(j===4?0xbb6841:0xefad62,1.49*sign,2.22,d,.06,1,1.17);
-        box(ink,1.57*sign,2.24,d,.08,.07,1.22);
-      }
-    }
+    // One modelled car each side. With the secret on, the left one is on its way.
+    const loose=secret&&z<0,car=tramCar(T,loose?{number:'13',title:c.lang==='en'?'LAST TRAM':'DERNIER TRAM'}:{number:'7',title:c.lang==='en'?'HARBOUR':'LE PORT',livery:0x23707a});
+    car.root.position.set(x,0,z);car.root.rotation.y=z>0?PI:0;car.power(.85,!loose);scene.add(car.root);
+    const echo=mirrored(T,car.root);scene.add(echo);cars.push({car,echo,loose});
     box(steel,0,5.02,.7,19.5,.07,.07);
     for(const d of [-1,1]){
       box(ink,9.7*d,2.68,.7,.21,5.37,.21);
-      box(ink,8.75*d,4.75,.7,2.15,.22,.52);
-      light(cyan,7.8*d,4.58,.7,1.15,.12,.43);
+      box(ink,9.7*d,.2,.7,.42,.4,.42);
+      box(steel,9.7*d,5.3,.7,.3,.12,.3);
+      box(ink,8.6*d,4.83,.7,2.2,.13,.15);
+      limb(box,ink,9.62*d,4.1,.7,8.95*d,4.78,.7,.09,.09);
+      // The tube sits inside its hood, not beside it.
+      bulk(ink,7.8*d,4.74,.7,1.5,.3,.66);
+      light(cyan,7.8*d,4.6,.7,1.12,.12,.4);
       glow(7.8*d,4.42,.84,0x33dcff,4.4);
       for(let i=0;i<5;i++)light(i%2?brake:gold,9.7*d,.36+i*.3,.7,.23,.14,.23);
     }
@@ -295,12 +312,19 @@ export function view({scene,hero,THREE:T,c,lights,release}){
       glow(x,3.47,1.21,0xffae44,2.1);
     }
     box(ink,1.96,2.77,.68,2.88,.97,.18);
+    box(steel,1.96,3.24,.68,2.98,.06,.24);box(steel,1.96,2.3,.68,2.98,.06,.24);
+    for(const x of [.86,3.06])box(steel,x,3.43,.68,.07,.36,.07);
+    for(let i=0;i<9;i++)slat(steel,-4+i,3.6,0,.1,.05,3.1);
     for(let j=0;j<3;j++)for(const side of [-1,1])
       light(gold,1.22+.66*j,2.77+.124*side,.81,.45,.095,.03,-.67*side);
     for(let j=0;j<5;j++){
       const x=1+j*.41;
       box(0x885335,x,.64,.41,.38,1.24,.19);
-      box(0x633123,x,.48,.85,.39,.19,.86);
+      box(0x633123,x,.48,.85,.39,.12,.86);
+    }
+    for(const x of [1.05,2.6]){
+      box(steel,x,.21,.62,.09,.42,.09);box(steel,x,.21,1.16,.09,.42,.09);box(steel,x,.4,.88,.09,.07,.66);
+      box(steel,x,.62,.52,.07,1.24,.07);
     }
   }
   pose();
@@ -324,7 +348,7 @@ export function view({scene,hero,THREE:T,c,lights,release}){
   for(const x of [-3.4,3.4])for(const d of [-1,1]){
     box(ink,x+d*.78,.006,0,.18,.012,25);
     box(slate,x+d*.78,.022,0,.075,.025,25);
-    for(let i=0;i<22;i++)box(0xc89055,x+d*2.02,.009,i-10.5,.11,.015,.58);
+    for(let i=0;i<22;i++)slat(0xc89055,x+d*2.02,.009,i-10.5,.11,.015,.58);
   }
   for(const d of [-1,1]){
     for(let i=0;i<14;i++){
@@ -349,14 +373,37 @@ export function view({scene,hero,THREE:T,c,lights,release}){
         box(0x513453,side*1.21,h+.68,0,2.96,.21,5.1,-side*.54);
         box(0xc78463,side*1.21,h+.68,2.56,2.96,.085,.077,-side*.54);
       }
-      box(wall,0,h-.2,0,2.58,2.58,4.57,PI/4);
+      wedge(wall,0,h+.64,0,4.5,1.3,4.56);
+      slat(0x513453,0,h-.03,2.33,4.62,.13,.09);
+      for(const x of [-1,1]){
+        slat(0xd0a08e,x*2.17,h/2,2.31,.2,h,.07);
+        slat(0x513453,x*2.42,h-.1,0,.12,.1,5.1);
+        for(const z of [-1.1,1.1]){
+          slat(ink,x*2.26,h-.92,z,.08,1.25,.81);
+          light((j+(x>0)+(z>0))%3?0xe89a60:0x43526f,x*2.3,h-.92,z,.03,1.05,.59);
+          slat(ink,x*2.32,h-.92,z,.03,1.1,.05);slat(ink,x*2.32,h-.78,z,.03,.06,.6);
+          slat(steel,x*2.31,h-1.55,z,.2,.09,.98);
+        }
+        // A handrail along the landing, open in front of the door.
+        for(const q of [.62,1.55,2.5])slat(steel,x*q,.5,3.06,.08,.56,.08);
+        slat(steel,x*1.56,.79,3.06,1.98,.07,.1);
+      }
       box(ink,.85,h+1.22,-.3,.46,1.44,.55);
       box(0x935059,.85,h+1.9,-.3,.64,.17,.69);
-      round(ink,0,h+.25,2.31,.61,.09,.61,0,PI/2);
+      round(0xd0a08e,0,h+.36,2.29,.74,.08,.74,0,PI/2);round(ink,0,h+.36,2.32,.54,.09,.54,0,PI/2);
       for(let row=0;row<(h>4?2:1);row++){
         const y=h-.92-row*1.98;
         for(let col=-1;col<=1;col++){
           const x=col*1.34;
+          if(!col&&row===(h>4?1:0)){
+            // The way in: panelled door, fanlight, lamp and step.
+            const tall=y+.62-.24,mid=.24+tall/2,door=[0x2c6470,0x7c3a45,0x3a4a78][j%3];
+            slat(0xd0a08e,x,mid,2.32,1.04,tall+.12,.1);slat(door,x,mid-.14,2.37,.82,tall-.28,.06);
+            for(const e of [-1,1])for(const u of [.3,.66])slat(ink,x+e*.19,.24+tall*u,2.405,.25,tall*.24,.02);
+            light(0xffac69,x,.24+tall-.13,2.38,.78,.2,.05);round(gold,x+.3,mid-.1,2.42,.08,.05,.08,0,PI/2);
+            slat(steel,x,.3,2.66,1.2,.13,.62);
+            continue;
+          }
           box(ink,x,y,2.33,.81,1.25,.12);
           light((j+row+col)%3?0xffac69:0x43526f,x,y,2.4,.59,1.05,.04);
           box(ink,x,y,2.43,.052,1.11,.05);
@@ -388,12 +435,13 @@ export function view({scene,hero,THREE:T,c,lights,release}){
   }
   round(steel,14,.32,-24,5.5,.9,5.5);
   for(let i=0;i<4;i++)box(ink,14,1.41+i*1.55,-22.61,.39,.61,.15);
-  const shaft=new T.Mesh(new T.ConeGeometry(2.64,24,16,1,true).translate(0,-12,0).rotateX(-PI/2),
+  const shaft=new T.Mesh(new T.ConeGeometry(2.64,24,40,1,true).translate(0,-12,0).rotateX(-PI/2),
     new T.ShaderMaterial({
       transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
-      vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader:`varying vec2 v;void main(){
-        gl_FragColor=vec4(1.,.79,.44,.096*v.y*v.y);
+      vertexShader:`varying vec2 v;varying vec3 n,w;void main(){v=uv;n=normalMatrix*normal;vec4 q=modelViewMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*q;}`,
+      fragmentShader:`varying vec2 v;varying vec3 n,w;void main(){
+        float e=abs(dot(normalize(n),normalize(w)));
+        gl_FragColor=vec4(1.,.79,.44,.16*v.y*v.y*e*e);
       }`
     }));
   shaft.position.set(14,8.3,-24);scene.add(shaft);
@@ -518,58 +566,104 @@ export function view({scene,hero,THREE:T,c,lights,release}){
       }`
   }));
   mist.renderOrder=1;scene.add(mist);
-  const actors=layer(scene,true),hud=layer(front,true);
+  const actors=layer(scene,true),hud=layer(rig,true);
   function shade(f,t){
-    const {box:b,light:l,round:r,pose:p,ring:o}=actors;
+    const {box:b,light:l,round:r,pose:p,ring:o,bulk:m,bean:e,blot}=actors;
     const fast=f.kind==='runner',heavy=f.kind==='guard',hit=f.flash>0;
+    const pick=list=>hit?milk:list[f.id%list.length];
     const coat=hit?milk:heavy?0x78405d:fast?0x8c3d56:[0x25647a,0x35467a,0x376677][f.id%3];
     const trim=hit?milk:heavy?gold:fast?0xff8966:mint;
+    const skin=pick([0x5f9f99,0x74a58a,0x5a90a0]),shadow=pick([0x336a70,0x476f62,0x335f74]);
+    const under=pick([0x2b3350,0x3a2b46,0x22424c]),cloth=pick([0xd8c6a0,0x9fb4c0,0xc98f6a,0x8fa88a]);
+    const look=heavy?0:fast?[3,1][f.id%2]:f.id%4;
     const phase=t*(fast?13:7)+f.id*2.7;
-    const wind=f.attack?sin(PI*f.attack/32):0;
+    const wind=f.attack?sin(PI*f.attack/32):0,sway=.067*sin(phase);
     const head=1.56+(heavy?.19:fast?-.12:0)+.046*sin(2*phase)+.055*(f.id%3)-wind*.15;
-    const w=heavy?.8:fast?.48:.57;
+    const w=heavy?.8:fast?.48:.57,chest=head-.53;
     p(f.x,0,f.z,PI-f.yaw);
-    r(ink,0,.045,0,1.19,.025,.79);
-    b(ink,0,.86,0,w,.44,.41);
-    b(coat,0,head-.51,.015,w+.1,.63,.49,.067*sin(phase));
-    b(ink,0,head-.39,.25,w-.08,.37,.075);
-    l(trim,0,head-.39,.3,w-.15,.05,.04);
-    b(steel,0,head-.22,.01,w+.14,.12,.59);
-    b(0x224155,0,head,.08,.54,.53,.49,.09*sin(phase));
-    b(ink,0,head,.31,.52,.25,.06);
-    b(0x659c95,0,head-.127,.31,.42,.13,.09);
-    b(ink,0,head-.13,.36,.33,.06,.02);
-    for(let j=0;j<4;j++)b(milk,-.12+j*.077,head-.11,.38,.037,.046,.017);
-    b(coat,0,head+.23,.04,.62,.18,.63);
-    b(ink,0,head+.15,.22,.71,.07,.53);
-    l(trim,0,head+.21,.37,.11,.11,.03);
-    if(f.captain){
-      for(let j=-1;j<=1;j++)b(gold,j*.17,head+.42,.18,.12,.27-.06*Math.abs(j),.13,-j*.19);
-      l(brake,0,head+.2,.4,.155,.14,.03);
+    blot(ink,0,.03,.08,w+1,1.25,1,0,-PI/2);
+    m(under,0,.86,0,w,.4,.41);
+    // Open coat over a shirt, lapels, collar, tie.
+    m(coat,0,chest,.01,w+.13,.74,.49,sway);
+    m(cloth,0,chest+.03,.15,w*.5,.56,.24,sway);
+    b(trim,-sway*.1,chest+.06,.275,.07,.34,.03,sway);
+    const lapel=hit?milk:color.set(coat).multiplyScalar(.55).getHex();
+    for(const d of [-1,1])b(lapel,d*w*.225,chest+.1,.257,.085,.32,.045,sway+.27*d);
+    m(under,0,head-.255,.01,w*.76,.15,.43);
+    l(trim,0,chest-.24,.262,w-.06,.045,.03,sway);
+    m(ink,0,.85,.0,w+.09,.1,.47);
+    b(gold,.05,.85,.24,.15,.09,.04);
+    // Head: brow, sunken lit eyes, nose, slack jaw, ears.
+    const nod=.09*sin(phase);
+    m(skin,0,head,.01,.5,.52,.47,nod);
+    m(skin,0,head-.215,.075,.38,.15,.38,nod*.6);
+    m(ink,0,head-.14,.2,.31,.1,.14);
+    e(shadow,0,head-.03,.25,.085,.12,.1);
+    for(let j=0;j<4;j++)b(milk,-.105+j*.07,head-.115,.277,.045,.045,.02);
+    for(let j=0;j<2;j++)b(milk,-.05+j*.1,head-.165,.274,.038,.036,.02);
+    if(look===0){
+      m(coat,0,head+.28,-.01,.6,.2,.58);
+      m(ink,0,head+.19,0,.53,.11,.51);
+      m(ink,0,head+.165,.25,.47,.05,.27,0,.2);
+      l(trim,0,head+.275,.285,.11,.1,.03);
+    }else if(look===1){
+      m(coat,0,head+.2,-.01,.54,.32,.51);
+      m(trim,0,head+.125,0,.555,.11,.53);
+      e(trim,0,head+.39,-.01,.15,.14,.15);
+    }else if(look===2){
+      m(under,0,head+.3,-.01,.41,.34,.4);
+      r(under,0,head+.165,0,.72,.04,.68);
+      r(trim,0,head+.21,-.01,.43,.06,.42);
+    }else{
+      m(under,0,head+.2,-.05,.53,.2,.45);
+      for(let j=0;j<5;j++)e(under,-.2+j*.1,head+.27+.03*(j%2),.09-.05*(j%3),.15,.24,.16,.5-.25*j,.3);
     }
-    b(ink,0,.81,.25,w+.07,.11,.07);
-    b(gold,.05,.81,.3,.16,.085,.03);
-    b(ink,-.17,head-.52,.26,.18,.16,.07);
-    b(trim,.17,head-.53,.27,.12,.055,.05);
+    if(f.captain){
+      for(let j=-1;j<=1;j++)b(gold,j*.17,head+.44,.18,.12,.27-.06*Math.abs(j),.13,-j*.19);
+      l(brake,0,head+.27,.3,.155,.14,.03);
+    }
     for(const d of [-1,1]){
-      const stride=sin(phase)*d,reach=wind*.33;
-      const armY=head-.31+stride*.077+reach;
-      const x=d*(w/2+.088);
-      b(ink,.153*d,.45,.17*stride,.23,.74,.28,0,.46*stride);
-      b(steel,.153*d,.19+.084*max(0,stride),.33*stride+.04,.27,.25,.43);
-      b(coat,x,armY,.21,.23,.28,.62,0,-.17*stride);
-      if(heavy)b(steel,x,armY+.09,.15,.4,.32,.5);
-      b(trim,x,armY,.49,.23,.23,.12);
-      b(0x346378,x,armY+.02,.64+reach*.4,.19,.2,.39+reach*.8);
-      for(let j=0;j<3;j++)b(mint,x+.072*(j-1),armY+.09,.83+reach*.8,.047,.09,.19-j*.035);
-      l(f.attack?gold:cyan,.117*d,head+.02,.35,.13,.073,.04,.24*d);
+      const stride=sin(phase)*d,reach=wind*.33,lift=.084*max(0,stride);
+      const leg=.153*d*(w/.57),foot=.27*stride+.02,knee=.48+lift;
+      limb(m,under,leg,.84,0,leg,knee,.15*stride+.06,w*.44,.29);
+      limb(m,fast?skin:under,leg,knee,.15*stride+.06,leg,.2+lift,foot,.21,.23,.35);
+      m(steel,leg,.1+lift,foot+.07,.23,.19,.42);
+      b(ink,leg,.03+lift,foot+.07,.24,.05,.43);
+      const x=d*(w/2+.095),armY=head-.31+stride*.077+reach,wrist=.58+reach*.7;
+      limb(m,coat,x-.03*d,head-.33,.02,x+.03*d,armY-.06,.3,.23,.24);
+      limb(m,fast?skin:coat,x+.03*d,armY-.06,.3,x,armY+.02,wrist,.19,.2,.3);
+      if(heavy){m(gold,x-.02*d,head-.22,.02,.32,.09,.34);m(steel,x+.01*d,armY,.43,.28,.27,.22)}
+      m(trim,x,armY+.015,wrist,.215,.2,.09);
+      m(skin,x,armY+.02,wrist+.13,.18,.1,.19);
+      for(let j=0;j<3;j++)e(skin,x+.056*(j-1),armY-.015,wrist+.255,.052,.06,.17-.02*Math.abs(j-1),0,.55);
+      e(skin,x-.095*d,armY,wrist+.15,.055,.06,.14,0,.2,-.6*d);
+      e(shadow,.112*d,head+.035,.195,.17,.13,.13);
+      l(f.attack?gold:cyan,.114*d,head+.03,.268,.115,.062,.03,.24*d);
+      e(skin,.12*d,head+.115,.215,.2,.065,.1,.3*d);
+      e(skin,.255*d,head-.02,-.01,.07,.15,.11);
     }
     if(f.attack||f.stun)o(f.stun?cyan:brake,0,.06,0,1.55,1.55,.9,0,PI/2);
     if(f.hp<f.maxHp){
       const frac=f.hp/f.maxHp;
-      b(ink,0,head+.5,0,.91,.095,.055);
-      l(gold,.43*(frac-1),head+.5,.04,.86*frac,.055,.05);
+      b(ink,0,head+.62,0,.91,.095,.055);
+      l(gold,.43*(frac-1),head+.62,.04,.86*frac,.055,.05);
     }
+  }
+  // The hand that carries the barrel: glove, four closed fingers, thumb, cuff
+  // and a sleeve that leaves by the bottom of the picture.
+  const sleeve=color.set(c.color).multiplyScalar(.62).getHex();
+  function carry(x,y,z,sleeve){
+    const {bulk:m,bean:e}=hud,glove=0x2c3a59,knuckle=0x40527a;
+    limb(m,sleeve,x-34,y-58,z+22,x-120,y-250,z+92,70,70,.2);
+    limb(m,ink,x-24,y-40,z+15,x-40,y-74,z+28,66,66,.1);
+    limb(m,glove,x-6,y+16,z,x-26,y-46,z+14,46,72,.2);
+    for(let i=0;i<4;i++){
+      const at=z-29+18*i;
+      limb(e,glove,x-22,y+12,at+3,x-6,y+34,at,20,19,.6);
+      limb(m,knuckle,x-9,y+31,at,x+17,y+40,at-3,17,17,.4);
+    }
+    limb(m,glove,x-20,y-22,z+26,x-8,y-2,z+42,30,30,.5);
+    limb(m,knuckle,x-9,y-4,z+42,x+4,y+20,z+38,19,19,.5);
   }
   function specialist(s,t,cover){
     const {box:b,light:l,pose:p,round:r,ring:o}=hud;
@@ -645,8 +739,7 @@ export function view({scene,hero,THREE:T,c,lights,release}){
     }
     const hold=compact?-53:twin?-79+36*load:-102;
     const hand=twin?-62:compact?-44:-36;
-    b(ink,hand,-46,hold,52,61,73,0,-.2);
-    for(let i=0;i<4;i++)b(steel,hand-7,-17,hold-25+i*16,34,27,13,.22);
+    carry(hand,-46,hold,sleeve);
     if(cover||s.fire<=2)return;
     const flare=(s.fire-2)*(bob?1:.52);
     for(let n=0;n<(twin?2:1);n++){
@@ -686,8 +779,7 @@ export function view({scene,hero,THREE:T,c,lights,release}){
     for(let i=0;i<12;i++)l(i<s.ammo?cyan:steel,-29+5.25*i,14,148,3,15,3);
     for(let i=0;i<3;i++)l(i<s.charge?gold:steel,(i-1)*21,-4,148,17,6,3);
     for(let i=0;i<4;i++)r(i===1?paint:ink,0,0,-115-15*i,76,15,76,0,PI/2);
-    b(0x1e2b45,-49,-40,-65,73,75,92,0,-.2);
-    for(let j=0;j<4;j++)b(slate,-62,-6,-93+18*j,46,34,14,.18);
+    carry(-46,-40,-65,sleeve);
     if(cover)return;
     if(s.fire>2){
       const size=(s.fire-2)*(bob?11:6);
@@ -721,14 +813,35 @@ export function view({scene,hero,THREE:T,c,lights,release}){
         for(const d of [-1,1])l(gold,128*sin(a)+7*d*cos(a),128*cos(a)-7*d*sin(a),300,21,6,1,.65*d-a);
     }
   }
+  const quayside=scene.children.filter(m=>m.visible&&!m.isLight),below=secret?underQuay(T,scene,c):null;
+  let shroud=null;
+  if(secret){shroud=new T.Mesh(new T.PlaneGeometry(2000,1400),new T.MeshBasicMaterial({color:0x05070f,transparent:true,depthTest:false,fog:false}));shroud.position.z=600;shroud.renderOrder=9;rig.add(shroud)}
   const paint=(s,time,dt,mode)=>{
     const cover=mode==='cover',still=reduced?.matches;
     const t=cover?(still?0:time):s.tick/60;
     clock.value=still?0:t;
     cam.position.set(s.x,1.55,s.z);
+    const down=!!s.secret&&under(s);
+    if(secret){
+      for(const m of quayside)m.visible=!down;
+      const z=s.secret,run=tramAt(s,c),veiled=z.mist;
+      veil.value=veiled;scene.fog.color.copy(mist0).lerp(mist1,veiled);scene.fog.density=.028+.057*veiled;
+      below(s,t,still);if(down)cam.position.y+=depth+(still?0:.02*sin(t*7)*min(1,hypot(s.x-seen.x,s.z-seen.z)*20));
+      seen.x=s.x;seen.z=s.z;
+      for(const {car,echo,loose} of cars)if(loose){
+        car.root.visible=echo.visible=!!run&&!down;if(!run)continue;
+        car.root.position.z=echo.position.z=run.front;car.power(z.gold?1:run.parked?.12:.55,z.gold);
+        lead.value=run.parked&&!run.warn?-99:run.front;
+        // The quay shakes as it goes by.
+        const close=run.parked?0:max(0,1-Math.abs(run.front-5-s.z)/22);
+        if(!still&&close)cam.position.y+=.035*close*sin(t*61),cam.position.x+=.02*close*sin(t*47);
+      }
+      if(!run)lead.value=-99;
+    }
     cam.rotation.set(0,-s.yaw,0);
     sky.position.copy(cam.position);
     shaft.rotation.y=.27*clock.value-1.42;
+    if(shroud)shroud.material.opacity=s.secret?T.MathUtils.smoothstep(s.secret.go,10,30):0,shroud.visible=shroud.material.opacity>0;
     actors.begin();hud.begin();
     for(const f of s.foes)shade(f,t);
     actors.pose();
@@ -736,12 +849,17 @@ export function view({scene,hero,THREE:T,c,lights,release}){
       const {x,z,hold}=s.beacon;
       actors.ring(gold,x,.063,z,2.45,2.45,1,0,PI/2);
       actors.ring(ice,x,.14,z,2.38*(1-hold/64),2.38*(1-hold/64),1,0,PI/2);
-      actors.light(gold,x,1.2,z,.074,2.4,.074);
-      const height=2.58+.1*sin(t*4);
-      actors.light(milk,x,height,z,.32,.32,.32,.785,0,t);
+      // The marker thins out when the eye stands inside it.
+      const near=T.MathUtils.smoothstep(hypot(x-cam.position.x,z-cam.position.z),1.1,2.6);
+      if(near>.02){
+        actors.light(gold,x,1.2,z,.074*near,2.4,.074*near);
+        const height=2.58+.1*sin(t*4);
+        actors.orb(milk,x,height,z,.42*near,.42*near,.42*near);
+      }
       for(let j=0;j<12;j++){
-        const a=t+j*PI/6;
-        actors.light(gold,x+.77*sin(a),.2+(t+j*.37)%1.92,z+.77*cos(a),.025,.18,.025);
+        const a=t+j*PI/6,rise=(t+j*.37)%1.92;
+        const w=.03*min(1,rise*4,(1.92-rise)*2)*(near+(1-near)*max(0,1-rise*1.4));
+        if(w>.002)actors.light(gold,x+.77*sin(a),.2+rise,z+.77*cos(a),w,w*7,w);
       }
     }
     for(const fx of s.sparks){
@@ -756,11 +874,16 @@ export function view({scene,hero,THREE:T,c,lights,release}){
       const d=12*(1-s.wave/27);
       actors.ring(cyan,s.x,.25,s.z,d,d,1,0,PI/2);
     }
-    if(!still)for(let i=0;i<123;i++){
+    if(s.stage===2&&s.secret&&!s.choice&&!down){
+      // The rails glow while the bell rings.
+      const run=tramAt(s,c);
+      if(run?.warn)for(const d of [-1,1])for(let i=0;i<12;i++)if((i+Math.floor(t*9))%3)actors.light(s.secret.gold?gold:brake,rail+d*.78,.05,11-i*2,.12,.03,1.3);
+    }
+    if(!still&&!down)for(let i=0;i<123;i++){
       const x=(i*17.73)%23-11.5,z=(i*5.89)%23-11.5;
       if(hall&&x<-9.5&&Math.abs(z)<4.5)continue;
       const y=7-(i*4.74+t*8)%7;
-      actors.box(slate,x,y,z,.009,.21,.008,-.15);
+      actors.slat(slate,x,y,z,.009,.21,.008,-.15);
     }
     if(!s.choice&&s.stage<3)arm(s,t,cover);
     actors.end();hud.end();

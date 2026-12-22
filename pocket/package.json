@@ -26,12 +26,12 @@
     "quick": "node quick.mjs",
     "test:console": "node finitions.mjs && node editions-test.mjs",
     "studio:offline": "node atelier-v.mjs",
-    "test:kart": "node snow-test.mjs && node snow-schema.mjs && node kart-geometry.mjs && node kart-pose.mjs && node kart-physics.mjs --long && node kart-studio.mjs && node kart-expand.mjs",
+    "test:kart": "node snow-test.mjs && node pit-test.mjs && node secret-test.mjs && node snow-schema.mjs && node kart-geometry.mjs && node kart-pose.mjs && node kart-physics.mjs --long && node kart-studio.mjs && node kart-expand.mjs",
     "test:gift": "node cadeau-test.mjs --browser",
     "test:flight": "node vol-test.mjs && node defis-test.mjs && node podium-test.mjs",
     "test:arcade": "node migration-pulse.mjs && node pulse-test.mjs && node watch-test.mjs && node languages-test.mjs && node arcade-test.mjs",
     "test:arcade:browser": "node arcade-test.mjs --browser",
-    "test": "npm run test:station && npm run test:refine && npm run test:flight && npm run test:arcade && npm run test:kart && node maisons7.mjs && node variantes7.mjs && node reglages7.mjs && node test-transfert.mjs && node endurance.mjs village race swim brawl pulse && node seeds6.mjs && node reprise8.mjs && node cadeau-test.mjs && node contrat7.mjs --challenge-only",
+    "test": "npm run test:station && npm run test:refine && npm run test:flight && npm run test:arcade && npm run test:kart && node maisons7.mjs && node variantes7.mjs && node reglages7.mjs && node secrets-test.mjs && node hamlet-test.mjs && node english-test.mjs && node grounding-test.mjs && node test-transfert.mjs && node endurance.mjs village race swim brawl pulse && node seeds6.mjs && node reprise8.mjs && node cadeau-test.mjs && node contrat7.mjs --challenge-only",
     "test:station:browser": "node watch-rules-test.mjs --browser",
     "test:studio": "node snow-schema.mjs --browser && node practice-test.mjs && node rear-touch.mjs && npm run test:station:browser && node atelier-v.mjs && node languages-test.mjs --browser && node watch-test.mjs --browser && node kart-depart.mjs && node kart-input.mjs --export && node kart-studio.mjs browser && node reouvrir7.mjs . && node test-atelier.mjs . && node test-langues.mjs . && node hud8.mjs && node quick-test.mjs && npm run test:gift && npm run test:arcade:browser && npm run test:action && npm run test:duel"
   }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {compile,courseKey} from './worlds/catalog.js';
 import {compose} from './worlds/compose.js';
-import {render,saveKey} from './worlds/render.js';
+import {render,saveKey,priorVillage} from './worlds/render.js';
 import {progress} from './worlds/progress.js';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -20,7 +20,9 @@ const extract=html=>{
 };
 async function migration(){
  // Captured from the unmodified VIII ZIP, not derived from the new implementation.
- assert.equal(saveKey(solo(village)),'9faa98646ae689586cf232ae7c25b3a7');
+ // The village rules changed with the rebuilt hamlet: new key, and the old one is migrated.
+ assert.equal(priorVillage(solo(village)),'9faa98646ae689586cf232ae7c25b3a7');
+ assert.notEqual(saveKey(solo(village)),'9faa98646ae689586cf232ae7c25b3a7');
  assert.notEqual(saveKey(solo(race)),'a5670ddcb7a4c3f1e305b0458fab8294');
  assert.equal(saveKey(solo(race)),saveKey(solo(track(1))));
  const active=[[60601,9]];
@@ -34,12 +36,12 @@ async function migration(){
   const load=()=>progress(book,key,t=>notes.push(t),storage);
   const a=load();assert.equal(a.initial,1);
   assert(a.get(0).won);assert.equal(a.get(0).last.fin,'alt');
-  assert.deepEqual(a.get(0).history,[]);assert.deepEqual(a.get(1).history,active);
+  assert.deepEqual(a.get(0).history,[]);assert.deepEqual(a.get(1).history,[]);
   assert.deepEqual(a.get(2).history,resetStop?[]:active);
   assert(a.get(2).keepsake);assert.deepEqual(a.get(2).paths,['main','alt']);
   assert.equal(mem.get('pocket.u1.'+prior),source);
   const updated=JSON.parse(mem.get('pocket.u1.'+key));
-  assert.deepEqual(updated.alternates,resetStop?{'1-0':active}:{'1-0':active,'2-1':active});
+  assert.deepEqual(updated.alternates,resetStop?{}:{'2-1':active});
   assert.equal(notes.length,1);load();assert.equal(notes.length,1);
  }
  const old=extract(await render(solo(track(1))));
@@ -51,7 +53,7 @@ async function migration(){
   const other=extract(await render(solo(track(2))));
   assert(!progress(other.book,other.key,()=>{},storage).get(0).won);
  }
- console.log('PASS VIII and VI save fixtures, migration once, race replay reset only, old source preserved');
+ console.log('PASS VIII and VI save fixtures, migration once, race and village replays reset only, old source preserved');
 }
 function rules(){
  const tracks=[1,2,3].map(i=>track(i));
@@ -77,7 +79,7 @@ async function mcpProof(output){
  try{
   await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('src/univers.js')],env:{CHONK_OUTPUT:output}}));
   const catalog=await call('world_catalog');
-  assert.deepEqual(catalog.switches.race,['turbo','circuit','snow']);
+  assert.deepEqual(catalog.switches.race,['turbo','circuit','snow','pit','secret']);
   const example=catalog.studio.examples.find(e=>e.project.games?.every(m=>m.id==='race'));
   const all=await call('world_create',example);
   assert.deepEqual(all.missions.map(c=>c.rules.circuit),[1,2,3]);
@@ -161,7 +163,7 @@ async function studioProof(){
    assert.equal(await by('circuit').locator('option:checked').innerText(),'Neon Bay');
    assert.equal(await by('value').inputValue(),'3');
    const p=await recipe();
-   assert.deepEqual(p.missions[0].rules,{turbo:3,circuit:3});
+   assert.deepEqual(p.missions[0].rules,{turbo:3,circuit:3,secret:'on'});
    const download=extract(await get('download'));
    assert.equal(download.key,saveKey(compile(p)));
    assert.deepEqual(download.book.games[0].rules,p.missions[0].rules);
@@ -191,7 +193,7 @@ async function studioProof(){
     await by('saves').click();
     const pack=extract(await get('pack'));
     assert.deepEqual(pack.book.games.map(g=>g.rules.circuit),[2,3]);
-    const old=structuredClone(p);delete old.missions[0].rules.circuit;
+    const old=structuredClone(p);old.missions[0].rules={turbo:3}; // Written before circuits and secrets.
     await importFile(old);
     assert.deepEqual(await recipe(),old);
     const oldHtml=extract(await get('download'));

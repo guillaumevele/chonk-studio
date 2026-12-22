@@ -29,13 +29,14 @@ export function progress(book,key,notify,storage){
   // still contain valid race replays. Prefer the most recent source.
   function migrations(b){
     return [
-      ...(b.upgradeKey?[{key:b.upgradeKey,resetStops:true}]:[]),
-      ...(b.pulseUpgradeKeys||[]).map(e=>({...e,pulse:true})),
-      ...(b.raceUpgradeKeys||[]).map(e=>({...e,pulse:true,race:true}))
+      ...(b.villageUpgradeKey?[{key:b.villageUpgradeKey,village:true}]:[]),
+      ...(b.upgradeKey?[{key:b.upgradeKey,resetStops:true,village:true}]:[]),
+      ...(b.pulseUpgradeKeys||[]).map(e=>({...e,pulse:true,village:true})),
+      ...(b.raceUpgradeKeys||[]).map(e=>({...e,pulse:true,race:true,village:true}))
     ];
   }
   function incompatible(g,m){
-    return m&&((g.stop&&m.resetStops)||(g.id==='race'&&m.race)||(g.id==='pulse'&&m.pulse));
+    return m&&((g.stop&&m.resetStops)||(g.id==='race'&&m.race)||(g.id==='pulse'&&m.pulse)||(g.id==='village'&&m.village));
   }
   function clearRuns(entry){
     let changed=false;
@@ -63,7 +64,7 @@ export function progress(book,key,notify,storage){
           }
         }
         data=older;save();source=JSON.stringify(data);
-        if(changed)notify(!migration.pulse?'Les maisons sont ouvertes. Escale en cours relancée, carnet et victoires conservés.':'Nouvelles règles. Essais concernés relancés, victoires conservées.');
+        if(changed)notify(migration.resetStops&&!migration.pulse?'Les maisons sont ouvertes. Escale en cours relancée, carnet et victoires conservés.':'Nouvelles règles. Essais concernés relancés, victoires conservées.');
       }
     }
     const lineage=book.prior;

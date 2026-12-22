@@ -56,7 +56,7 @@ The client designs the game; the server builds, tests and exports. Advice for ag
 
 ## Play and remix
 
-<p align="center"><img src="console.gif" width="46%" alt="Veille de brume on the rotating 3D handheld"> <img src="workshop.png" width="50%" alt="The workshop: a fox on the first world, with weapon, shell and sky settings"></p>
+<p align="center"><img src="console-en.png" width="48%" alt="Veille de brume on the 3D handheld, with the game list and shell colours"> <img src="workshop-en.png" width="48%" alt="The workshop: a fox on the first world, with weapon, shell and sky settings"></p>
 
 In the workshop, pick a weapon, a shell and a sky, watch the robot try your changes, then choose **Play on the console**. **Save game** gives you the standalone HTML file; **Editable project** gives you the JSON to hand back to an agent. Four cartridges ship with the project: Orbite, Reef Patrol, Fold the Sky and Bassline Express.
 
@@ -110,7 +110,7 @@ Open the [offline gallery](../examples/GALERIE.html) and choose [Bassline Expres
 
 For a transparent sprite sheet and a looping APNG, call `render_creation({"effect":{"kind":"impact","frames":9,"size":48,"seed":1140}})` without a draft. Choose projectile, impact, pickup, aura or dust, 6 to 12 frames, 16 to 96 pixels, an optional three or four tone palette and a separate core colour. [Example projects and parameters](../examples/README.md).
 
-<p align="center"><img src="console.gif" width="56%" alt="Veille de brume on the rotating handheld"><img src="attack.png" width="38%" alt="A fox launches a light orb at a moth in a slowed replay"></p>
+<p align="center"><img src="attack-en.png" width="48%" alt="A fox swinging from a star, a light orb bursting below it"></p>
 
 ### Ask an agent
 
@@ -184,8 +184,6 @@ This mode builds the game and workshop without rendering a video. Open the `inde
 
 Pass the idea above to `start`. Inspect the hero, three drawings, lighting, materials and 16 colour slots in the cartridge. Use `render_creation` with the draft and `landscape:1` for a five-second preview. Change the drawings with `edit.direction`. For a directed draft, review `studio.story` when present. Its subject, action in both languages and target pixels drive the opening challenge. Local vocabulary is limited. Check `storyReview` for uncertain wording and supply both mission lines with `edit.story`. Use `edit.world.biome` for snow, desert, ocean, forest, city, volcano, space, night, garden, club, metro, hall, museum, library, workshop or kitchen. Set it to null for the ordinary backdrop. A `fallback` uses words from the prompt and a generated emblem. Draw unfamiliar creatures with `edit.hero`. When changing a shell, set `paint:null` for the stock colour or supply light paint for `blanche` and dark paint for `noire`. The server silently plays candidate courses before drawing. The accepted seed drives the crossings, lighting ramps and three-channel theme. The opening challenge varies with the verb. A platforming course follows it. Give your character a name in `identity` to shape the music. Ask your agent to inspect the native-size PNG returned by `critique` before exporting.
 
-![The same rhythm course in a tidal harbour, a forge and a suspended garden](directions.png)
-
 With `direct:true`, you get a themed variation on an existing course. Check the character, mission and scenery against your idea. If the variation works for you, send its `draft` to `playtest`, then `critique` and `export_creation`. Use `validate_creation` for an actual edit such as the shell colour above. Passing only the draft ID makes no change. Reserve `asExample:true` for intentionally exporting an unchanged example, labelled as a demo.
 
 [Other stdio clients](CONNECTION.md) · [Agent guide](AGENTS.md) · [Three creative briefs](RECIPES.md)
@@ -207,11 +205,11 @@ Each build prints a new local URL. Add `--full` for screenshots, animated poses 
 
 ### Inside Veille de brume
 
-[Editable cartridge](../examples/fog.json) · [Workshop](workshop.png) · [Character animation](poses.png)
+[Editable cartridge](../examples/fog.json) · [Workshop](workshop-en.png) · [Character animation](poses.png)
 
 A fox carries the last spark from a harbour to a lighthouse. Grapple stars to earn shields, then fight the guardian. The raised pendant echoes the lighthouse on the first pier.
 
-![Four playable worlds, showing the harbour, crystal pass, windy cliffs and final beacon](worlds.png)
+![Four playable worlds, showing the harbour, crystal pass, windy cliffs and final beacon](worlds-en.png)
 
 ### Hatch a named hero
 

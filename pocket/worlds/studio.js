@@ -34,8 +34,8 @@ const modes={
  race:['Course','Durée du turbo',['Court','Classique','Prolongé'],'M3 10h18v8H3ZM4 10l3-6h10l3 6M6 14h2m8 0h2M5 18v2m14-2v2','Trois tours pour le podium. A accélère, B freine. Tiens les deux en virage pour déraper. A + haut ou E utilise ton objet. Maintiens bas ou R pour regarder derrière toi.'],
  escale:['Escale',null,null,'M12 8v13M5 12H2a10 10 0 0 0 20 0h-3M8 11h8M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0','Déplace-toi avec les flèches. A permet de parler et de prendre les objets. Choisis ta réponse avec A ou B. Sur le perron, A pour entrer et B pour parler au voisin. Ailleurs, B indique le souvenir après la rencontre.']
 };
-const sixEN={"lang":"en","projectId":"pocket-six","name":"Pocket Six","mode":"library","missions":[{"id":"race"},{"id":"swim"},{"id":"pulse"},{"id":"watch"},{"id":"village"},{"rules":{"wind":1},"id":"soar","title":"Lou’s Sky Run","hero":"Lou","companion":"Grandpa","color":"#dc4633","story":"Lou, Grandpa wrote a waltz for your first flight. Fly his music across the islands. Who plays the last note, the pianist or the ferry band?","ending":"One last note floats across the harbour. Grandpa whistles it back. Ever since your first flight, Lou, that’s the sound your engine makes.","alternate":"On the ferry, the first violin hands you the bow. You play the final note. For once, nobody minds missing the tide.","seed":263,"difficulty":1}]};
-const sixFR={"lang":"fr","projectId":"pocket-six","name":"Pocket Six","mode":"library","missions":[{"id":"race"},{"id":"swim"},{"id":"pulse"},{"id":"watch"},{"id":"village"},{"rules":{"wind":1},"id":"soar","color":"#dc4633","seed":263,"difficulty":1}]};
+const sixEN={"lang":"en","projectId":"pocket-six","name":"Pocket Six","mode":"library","missions":[{"id":"race","rules":{"secret":"on"}},{"id":"swim","rules":{"secret":"on"}},{"id":"pulse","rules":{"secret":"on"}},{"id":"watch","rules":{"secret":"on"}},{"id":"village","rules":{"build":"on"}},{"rules":{"wind":1,"secret":"on"},"id":"soar","title":"Lou’s Sky Run","hero":"Lou","companion":"Grandpa","color":"#dc4633","story":"Lou, Grandpa wrote a waltz for your first flight. Fly his music across the islands. Who plays the last note, the pianist or the ferry band?","ending":"One last note floats across the harbour. Grandpa whistles it back. Ever since your first flight, Lou, that’s the sound your engine makes.","alternate":"On the ferry, the first violin hands you the bow. You play the final note. For once, nobody minds missing the tide.","seed":263,"difficulty":1}]};
+const sixFR={"lang":"fr","projectId":"pocket-six","name":"Pocket Six","mode":"library","missions":[{"id":"race","rules":{"secret":"on"}},{"id":"swim","rules":{"secret":"on"}},{"id":"pulse","rules":{"secret":"on"}},{"id":"watch","rules":{"secret":"on"}},{"id":"village","rules":{"build":"on"}},{"rules":{"wind":1,"secret":"on"},"id":"soar","color":"#dc4633","seed":263,"difficulty":1}]};
 const $=id=>document.getElementById(id);
 const seed=()=>1+crypto.getRandomValues(new Uint32Array(1))[0]%2147483647;
 const uuid=()=>crypto.randomUUID?.()||'pocket-'+seed()+'-'+seed();
@@ -49,6 +49,9 @@ const raceFields=['gear','place','chapters','finaleTitles'];
 function snowControl(){
  $('snowBox').hidden=id!=='race'||$('circuit').value!=='2';
  if($('snowBox').hidden)$('snow').value='dry';
+ $('pitBox').hidden=id!=='race';
+ $('hideoutBox').hidden=!switches[id]?.includes('secret')||expedition();
+ $('worksBox').hidden=id!=='village';
 }
 let customTitle=false,raceRules,raceDetails,swimRules,watchRules;
 const languageKey='pocket.studio.language';
@@ -152,6 +155,7 @@ function difficulty(n){
  level=n;
  [...$('levels').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i+1)));
 }
+const hide=m=>{if($('hideout').value==='on')m.rules.secret='on'};
 function getProject(){
  if(!$('settings').reportValidity())throw Error('Vérifie les champs de la cartouche.');
  const m={id,title:$('title').value,seed:Number($('seed').value),difficulty:level,color:$('tint').value};
@@ -162,10 +166,12 @@ function getProject(){
  else if(switches[id]?.length)m.rules={[switches[id][0]]:id==='crossing'?$('value').value:Number($('value').value)};
  if(id==='swim'){
   if(expedition())m.rules.rescue='expedition';
+  else hide(m);
   if(m.rules.current===2&&swimRules?.current===undefined)delete m.rules.current;
   if(!Object.keys(m.rules).length&&(!swimRules||swimRules.rescue))delete m.rules;
  }
  if(id==='watch'){
+  hide(m);
   if(m.rules.horde===2&&watchRules?.horde===undefined)delete m.rules.horde;
   for(const [key,base] of [['arsenal','classic'],['station','platform']]){
    const value=$(key).value;
@@ -175,12 +181,16 @@ function getProject(){
   if(survival||watchRules?.survival===false)m.rules.survival=survival;
   if(!Object.keys(m.rules).length&&!watchRules)delete m.rules;
  }
+ if(['soar','brawl','pulse'].includes(id))hide(m);
+ if(id==='village'&&$('works').value==='on')m.rules.build='on';
  if(id==='forge')m.rules.style=$('style').value;
  if(id==='race'){
   const circuit=Number($('circuit').value);
   if(raceDetails.defaultDifficulty&&level===2)delete m.difficulty;
   Object.assign(m,raceDetails.fields);
   if(circuit===2&&$('snow').value==='tracks')m.rules.snow='tracks';
+  if($('pit').value==='crew')m.rules.pit='crew';
+  hide(m);
   if(circuit!==1||raceRules?.circuit!==undefined)m.rules.circuit=circuit;
   if(m.rules.turbo===2&&raceRules?.turbo===undefined)delete m.rules.turbo;
   if(!Object.keys(m.rules).length&&!raceRules)delete m.rules;
@@ -230,7 +240,9 @@ function prepare(next,p){
  }
  $('styleBox').hidden=id!=='forge';$('style').value=m.rules?.style||'choice';
  $('circuitBox').hidden=id!=='race';$('circuit').value=m.rules?.circuit??1;
- $('snow').value=m.rules?.snow??'dry';snowControl();
+ $('snow').value=m.rules?.snow??'dry';$('pit').value=m.rules?.pit??'none';
+ // A new cartridge starts with its secret and its hamlet. An opened project keeps what it had.
+ $('hideout').value=m.rules?.secret??(p?'none':'on');$('works').value=m.rules?.build??(p?'none':'on');snowControl();
  $('altBox').hidden=$('names').hidden=id==='crossing';
  const [,rule,options]=modes[id];
  $('rulesBox').hidden=!rule;
@@ -309,6 +321,7 @@ for(const key of ['arsenal','station','survival'])$(key).onchange=attempt(async(
 });
 $('rescue').onchange=attempt(async()=>{
  refreshStory(currentBase(!expedition()),currentBase());
+ snowControl();
  modeLabels();
  await show();
 });

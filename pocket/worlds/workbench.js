@@ -1,5 +1,6 @@
 // A little switchman's table. All play pieces share one XZ frame with the physics.
 // No shadow maps or render targets: the enamel has a moving contact-light pass.
+import {eased,softBox,softRod,softStone} from './soft.js';
 export function workbench({scene,camera,THREE:T,c}) {
   const biome=c.saga.biome,port=biome==='harbor',frost=biome==='summit'
   const pi=Math.PI,tau=2*pi,sides=[-1,1]
@@ -19,10 +20,10 @@ export function workbench({scene,camera,THREE:T,c}) {
   const board=group(scene)
   const dial=group(board)
   const forms={
-    box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(1,1,1,20),
-    pot:new T.CylinderGeometry(1,.75,1,16),cone:new T.ConeGeometry(1,1,10),
-    ball:new T.SphereGeometry(1,10,7),rock:new T.DodecahedronGeometry(1),
-    rim:new T.TorusGeometry(1,.09,6,36),wire:new T.TorusGeometry(1,.039,6,48)
+    box:softBox(T),cyl:softRod(T,1,1,1,20),
+    pot:softRod(T,1,.75,1,20),cone:new T.ConeGeometry(1,1,18),
+    ball:new T.SphereGeometry(1,18,12),rock:softStone(T,new T.DodecahedronGeometry(1)),
+    rim:new T.TorusGeometry(1,.09,10,36),wire:new T.TorusGeometry(1,.039,10,48)
   }
   // Accumulate local geometry by moving assembly rather than one draw per rivet.
   const satin=new T.MeshStandardMaterial({roughness:.65,metalness:.055,vertexColors:true})
@@ -38,7 +39,7 @@ export function workbench({scene,camera,THREE:T,c}) {
     rgb.set(color)
     for(let i=0;i<(g.index?.count??p.count);i++){
       const n=g.index?g.index.getX(i):i
-      v.fromBufferAttribute(p,n).applyMatrix4(tmp.matrix)
+      eased(v.fromBufferAttribute(p,n),g,n,tmp.matrix).applyMatrix4(tmp.matrix)
       xyz.push(v.x,v.y,v.z)
       v.fromBufferAttribute(g.attributes.normal,n).applyNormalMatrix(normal)
       normals.push(v.x,v.y,v.z)
@@ -445,7 +446,7 @@ export function workbench({scene,camera,THREE:T,c}) {
   bake(train)
   for(const g of Object.values(forms))g.dispose()
   const steamMat=new T.MeshBasicMaterial({color:0xfff3d9,transparent:true,opacity:.22,depthWrite:false})
-  const vapour=new T.SphereGeometry(1,8,6)
+  const vapour=new T.SphereGeometry(1,18,12)
   const steam=Array.from({length:6},()=>mesh(scene,vapour,steamMat))
   return function update(s,t,dt){
     const p=s.puzzle

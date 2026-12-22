@@ -1,4 +1,7 @@
+import {softBox} from './soft.js';
+import {grain,weld,fish,boulder,twig,frond,spike,chimney,bubble,hoop,bed,rayGeometry,rayMaterial,wing,cord,netHalf} from './swim-life.js';
 import {create,airVents,cutTarget} from './swim.js';
+import {wreck,sunk,dusk} from './swim-wreck.js';
 
 // Position alone determines the shot. Both knots stay in the same frame
 // through a release, a dropped cut, a pause or the replay of a save.
@@ -32,12 +35,13 @@ export function view({scene,hero,camera,THREE:T,c}){
  const group=(parent,x=0,y=0,z=0)=>{
   const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
  };
- const egg=new T.SphereGeometry(.5,14,9),stone=new T.DodecahedronGeometry(.5),
-  cube=new T.BoxGeometry(),ring=new T.TorusGeometry(.5,.038,6,36),
-  cone=new T.ConeGeometry(.5,1,7),paints=new Map();
+ const egg=new T.SphereGeometry(.5,22,15),stones=[2.1,5.6,8.3].map(k=>boulder(T,k)),stone=stones[0],shelf=boulder(T,4.4,{seg:84,rows:44,fine:.012}),
+  cube=softBox(T),ring=new T.TorusGeometry(.5,.038,10,48),gate=hoop(T),rope3=cord(T),line3=cord(T).rotateZ(PI/2),
+  cone=new T.ConeGeometry(.5,1,18),stalk=twig(T),leaf=frond(T),drip=spike(T),vent=chimney(T),paints=new Map();
  function put(g,shape,color,x,y,z,w,h,d,angle=0){
-  if(!paints.has(color))paints.set(color,new T.MeshLambertMaterial({color}));
-  const m=new T.Mesh(shape,paints.get(color));m.scale.set(w,h,d);
+  const key=color+(shape.attributes.color?'v':'');
+  if(!paints.has(key))paints.set(key,new T.MeshLambertMaterial({color,vertexColors:!!shape.attributes.color}));
+  const m=new T.Mesh(shape,paints.get(key));m.scale.set(w,h,d);
   m.position.set(x,y,z);m.rotation.z=angle;g.add(m);return m;
  }
  const gold=0xffbc2c,ivory=0xfff8d5,teal=0x16e9d8,ink=0x102453;
@@ -79,25 +83,29 @@ export function view({scene,hero,camera,THREE:T,c}){
  });
  const sea=new T.Mesh(new T.PlaneGeometry(32,18),water);sea.position.z=-28;scene.add(sea);
  // Static details share one draw per shape and depth layer.
+ const matter=[false,true].map(vertexColors=>grain(new T.MeshLambertMaterial({vertexColors})));
  function batch(parent,build){
   const sets=new Map(),tmp=new T.Object3D(),tint=new T.Color();
   function add(shape,color,x,y,z,w,h,d,a=0){
    tmp.position.set(x,y,z);tmp.rotation.set(0,0,a);tmp.scale.set(w,h,d);tmp.updateMatrix();
+   // Three worn rocks take turns, so no two neighbours share an outline.
+   if(shape===stone)shape=stones[Math.abs(Math.round(x*7+y*13))%3];
    if(!sets.has(shape))sets.set(shape,[]);
    sets.get(shape).push([tmp.matrix.clone(),color]);
   }
   build(add);
   for(const [shape,list] of sets){
-   const mesh=new T.InstancedMesh(shape,new T.MeshLambertMaterial(),list.length);
+   const mesh=new T.InstancedMesh(shape,matter[+!!shape.attributes.color],list.length);
    list.forEach(([m,color],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,tint.set(color))});
    parent.add(mesh);
   }
  }
  const far=group(scene),shoal=group(scene),currents=[];
- // Six hundred small polyps can be visible at once. Keep high tessellation for Alba.
- const bud=new T.SphereGeometry(.5,7,5);
- batch(far,add=>{
-  for(let i=0;i<56;i++){
+ // Small polyps and buds. Keep high tessellation for Alba.
+ const bud=new T.SphereGeometry(.5,12,8);
+ // The distant layers are cut into lengths, so only the stretch in view is drawn.
+ for(let part=0;part<4;part++)batch(far,add=>{
+  for(let i=part*14;i<part*14+14;i++){
    const h=3+rnd()*11;
    const x=i*1.6-18;
    add(stone,pick([0x112e57,0x184767,0x183359]),x,-7,-18+rnd(),4+rnd()*5,h,3,rnd()-.5);
@@ -109,23 +117,12 @@ export function view({scene,hero,camera,THREE:T,c}){
    }
   }
  });
- batch(shoal,add=>{
-  for(let i=0;i<98;i++){
-   const x=rnd()*110-18,y=2.2+sin(x*.48)*1.7+rnd()*2,k=.18+rnd()*.44;
-   add(bud,0x198b98,x,y,-10,k,k*.37,.16);
-   add(cone,0x198b98,x-k*.51,y,-10,k*.42,k*.35,.14,-PI/2);
-   add(bud,0x6fdad4,x+k*.26,y+.04*k,-9.91,.055,.055,.04);
-  }
- });
+ const distant=fish(T,{back:0x9fb8c0,side:0xffffff,belly:0xdff6f2,eye:0xc8fff6,fine:0}),flock=Array.from({length:98},()=>{const x=rnd()*110-18;return [x,2.2+sin(x*.48)*1.7+rnd()*2,.18+rnd()*.44]}).sort((a,b)=>a[0]-b[0]);
+ for(let part=0;part<7;part++)batch(shoal,add=>{for(const [x,y,k] of flock.slice(part*14,part*14+14))add(distant,0x198b98,x-k*.1,y,-10,k*1.2,k*1.05,.8)});
  // A single instanced school. The two streams part around the swimmer or the ray.
  // Coordinates are analytic so seeking, resuming and reduced motion need no particles to catch up.
- const fryGeo=new T.BufferGeometry();
- fryGeo.setAttribute('position',new T.Float32BufferAttribute([
-   -.34,0,0, .04,.18,0, .54,0,0, .04,-.125,0, .04,.025,.13, -.64,.17,0, -.54,0,.03, -.64,-.15,0
- ],3));
- fryGeo.setIndex([0,4,1,1,4,2,2,4,3,3,4,0,5,6,0,0,6,7]);
- fryGeo.computeVertexNormals();
- const fry=new T.InstancedMesh(fryGeo,new T.MeshLambertMaterial({side:T.DoubleSide}),42);
+ const fryGeo=fish(T,{back:0x7f9db5,side:0xe8f6fa,belly:0xffffff,fin:0xa8c4d4,fine:0});
+ const fry=new T.InstancedMesh(fryGeo,new T.MeshLambertMaterial({vertexColors:true}),42);
  fry.instanceMatrix.setUsage(T.DynamicDrawUsage);
  fry.frustumCulled=false;
  scene.add(fry);
@@ -157,32 +154,27 @@ export function view({scene,hero,camera,THREE:T,c}){
    minnow.scale.setScalar(k);
    minnow.updateMatrix();fry.setMatrixAt(i,minnow.matrix);
    const flash=Math.pow(Math.max(0,cos(.73*x+phase*.18+t*2)),8);
-   glint.setRGB(.055+.44*flash,.34+.43*flash,.46+.34*flash);
+   glint.setRGB(.2+.62*flash,.5+.42*flash,.62+.33*flash);
    fry.setColorAt(i,glint);
   }
   fry.instanceMatrix.needsUpdate=fry.instanceColor.needsUpdate=true;
  }
+ // Both flanks are finished: the shoals turn round at each end of their beat.
+ const wag={value:0},kinds=[fish(T,{back:0x2a9fb0,side:0x4fd0d6,belly:0xd8fff2,band:0xfff8d5,fin:0x9ff0e6}),fish(T,{back:0xf27a22,side:0xffa646,belly:0xffe2a4,band:0xfff8d5,fin:0xffd27a})];
+ const swim=new T.MeshLambertMaterial({vertexColors:true});
+ swim.onBeforeCompile=q=>{q.uniforms.wag=wag;q.vertexShader='uniform float wag;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float tail=max(0.,.12-position.x);transformed.z+=tail*tail*.62*sin(wag+instanceMatrix[3].x*2.);}')};
  const shoals=Array.from({length:6},(_,i)=>{
-  const g=group(scene,i*21+4,0,-6),tails=group(g);
-  const fish=Array.from({length:6},(_,j)=>({x:-j*.84,y:sin(j*2.4)*.69,k:.65+rnd()*.48}));
-  const color=i%2?0xffa646:0x42c4ce;
-  batch(g,add=>{
-   for(const {x,y,k} of fish){
-    add(egg,color,x,y,0,k,k*.45,.19,.09);
-    add(egg,ivory,x-.1*k,y,.065,k*.14,k*.43,.09,-.13);
-    add(egg,ink,x+.26*k,y+.07*k,.09,.09,.09,.055);
-    add(cone,color,x-.12*k,y+.21*k,0,.37*k,.31*k,.08,.56);
-   }
-  });
-  batch(tails,add=>{
-   for(const {x,y,k} of fish)for(const d of [-1,1])
-    add(egg,color,x-.51*k,y+d*.09*k,0,k*.34,k*.14,.12,-d*.71);
-  });
-  return {g,tails};
+  const g=group(scene,i*21+4,0,-6),mesh=new T.InstancedMesh(kinds[i%2],swim,6),m=new T.Object3D();
+  const list=Array.from({length:6},(_,j)=>[((j*.38)%1-.5)*3.9,sin(j*2.4)*.72,.3*sin(j*4),.65+rnd()*.48]);
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;
+  // The shoal keeps its shape: at the end of the beat each fish turns in place.
+  const pose=t=>{list.forEach(([x,y,z,k],j)=>{const u=.27*(t-j*.16)+i,c=Math.cos(u);
+    m.position.set(x+5*sin(u),y+.12*sin(t*1.3+j*2),z);m.rotation.set(0,PI/2-Math.atan(16*c),.09*c);m.scale.setScalar(k);m.updateMatrix();mesh.setMatrixAt(j,m.matrix)});mesh.instanceMatrix.needsUpdate=true};
+  g.add(mesh);return {g,pose};
  });
  function coral(add,x,y,z,k,a,depth,col){
   const dx=-sin(a)*k,dy=cos(a)*k;
-  add(bud,col,x+dx*.5,y+dy*.5,z,k*.26,k*1.36,k*.31,a);
+  add(stalk,col,x+dx*.5,y+dy*.5,z,k*.27,k*1.16,k*.31,a);
   if(depth>0){
    for(const side of [-1,1])coral(add,x+dx,y+dy,z+.03,k*(.61+rnd()*.19),a+side*(.35+rnd()*.39),depth-1,col);
   }else add(bud,0xffd69a,x+dx,y+dy,z+.02,.11,.14,.12);
@@ -190,13 +182,15 @@ export function view({scene,hero,camera,THREE:T,c}){
  const reefColors=[0x213766,0x254375,0x205683,0x23627c];
  for(let i=-1;i<=9;i++){
   const g=group(scene,i*16);
+  g.add(new T.Mesh(bed(T,i*16,i*16+16).translate(-i*16,0,0),matter[1]));
   batch(g,add=>{
-   add(cube,0x10244c,8,-8,0,16,2.4,4);
    for(let j=0;j<20;j++){
     const x=rnd()*16;
     add(stone,pick(reefColors),x,-7.3,rnd()*2,1.4+rnd()*3,1.1+rnd()*2,2,rnd()-.5);
-    if(j%3===0)coral(add,x,-6.8,-1,.49+rnd()*.7,rnd()-.5,3,pick([0xff544e,0xff8745,0xff629c,0x4bd4be]));
-    for(let d=-1;d<=1;d++)add(bud,pick([0x137c80,0x269889,0x40b8a2]),x+d*.23,-6.5,-2,.38,rnd()*2+1,1,-d*.4);
+    // Nothing grows on the mineral of a vent.
+    const clear=airVents(layout).every(v=>Math.abs(i*16+x-v)>2.1);
+    if(j%3===0)coral(clear?add:()=>{},x,-6.95,-1,.49+rnd()*.7,rnd()-.5,3,pick([0xff544e,0xff8745,0xff629c,0x4bd4be]));
+    for(let d=-1;d<=1;d++)add(leaf,pick([0x137c80,0x269889,0x40b8a2]),x+d*.23,-6.5,-2,.44,rnd()*2+1,1,-d*.4);
    }
   });
  }
@@ -256,7 +250,7 @@ export function view({scene,hero,camera,THREE:T,c}){
     add(egg,0x5bcfdd,(j%2?1:-1)*(3.6+rnd()*1.5),rnd()*9-4.5,-1,.036,.24+rnd()*.46,.05);
   });
   batch(g,add=>{
-   add(stone,0x132d5f,0,0,-.8,6.6,r.r*2,3);
+   add(shelf,0x20457a,0,0,-.8,6.6,r.r*2.04,3);
    for(let j=0;j<16;j++){
     const x=rnd()*4.6-2.3;
     add(stone,pick(reefColors),x,(rnd()-.5)*1.9,-.6+rnd(),1.7,1.5+rnd()*.6,1.5,rnd());
@@ -266,9 +260,9 @@ export function view({scene,hero,camera,THREE:T,c}){
     for(let k=0;k<4;k++){
      const a=-.74+.48*k+.12*sin(j*4);
      const h=.53+.34*cos(j*2+k+r.x);
-     add(bud,k%2?0x23afa0:0x55dfbf,j-.26*sin(a),r.r-1.15+.23*cos(a),1.09,.21,h,.22,a);
+     add(leaf,k%2?0x23afa0:0x55dfbf,j-.26*sin(a),r.r-1.15+.23*cos(a),1.09,.25,h,.22,a);
     }
-    add(cone,0x214772,j,-r.r+.6,-.1,.88,1+rnd()*.6,.9,PI);
+    add(drip,0x2b5684,j,-r.r+.5,-.1,1.15,1.3+rnd()*.6,.9);
    }
    for(let j=0;j<7;j++){
     const a0=r.x*1.35+j*3.23;
@@ -283,29 +277,10 @@ export function view({scene,hero,camera,THREE:T,c}){
   });
  }
  // Cartoon eagle ray with spotted wings, a white belly and a tapering tail.
+ const rayGeo=rayGeometry(T);
  function manta(x,y,z,k){
-  const g=group(scene,x,y,z);g.scale.setScalar(k);
-  const fins=[];
-  put(g,egg,0x285ac0,0,0,0,2.3,.96,1.64);
-  put(g,egg,ivory,.13,-.2,.06,2.13,.69,1.62);
-  put(g,cone,ink,-2,0,0,.18,2.8,.18,PI/2);
-  for(const side of [-1,1]){
-   const fin=group(g,0,0,side*.44);fins.push(fin);
-   batch(fin,add=>{
-    for(let i=0;i<11;i++){
-     const a=i/11;
-     add(egg,0x296ad3,-a*a*.72,.19*a*a,side*i*.17,1.93*(1-a),.41*(1-a),.64);
-     if(i%2===0)add(egg,0xaefbff,.42-a,.21*(1-a+a*a),side*i*.17,.14,.046,.16);
-    }
-   });
-   batch(g,add=>{
-    add(egg,ivory,.69,.14,side*.59,.37,.38,.25);
-    add(egg,ink,.74,.15,side*.67,.25,.26,.18);
-    add(egg,0xffffff,.79,.21,side*.74,.08,.08,.08);
-    add(egg,teal,1.06,0,side*.31,.68,.24,.24,.26);
-   });
-  }
-  return {g,fins};
+  const g=group(scene,x,y,z),{mat,beat}=rayMaterial(T);g.scale.setScalar(k);
+  const m=new T.Mesh(rayGeo,mat);m.frustumCulled=false;g.add(m);return {g,beat};
  }
  const ray=manta(65,0,0,1.68);
  const family=[];
@@ -314,26 +289,25 @@ export function view({scene,hero,camera,THREE:T,c}){
  batch(scene,add=>{
   for(let i=0;i<9;i++){
    const t=i*PI/8;
-   add(stone,pick(reefColors),128+cos(t)*4,-5.7+sin(t)*4,-4,2.3,2.4,2,t);
+   add(stone,pick(reefColors),128+cos(t)*4,-5.7+sin(t)*4,-4,2.75,2.6,2,t);
+   // A second course breaks the string of pearls, with weed in its joints.
+   for(const [d,k] of [[3.05,1.1],[4.95,1.25]])add(stone,reefColors[(i*3+(d>4?1:0))%4],128+cos(t+.2)*d,-5.7+sin(t+.2)*d,-3.5,k*1.2,k,1.2,t*3);
+   for(const d of [-.3,0,.3])if(i>0&&i<8)add(leaf,[0x23afa0,0x137c80,0x40b8a2][(i+(d>0?1:0))%3],128+cos(t+d*.25)*5.05,-5.7+sin(t+d*.25)*5.05,-2.5,.36,1.15,.4,t-PI/2+d*1.6);
   }
-  for(const side of [-1,1])add(ring,side>0?gold:teal,124,side*3.65,-1,3.8,3.8,.7);
+  for(const side of [-1,1])add(gate,side>0?gold:teal,124,side*3.65,-1,3.8,3.8,2.2);
  });
+ const mesh=[-1,1].map(d=>netHalf(T,d)),twine=new T.MeshLambertMaterial({vertexColors:true});
+ // The strap the poachers left across her back, until both knots are cut.
+ const strap=group(ray.g);
+ {const over=k=>new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({length:22},(_,i)=>{const [side,a]=i<11?[(i-5)/5,PI/2]:[(16-i)/5,PI*1.5],p=wing(side*.4,a);return new T.Vector3(.04+k+p[0]*0,p[1]+(i<11?.035:-.035),p[2])}),true),48,.03,6);
+  const w=weld(T);for(const k of [-.045,.045])w.add(over(k),0xffe9b8);w.add(new T.TorusGeometry(.13,.035,8,26),0xffbc2c,[.04,.44,.3],[1,1,1],[PI/2-.6,0,0]).add(new T.SphereGeometry(.5,12,8),0xe68c32,[.04,.46,.3],[.12,.1,.12]);
+  strap.add(new T.Mesh(w.done(),twine))}
  const nets=layout.nets.map(({x,y})=>{
   const g=group(scene,x,y,1);
-  const halves=[-1,1].map(d=>{
-   const half=group(g);
-   batch(half,add=>{
-    for(const side of [-1,1])for(let n=-2;n<=2;n++){
-     add(cube,0xff9653,n*.53-d*side*.32,d*.52,.1,.055,1.235,.07,side*.55);
-     add(egg,ivory,n*.53-d*side*.64,d*1.04,.1,.13,.13,.13);
-    }
-    add(egg,gold,0,d*.12,.15,.68,.44,.58);
-   });
-   return half;
-  });
+  const halves=[-1,1].map(d=>{const half=group(g);half.add(new T.Mesh(mesh[d>0?1:0],twine));return half});
   const rope=group(g,65-x,-y,-.18);
-  put(rope,cube,ivory,(x-65)/2,y/2,0,Math.hypot(65-x,y),.065,.09,Math.atan2(y,x-65));
-  const halo=put(g,ring,gold,0,0,.35,2.3,2.3,1);
+  put(rope,rope3,ivory,(x-65)/2,y/2,0,Math.hypot(65-x,y),.085,.1,Math.atan2(y,x-65));
+  const halo=put(g,gate,gold,0,0,.35,2.3,2.3,1.6);
   const spray=group(g);
   batch(spray,add=>{
    for(let j=0;j<14;j++){
@@ -346,17 +320,14 @@ export function view({scene,hero,camera,THREE:T,c}){
  const bubbles=[];
  for(const x of airVents(layout)){
   batch(scene,add=>{
-   for(const d of [-1,0,1]){
-    add(cone,0x116c89,x+d*.52,-5.7,-1,.95,2.3,.99,d*.18);
-    add(ring,teal,x+d*.39,-5,-.4,.51,.29,.45);
-   }
-   add(ring,teal,x,0,-.8,2.65,2.65,.6);
+   for(const [d,w,h] of [[-1,1.05,1.75],[1,.95,1.45],[.05,1.2,2.5]])add(vent,0x1c7f95,x+d*.72,-7.05+h*.5,d?-1.2:-.9,w,h,1,-d*.12);
+   for(let j=0;j<5;j++)add(stone,j%2?0x1b5f7c:0x23627c,x+(j-2)*.62,-6.98+.06*(j%2),-.3-.3*(j%2),.75,.5,.6,j);
+   add(gate,teal,x,0,-.8,2.65,2.65,1.6);
   });
-  for(let i=0;i<12;i++){
-   const size=.13+rnd()*.39;
-   bubbles.push({x,i,m:put(scene,ring,0xa9ffff,x,0,-.5,size,size,.58)});
-  }
+  for(let i=0;i<12;i++)bubbles.push({x,i,size:.13+rnd()*.39});
  }
+ const pearlGeo=bubble(T),foamy=new T.InstancedMesh(pearlGeo,new T.MeshLambertMaterial({color:0xa9ffff,emissive:0x1d4a50}),bubbles.length);
+ foamy.instanceMatrix.setUsage(T.DynamicDrawUsage);foamy.frustumCulled=false;scene.add(foamy);
  // Alba porte sa lanterne au-dessus du masque.
  hero.visible=false;
  const diver=group(scene),head=group(diver,.43,.12),eyes=group(head,.14,.053,.64);
@@ -495,6 +466,9 @@ export function view({scene,hero,camera,THREE:T,c}){
    add(egg,gold,.612,0,0,.12,.238,.23);
    add(egg,patina,.782,0,0,.38,.288,.29);
    add(egg,glass,.755,.1,.024,.165,.097,.14,-.27);
+   // A thumb and a rolled cuff turn the mitt into a hand.
+   add(egg,patina,.79,.13,.1,.24,.115,.13,.75);
+   add(egg,brass,.655,0,0,.075,.262,.262);
   });
   return {leg,shin,flipper,bend:fin(flipper,side),arm,side};
  });
@@ -506,7 +480,7 @@ export function view({scene,hero,camera,THREE:T,c}){
   return pivot;
  });
  put(shears,egg,brass,0,0,.055,.134,.132,.066);
- const wake=new T.InstancedMesh(ring,new T.MeshBasicMaterial({color:ivory}),7);
+ const wake=new T.InstancedMesh(pearlGeo,new T.MeshBasicMaterial({color:ivory}),7);
  wake.instanceMatrix.setUsage(T.DynamicDrawUsage);
  wake.frustumCulled=false;
  scene.add(wake);
@@ -517,13 +491,13 @@ export function view({scene,hero,camera,THREE:T,c}){
   const buoy=group(root,56,0,.4),secured=group(buoy);
   batch(buoy,add=>{
    add(egg,ink,0,0,-.17,2.1,2.1,.24);
-   add(ring,teal,0,0,0,2.1,2.1,.7);
+   add(gate,teal,0,0,0,2.1,2.1,1.4);
    add(ring,ivory,0,.52,.06,.36,.36,.58);
    add(egg,mint,0,-.12,.04,.16,1.14,.16);
    add(egg,mint,0,.19,.04,.93,.15,.13);
    for(const d of [-1,1]){
     add(egg,mint,d*.32,-.51,.04,.81,.19,.15,d*.48);
-    add(cone,ivory,d*.64,-.25,.04,.35,.4,.15,-d*.37);
+    add(leaf,ivory,d*.68,-.2,.06,.34,.5,.2,-d*.3);
    }
   });
   const dial=new T.RingGeometry(1.17,1.34,40,1,PI/2);
@@ -532,7 +506,7 @@ export function view({scene,hero,camera,THREE:T,c}){
    add(ring,gold,0,-.96,.14,.41,.38,.55);
    for(let j=0;j<3;j++)add(egg,ivory,0,-1.18-j*.115,.14,.4,.15,.21,-.19);
   });
-  const line=put(secured,cube,gold,0,0,.09,.094,1,.1);
+  const line=put(secured,line3,gold,0,0,.09,.11,1,.1);
 
   const grotto=group(root,3,0,-1.6);
   batch(grotto,add=>{
@@ -543,6 +517,7 @@ export function view({scene,hero,camera,THREE:T,c}){
    }
    for(const d of [-1,1]){
     coral(add,d*1.94,-1.12,.18,.55,d*.16,2,d===1?rose:teal);
+    for(let j=-2;j<=2;j++)add(leaf,j%2?0x23afa0:0x55dfbf,d*1.94+j*.1,-1.02+.03*Math.abs(j),.3+.02*j,.2,.62-.08*Math.abs(j),.2,-j*.34);
     for(let i=0;i<5;i++){
      const a=.46+i*.31,k=.16+.073*sin(2*i);
      add(egg,i%2?ivory:mint,d*2*cos(a),1.5*sin(a),.21,k,k,k);
@@ -553,7 +528,7 @@ export function view({scene,hero,camera,THREE:T,c}){
    const g=group(grotto,0,side*2.9,1.9),call=group(g);
    batch(g,add=>{
     add(egg,ink,0,0,-.16,1.96,1.91,.31);
-    add(ring,teal,0,0,0,1.95,1.95,.5);
+    add(gate,teal,0,0,0,1.95,1.95,1.2);
     for(let j=-3;j<=3;j++){
      const a=j*.34;
      add(egg,j%2?0xff9273:0xffcb95,.56*sin(a),-.28+.56*cos(a),.04-.029*Math.abs(j),.346,1.006,.25,-a);
@@ -619,7 +594,7 @@ export function view({scene,hero,camera,THREE:T,c}){
    add(ring,mint,0,0,0,.988,.988,.92);
    for(const d of [-1,1])add(egg,ivory,d*.552,0,.04,.59,.19,.18);
   });
-  const tow=put(pass,cube,gold,-1.5,0,.75,1,.108,.13);
+  const tow=put(pass,rope3,gold,-1.5,0,.75,1,.13,.13);
   return (s,t,quiet,cover)=>{
    root.visible=!cover;
    if(cover)return;
@@ -658,7 +633,7 @@ export function view({scene,hero,camera,THREE:T,c}){
   };
  }
 
- const rescue=layout.rescue?rescueArt():null;
+ const rescue=layout.rescue?rescueArt():null,lost=layout.secret?wreck(T,scene,c):null;
  const calf=layout.rescue?manta(3,0,.4,.68):null;
  const ping=layout.rescue?put(scene,ring,gold,0,0,2.1,1,1,.6):null;
  const pulseOrigin=new T.Vector3();
@@ -666,24 +641,22 @@ export function view({scene,hero,camera,THREE:T,c}){
  return (s,t,dt,mode)=>{
   const cover=mode==='cover';
   if(reduced?.matches)t=cover?0:s.time;
-  const {x:cx,y,zoom}=cover?{x:58,y:0,zoom:1.38}:rescueFrame(s,reduced?.matches);
+  const shot=cover?{x:58,y:0,zoom:1.38}:rescueFrame(s,reduced?.matches),down=cover?0:sunk(s),late=cover?0:dusk(s);
+  // Below the sand the frame settles on the hold, whole.
+  const cx=shot.x+(51.2+(s.x-51.2)*.22-shot.x)*down,y=shot.y+(-12.6-shot.y)*down,zoom=shot.zoom+(1.12-shot.zoom)*down;
   camera.position.x=sea.position.x=cx;
-  camera.position.y=y;camera.zoom=zoom;camera.updateProjectionMatrix();
+  camera.position.y=sea.position.y=y;camera.zoom=zoom;camera.updateProjectionMatrix();
   water.uniforms.clock.value=t;water.uniforms.offset.value=cx;
   far.position.x=cx*.62;shoal.position.x=cx*.47+5*sin(t*.09);
   meadow.position.x=cx*.39;drift.value=reduced?.matches?0:t*1.25;
-  shoals.forEach(({g,tails},i)=>{
-   const x=i*21+4+5*sin(.27*t+i);
-   g.position.set(x,(i%2?3.7:-3.9)+.53*sin(t+i),-6);
-   g.rotation.y=PI/2-Math.atan(8*cos(.27*t+i));
-   g.rotation.z=.09*cos(t+i);
-   tails.position.y=.12*sin(t*9+i);
-  });
+  wag.value=t*9;
+  shoals.forEach(({g,pose},i)=>{g.position.set(i*21+4,(i%2?3.7:-3.9)+.53*sin(t+i),-6);pose(t)});
   for(const {jets,flow} of currents){
    const q=(t*.88)%1;
    jets.position.y=flow*.44*sin(2*PI*q);
    jets.scale.x=1+.016*sin(2*PI*q);
   }
+  if(lost){lost(s,t,cx,y,{cover,quiet:reduced?.matches,face:s.face});water.uniforms.cave.value=Math.max(down,.86*late);water.uniforms.beam.value.set(s.x-cx+.69*s.face,s.y-y+.53)}
   const target=!cover&&s.cut?cutTarget(s):null;
   const facing=cover?1:target?Math.sign(target.x-s.x)||s.face:s.face;
   const speed=cover?.22:Math.min(1,Math.hypot(s.vx,s.vy)/7);
@@ -691,7 +664,7 @@ export function view({scene,hero,camera,THREE:T,c}){
   const phase=motion*6.2;
   const tilt=cover?-.22:target?0:s.vy*.072+.039*sin(motion*2.7);
   const size=cover?1.84:.93;
-  diver.position.set(cover?61.5:s.x,cover?1.53+.12*sin(t):s.y,3);
+  diver.position.set(cover?61.5:s.x,cover?1.53+.12*sin(t):s.y,lost?6:3);
   diver.scale.set(facing*size,size,size);
   diver.rotation.z=facing*tilt;
   head.rotation.z=.085+.059*sin(motion*2.15);
@@ -700,7 +673,7 @@ export function view({scene,hero,camera,THREE:T,c}){
   eyes.position.x=.14+.022*sin(motion*.97);
   glow.scale.setScalar(.41+.038*sin(motion*4));
   bulb.material.emissive.set(s.air<28&&!cover?0xff532a:0xffe6a1);
-  torch.value=cover?.14:.112+.17*(rescue?1-ramp(s.x,5,39):0)+.08*(1-ramp(s.y,-5,2));
+  torch.value=cover?.14:.2*Math.max(down,late)+.112+.17*(rescue?1-ramp(s.x,5,39):0)+.08*(1-ramp(s.y,-5,2));
   const power=reduced?.matches?0:.087+.28*speed;
   for(const {leg,shin,flipper,bend,arm,side} of limbs){
    leg.rotation.z=.212+side*(.244+power*sin(phase));
@@ -733,7 +706,7 @@ export function view({scene,hero,camera,THREE:T,c}){
    else child.position.set(m.x-m.face*1.52,m.y+(m.y>2?-1:1)*1.13,.4);
    child.rotation.y=s.stage===1?0:m.face<0?PI:0;
    child.rotation.x=.52;
-   calf.fins.forEach((f,i)=>f.rotation.x=(i?1:-1)*.52*sin(motion*4));
+   calf.beat.value=motion*4;
    ping.visible=!cover&&!!(s.lamp||s.shield);
    if(ping.visible){
     bulb.getWorldPosition(pulseOrigin);
@@ -747,10 +720,11 @@ export function view({scene,hero,camera,THREE:T,c}){
   }else ray.g.position.set(cover?62.22:65,cover?-1.85:0,0);
   ray.g.rotation.y=cover?2.57:s.mother?.face<0?PI:0;
   ray.g.scale.setScalar(cover?1.29:1.23);
-  for(const {g,fins} of [ray,...family]){
+  strap.visible=!cover&&(s.rescue?s.stage<1:s.stage<2);
+  for(const {g,beat} of [ray,...family]){
    g.rotation.x=.52+.08*sin(t*2+g.position.x*.02);
    g.rotation.z=.085*sin(t*2.7);
-   fins.forEach((f,i)=>f.rotation.x=(i?1:-1)*.52*sin(t*3.7+g.position.z));
+   beat.value=t*3.7+g.position.z;
   }
   nets.forEach((net,i)=>{
    const {g,halo,halves,rope,spray}=net;
@@ -779,10 +753,13 @@ export function view({scene,hero,camera,THREE:T,c}){
   });
   school(s,t,cover,reduced?.matches);
   previousStage=s.stage;
-  for(const {m,x,i} of bubbles){
-   m.visible=!cover;
-   m.position.set(x+.6*sin(i*7+t*1.6),-5+(i+t*1.8)%12,-.5);
-  }
+  foamy.visible=!cover;
+  bubbles.forEach(({x,i,size},j)=>{
+   // They leave the mouth of the chimney small and swell on the way up.
+   const rise=(i+t*1.8)%12,k=size*Math.min(1,.35+rise*.3);
+   bubblePose.makeScale(k,k*(1+.07*sin(t*7+i)),k);bubblePose.setPosition(x+.6*sin(i*7+t*1.6)*Math.min(1,rise*.5),-4.7+rise,-.5);foamy.setMatrixAt(j,bubblePose);
+  });
+  foamy.instanceMatrix.needsUpdate=true;
   demand.updateMatrix();
   head.updateMatrix();
   end.copy(coupling).applyMatrix4(demand.matrix).applyMatrix4(head.matrix).sub(hose.position);

@@ -211,6 +211,8 @@ export async function playRelay(dir,mode='trio',file=mode==='trio'?'arcade':'mid
       if(locked){
         assert(await el('resume').isDisabled());
         await write(final);
+        // Storage reaches other tabs a moment later, sometimes after the lock on a busy machine.
+        await p.waitForFunction(([k,v])=>localStorage.getItem(k)===v,[key,JSON.stringify(final)],{polling:10});
         await other.evaluate(()=>window.unlock());
       }
       await settled();

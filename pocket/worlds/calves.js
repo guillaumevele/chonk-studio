@@ -75,11 +75,23 @@ export function calves({ THREE: T, scene }) {
     body.setIndex(indices)
     body.computeVertexNormals()
     mesh(root, body, skin)
-    oval(root, deep, -.86, .48, 0, .26, .21, .075).rotation.z = -.63
+    // Swept back, thin at the edges: a fin and a pair of flukes, not discs.
+    const blade = (draw, depth, x, y) => {
+      const p = new T.Shape()
+      draw(p)
+      return new T.ExtrudeGeometry(p, { depth, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 3, curveSegments: 10 }).translate(x, y, -depth / 2)
+    }
+    mesh(root, blade(p => {
+      p.moveTo(.34, -.1); p.quadraticCurveTo(.12, .1, -.24, .3)
+      p.quadraticCurveTo(-.16, .1, -.22, -.1); p.lineTo(.34, -.1)
+    }, .05, -.86, .47), deep)
     const tail = group(root), fins = []
     for (const side of [-1, 1]) {
-      const fluke = oval(tail, deep, -.21, 0, side * .53, .34, .095, .72)
-      fluke.rotation.y = -side * .51
+      const fluke = mesh(tail, blade(p => {
+        p.moveTo(.2, -.02); p.quadraticCurveTo(.12, .5, -.5, 1.02)
+        p.quadraticCurveTo(-.32, .58, -.42, .3); p.quadraticCurveTo(-.4, .1, -.24, -.02); p.lineTo(.2, -.02)
+      }, .05, 0, 0), deep)
+      fluke.rotation.x = side * PI / 2
       const fin = group(root)
       fin.position.set(.08, -.12, side * .64)
       fin.rotation.y = -side * .81

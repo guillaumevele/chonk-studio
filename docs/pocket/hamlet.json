@@ -1,0 +1,24 @@
+{
+  "lang": "en",
+  "projectId": "miller-notebook",
+  "name": "The Miller’s Notebook",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": { "build": "on", "climate": 2 },
+      "id": "village",
+      "title": "The Miller’s Notebook",
+      "place": "Low Mill",
+      "hero": "Lou",
+      "companion": "Alba",
+      "gear": ["Straw hat", "Apron", "Sunflower"],
+      "chapters": ["First harvest", "Gifts for the neighbours", "The village party"],
+      "story": "The mill has been still since the storm. Its old plans are scattered around the hamlet. Alba thinks two people could raise it before tonight’s party.",
+      "ending": "The sails turn for the first time in years. Alba writes a new last page: built with Lou.",
+      "alternate": "They dance under the turning sails. The notebook stays open on the bench, on a blank page for next year.",
+      "finaleTitles": ["The last page", "A blank page"],
+      "seed": 521,
+      "difficulty": 2
+    }
+  ]
+}

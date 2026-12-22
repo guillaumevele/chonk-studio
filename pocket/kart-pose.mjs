@@ -11,7 +11,7 @@ globalThis.document={createElement:()=>({getContext:()=>({
   createLinearGradient:gradient,createRadialGradient:gradient
 })})};
 const vector=(...v)=>new T.Vector3(...v);
-const grid=[[0,1.42,.12],[.8,.29,-.92],[-.8,.29,-.92],[0,.2,-1.47],[0,1.19,.97]];
+const grid=[[0,1.42,.12],[.8,.29,-.92],[-.8,.29,-.92],[0,.2,-1.47],[0,.99,.97]];
 const samples=[],resume=[];
 for(const [i,seed] of [247,521,733,1,2147483647,19].entries()){
  const c={id:'race',color:['#e54224','#ff9d14','#37d7c9'][i%3],seed,rules:{circuit:i%3+1}};

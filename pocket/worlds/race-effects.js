@@ -1,4 +1,14 @@
 import {powers} from './race-hud.js';
+// Light with no outline: it thins towards the rim as seen from the lens, and along its length.
+function haze(m,{rim=1.4,along=0,shell=0}){
+ m.transparent=true;m.depthWrite=false;
+ m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vFace;varying float vLong;').replace('#include <project_vertex>','#include <project_vertex>\nvLong=position.y+.5;vFace=abs(dot(normalize(normalMatrix*normal),normalize(mvPosition.xyz)));');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vFace;varying float vLong;').replace('#include <color_fragment>',`#include <color_fragment>
+diffuseColor.a*=${shell?`${shell.toFixed(2)}+pow(1.-vFace,2.4)`:`pow(vFace,${rim.toFixed(2)})`}${along?`*pow(clamp(1.-vLong,0.,1.),${along.toFixed(2)})*smoothstep(0.,.06,vLong)`:''};`);
+ };
+ m.customProgramCacheKey=()=>[rim,along,shell].join();return m;
+}
 export function kartEffects(T,scene,road,geometry){
  const {sin,cos,PI}=Math;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7,11 +17,13 @@ export function kartEffects(T,scene,road,geometry){
    m.scale.set(w,h,d);m.position.set(x,y,z);parent.add(m);return m;
  };
  const halo=new T.TorusGeometry(1,.039,6,36),orb=new T.SphereGeometry(1,18,12);
+ // A teardrop, round at the nozzle and drawn out to nothing. y runs from there to the tip.
+ const tongue=new T.LatheGeometry([[0,-.5],[.2,-.49],[.38,-.44],[.47,-.36],[.5,-.26],[.46,-.1],[.36,.1],[.23,.3],[.1,.44],[0,.5]].map(p=>new T.Vector2(...p)),18);
  const pulse=Array.from({length:6},()=>{
    const p=new T.Group();scene.add(p);
    art(p,orb,0xffffff,0,0,0,.22,.22,.48);
    const band=art(p,halo,0xff5569,0,0,.18,.47,.47,1);
-   const trail=art(p,geometry.cone,0xff617a,0,0,1.56,.63,2.9,.63,.74);
+   const trail=art(p,tongue,0xff617a,0,0,1.5,.7,3.1,.7,.95);haze(trail.material,{rim:1.3,along:.9});
    trail.rotation.x=PI/2;
    const mine=new T.Group();scene.add(mine);
    art(mine,geometry.disc,0x211c46,0,.09,0,1.95,.18,1.95);
@@ -20,13 +32,16 @@ export function kartEffects(T,scene,road,geometry){
    return {p,band,trail,mine};
  });
  const guard=new T.Group();scene.add(guard);
- art(guard,orb,0x48ffe2,0,.42,0,1.55,1.36,2.29,.19);
- art(guard,halo,0x78fffd,0,.35,0,1.54,2.23,1,.95).rotation.x=PI/2;
+ // A bubble: clear in the middle, bright where it curves away.
+ haze(art(guard,new T.SphereGeometry(1,36,22),0x5cf6e6,0,.42,0,1.55,1.36,2.29,.62).material,{shell:.12});
+ haze(art(guard,new T.TorusGeometry(1,.03,8,72),0x9dfffb,0,.35,0,1.52,2.2,1,.75).material,{rim:.6}).side=T.FrontSide;
+ guard.children[1].rotation.x=PI/2;
  const fire=new T.Group();scene.add(fire);
  const flames=[-1,1].map(side=>{
    const g=new T.Group();fire.add(g);
-   art(g,geometry.cone,0xff9140,0,0,.74,.39,1.7,.39,.87).rotation.x=PI/2;
-   art(g,geometry.cone,0xfffacc,0,0,.34,.29,.98,.29).rotation.x=PI/2;
+   for(const [tint,z,w,l,a,o] of [[0xff7a2a,.8,.5,1.9,.95,{rim:.7,along:.4}],[0xffb52e,.55,.36,1.3,1,{rim:.6,along:.35}],[0xfff3b8,.32,.22,.8,1,{rim:.5,along:.3}]]){
+    const m=art(g,tongue,tint,0,0,z,w,l,w,.99);m.material.opacity=a;m.rotation.x=PI/2;haze(m.material,o);
+   }
    return g;
  });
  const haloHit=art(scene,halo,0xfff3ac,0,0,0,1,1,1,.9);

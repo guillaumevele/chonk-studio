@@ -11,6 +11,8 @@ export const template={
 };
 import {lap,track} from './circuits.js';
 import {freshSnow,traction,compactSnow} from './snow.js';
+import {freshPit,pitting,stepPit,pitPace,ridePit,pitHud,pitLoose,solvePit} from './pit.js';
+import {freshSecret,ridePassage,inPassage,nearPassage,covered,rollOut,secretPace,secretHint,solveSecret} from './race-secret.js';
 export {lap,track};
 const {sin,abs,min,max,sign}=Math;
 const dt=1/60,clamp=(n,a,b)=>max(a,min(b,n)),decay=v=>max(0,v-dt);
@@ -36,6 +38,8 @@ export function create(c){
    kart:true,d:0,x:0,v:0,dx:0,turn:0,boost:0,charge:0,age:0,rank:5,lapTime:0,splits:[],boxes,taken:0,burst:null,clash:0,slip:false,
    item:'',trigger:false,rear:false,shield:0,stun:0,grace:0,rail:0,hit:null,shots:[],warning:null,nextShot:5,
    ...(course===2&&c.rules?.snow==='tracks'?{snow:freshSnow()}:{}),
+  ...(c.rules?.pit==='crew'?{pit:freshPit()}:{}),
+  ...(c.rules?.secret==='on'?{secret:freshSecret()}:{}),
    cars:Array.from({length:4},(_,i)=>({d:6+i*5,x:i%2?3:-3,speed:0,dx:0,stun:0,grace:0,touch:false,kart:i%2===1}))};
 }
 function activate(s,c){
@@ -194,34 +198,40 @@ export function step(s,u,c){
    if(a||b){s.kart=!b;s.dialog=null;s.mode='race';signal(s,440,660,880)}
    return;
  }
+ if(pitting(s)){
+  if(stepPit(s,u,(...tones)=>signal(s,...tones)))signal(s,440,660,880);
+  return;
+ }
  s.age+=dt;
  s.rear=u.y<-.6;
  s.boost=decay(s.boost);s.clash=decay(s.clash);s.shield=decay(s.shield);s.stun=decay(s.stun);s.grace=decay(s.grace);
  const trigger=!!u.a&&u.y>.6;
  if(trigger&&!s.trigger&&s.item)activate(s,c);
  s.trigger=trigger;
- const off=abs(s.x)>6.35,brake=u.b&&!u.a;
+ const off=abs(s.x)>6.35&&!inPassage(s,c),brake=u.b&&!u.a;
  s.slip=!!(u.b&&u.a&&abs(u.x)>.25&&s.v>10);
  const surface=s.snow&&traction(s.snow,s,c.seed);
  if(s.slip)s.charge=min(1.3,s.charge+dt*(surface?.charge??1));
  else if(s.charge){if(s.charge>.42){s.boost=max(s.boost,s.charge);signal(s,550,830)}s.charge=0}
- const top=(s.kart?32:36)+(c.trait==='swift'?1:0)+(s.boost?10:0);
+ const top=(s.kart?32:36)+(c.trait==='swift'?1:0)+(s.boost?10:0)+pitPace(s)+secretPace(s,c);
  const wish=brake?0:u.a||u.y>.5?top*(surface?.pace??1)*(off?.54:1)*(s.stun?.62:1):0;
  s.v+=clamp(wish-s.v,-(brake?27:off?21:10)*dt,(s.kart?14:11)*dt+(s.boost?.24:0));
  // Let the player learn the accelerator and the first pickup on a stable grid.
  // Lateral cornering load builds progressively after the last starting marker.
  const bend=track(s.d,c.seed,c.rules?.circuit).curve;
- const side=bend*s.v*s.v*(s.slip?.13:.245)*clamp((s.d-38)/20,0,1);
+ const side=bend*s.v*s.v*(s.slip?.13:.245)*clamp((s.d-38)/20,0,1)*(covered(s,c)?.4:1);
  s.turn+=(u.x-s.turn)*(s.slip?.081:.17);
  const vx=(s.kart?11.8:10.1)*s.turn*(s.slip?1.18:1)+side;
  s.dx+=(vx*min(1,s.v/7)-s.dx)*(s.slip?.064:s.kart?.137:.103)*(surface?.grip??1);
  s.x+=s.dx*dt;
- rail(s);
+ if(!s.secret||!ridePassage(s,c,width(s),(...tones)=>signal(s,...tones)))rail(s);
  const prev=s.d;s.d+=s.v*dt;
+ ridePit(s,lap,(...tones)=>signal(s,...tones));
  rivals(s,c);
  const pack=[s,...s.cars];
  contact(s,c,pack);
- if(s.snow)compactSnow(s.snow,pack);
+ if(s.secret)rollOut(s,c,pack,(...tones)=>signal(s,...tones));
+ if(s.snow)compactSnow(s.snow,s.secret&&covered(s,c)?s.cars:pack);
  for(const b of s.boxes)if(!b.open&&prev<b.d&&s.d>=b.d&&abs(s.x-b.lane)<1.65){
    b.open=true;s.taken++;s.burst={...b,t:s.age};
    if(!s.item)s.item=b.kind;else s.boost=max(s.boost,.085);
@@ -237,22 +247,25 @@ export function step(s,u,c){
  }
 }
 export function hud(s,c){
+ if(pitting(s))return pitHud(s);
  const b=s.boxes.find(b=>!b.open&&b.d>s.d);
- const hint=s.status==='lost'?'Vise le podium. Garde un turbo pour la fin.':
+ const hint=s.status==='lost'?'Vise le podium. Garde un turbo pour la fin.':pitLoose(s)?pitLoose(s):
    s.rear?'Vue arrière · relâche pour revenir.':
-   s.stun?'Impact ! Garde ta trajectoire.':
-   s.clash?'Reprends la trajectoire.':abs(s.x)>6.2?'Reviens sur le bitume.':
+   secretHint(s,c)||(s.stun?'Impact ! Garde ta trajectoire.':
+   s.clash?'Reprends la trajectoire.':abs(s.x)>6.2&&!nearPassage(s,c)?'Reviens sur le bitume.':
    s.slip?'Relâche B pour repartir en accélération.':
    s.shield?'Bouclier actif · '+s.shield.toFixed(1)+' s':
    s.item?effects[s.item]:
    s.age<3?'Maintiens A et dirige avec le stick.':
    b&&b.d-s.d<30?(abs(b.lane-s.x)<1.5?'Garde ta ligne !':b.lane<s.x?'Caisse à gauche':'Caisse à droite'):
-   s.boost?'Turbo actif':s.stage?'Garde le doigt sur Vue arrière.':'A + B en virage pour déraper.';
+   s.boost?'Turbo actif':s.stage?'Garde le doigt sur Vue arrière.':'A + B en virage pour déraper.');
  return {hint,stat:'Tour '+min(3,s.stage+1)+'/3 · '+s.rank+'/5 · '+Math.round(s.v*3.6)+' km/h',bonus:'Tour en '+(s.splits.at(-1)||0).toFixed(1)+' s',a:'Gaz',b:'Frein'};
 }
 export function solve(s,c,alternate=false){
  if(s.dialog)return alternate?{b:true}:{a:true};
+ if(pitting(s))return solvePit(s);
  const target=s.boxes.find(b=>b.d>s.d)?.lane??0;
- const err=target-s.x-s.dx*.126;
+ const line=s.secret&&!alternate&&s.kart?solveSecret(s,c,target):s.secret?solveSecret({...s,secret:{...s.secret,open:false}},c,target,true):target;
+ const err=line-s.x-s.dx*.126;
  return {a:true,x:abs(err)<.11?0:sign(err),y:s.item&&!s.trigger?1:0};
 }

@@ -75,7 +75,8 @@ try{
   const game=id=>p.click('#gallery [data-id="'+id+'"]')
   await game('watch')
   const baseline=await save()
-  assert.deepEqual(baseline.missions[0].rules,{horde:2})
+  // A new cartridge starts with its secret. Older recipes, without one, are checked below.
+  assert.deepEqual(baseline.missions[0].rules,{horde:2,secret:'on'})
   assert.equal(await p.locator('#arsenal option:checked').innerText(),lang==='en'?'Carbine':'Carabine')
   await p.selectOption('#arsenal','ladder')
   await p.selectOption('#station','hall')
@@ -85,7 +86,7 @@ try{
   assert.match(await p.locator('#guide').innerText(),lang==='en'?/ticket hall/:/billetterie/)
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   const modified=await save()
-  assert.deepEqual(modified.missions[0].rules,{horde:2,arsenal:'ladder',station:'hall',survival:true})
+  assert.deepEqual(modified.missions[0].rules,{horde:2,arsenal:'ladder',station:'hall',survival:true,secret:'on'})
   await game('race')
   assert(await p.isHidden('#watchSettings'))
   await game('watch')
@@ -100,7 +101,7 @@ try{
   await load(noRules)
   assert.deepEqual(await save(),noRules)
   const disabled=structuredClone(baseline)
-  disabled.missions[0].rules.survival=false
+  disabled.missions[0].rules={horde:2,survival:false}
   await load(disabled)
   assert.deepEqual(await save(),disabled)
   assert.deepEqual(errors,[])

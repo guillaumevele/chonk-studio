@@ -46,7 +46,7 @@ try{
     {path:'missions[0].rules.station',before:absent,after:'hall'}
   ],[1]);
   assert.deepEqual(tram.missions[0].rules,{horde:2,arsenal:'ladder',station:'hall'});
-  const fixed=await call({mode:'library',name:'Fixe',missions:[{id:'race',rules:{circuit:1,turbo:2}}]});
+  const fixed=await call({mode:'library',name:'Fixe',missions:[{id:'race',rules:{circuit:1,turbo:2,pit:'crew'}}]});
   assert.equal(fixed.status,'unchanged');
   assert(!('diff' in fixed)&&!('restoreProject' in fixed));
   const arcade=await check({game:'midnight',seed:37,lang:'fr',level:1,recipient:'Mila'},[

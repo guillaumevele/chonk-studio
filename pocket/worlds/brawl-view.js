@@ -1,3 +1,6 @@
+import {softBox,softRod} from './soft.js';
+import {alleyDen} from './brawl-den.js';
+import {lantern,street,greatGong} from './brawl-street.js';
 export function view({scene,hero,camera,THREE:T,c,lane}){
   const {PI,sin,cos,min,max,abs}=Math,tau=2*PI;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -8,8 +11,8 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
   function group(parent=scene){
     const g=new T.Group();parent.add(g);return g;
   }
-  const mats=new Map(),cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,16,12),
-    drum=new T.CylinderGeometry(1,1,1,20);
+  const mats=new Map(),cube=softBox(T),ball=new T.SphereGeometry(1,18,12),
+    drum=softRod(T,1,1,1,20),brim=softRod(T,1,1,1,34);
   function pigment(col,lit=false){
     const key=col+'-'+lit;
     if(!mats.has(key))mats.set(key,lit?new T.MeshStandardMaterial({color:col}):new T.MeshBasicMaterial({color:col}));
@@ -18,32 +21,35 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
   function put(g,geo,col,x,y,z,w,h,d,lit=true){
     const m=new T.Mesh(geo,pigment(col,lit));g.add(m);m.position.set(x,y,z);m.scale.set(w,h,d);return m;
   }
-  const box=(g,...args)=>put(g,cube,...args),orb=(g,...args)=>put(g,ball,...args);
+  // Eyelids, studs and toes stay round with far fewer facets.
+  const bead=new T.SphereGeometry(1,12,8);
+  const box=(g,...args)=>put(g,cube,...args),orb=(g,...args)=>put(g,Math.max(...args.slice(4,7))<.13?bead:ball,...args);
   function ring(g,r,w,col){
-    const m=put(g,new T.RingGeometry(r-w,r,56),col,0,.035,0,1,1,1,false);
+    const m=put(g,new T.RingGeometry(r-w,r,96),col,0,.035,0,1,1,1,false);
     m.rotation.x=-PI/2;return m;
   }
   function shadow(g,r){
     const m=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x100b23,opacity:.57,transparent:true,depthWrite:false}));
     m.rotation.x=-PI/2;m.position.y=.018;m.scale.set(r,r*.68,1);g.add(m);return m;
   }
+  const panels=[],twilight=new T.Color(0xacc6ff),crimson=new T.Color(0xffb0a8);
+  // The night deepens along the street, in one continuous wash.
+  const tintAt=x=>new T.Color().lerp(twilight,smooth(((x-80)/64+.72)/.44)).lerp(crimson,smooth(((x-80)/64-.29)/.42));
   function panel(w,h,x,y,z,floor,draw){
     const canvas=document.createElement('canvas');canvas.width=w*64;canvas.height=h*64;
-    draw(canvas.getContext('2d'),canvas.width,canvas.height);
+    draw(canvas.getContext('2d',{willReadFrequently:true}),canvas.width,canvas.height);
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
     // One continuous wash, even where the printed scenery repeats.
     map.wrapS=T.RepeatWrapping;map.repeat.x=3;
     const surface=new T.PlaneGeometry(w*3,h,96,1),tints=[];
-    const twilight=new T.Color(0xacc6ff),crimson=new T.Color(0xffb0a8);
     for(let i=0;i<surface.attributes.position.count;i++){
-      const u=surface.attributes.position.getX(i)/w;
-      const tint=new T.Color().lerp(twilight,smooth((u+.72)/.44)).lerp(crimson,smooth((u-.29)/.42));
+      const tint=tintAt(surface.attributes.position.getX(i)+80);
       tints.push(tint.r,tint.g,tint.b);
     }
     surface.setAttribute('color',new T.Float32BufferAttribute(tints,3));
     const m=new T.Mesh(surface,new T.MeshBasicMaterial({map,vertexColors:true}));
     if(floor)m.rotation.x=-PI/2;
-    m.position.set(x+w,y,z);scene.add(m);
+    m.position.set(x+w,y,z);scene.add(m);panels.push(m);
   }
   // Façades peintes, volets ajourés et enseignes en émail.
   panel(64,16,16,8,-6,false,(p,w,h)=>{
@@ -66,29 +72,10 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
       rect('#151930',x-11,y-14,342,36);rect('#815078',x-16,y+11,352,5);
       for(let j=0;j<14;j++)rect('#343156',x+j*23,y-13,5,21);
       rect('#733745',x,594,320,31);
-      for(let j=0;j<6;j++){
-        const a=x+12+j*49;
-        rect('#bc5441',a,710,44,154);rect('#ffbb66',a+3,723,38,120);
-        rect('#fa8043',a+3,792,38,51);rect('#6f3242',a+20,712,4,146);
-        for(let k=0;k<4;k++)rect('#783344',a,727+k*33,44,4);
-        rect(cloth,a,641,47,83);dot(cloth,a+23,724,23);dot('#ffd693',a+23,706,11);dot(cloth,a+23,706,6);
-      }
-      rect('#17132c',x-5,619,330,31);rect('#ff9061',x-5,635,330,4);
-      rect('#572c40',x+9,863,300,155);
-      for(let j=0;j<10;j++)rect('#392037',x+15+j*30,878,24,120);
-      // Hand-painted cornice, recessed sill and warm spill from each stall.
-      rect('#29172e',x+8,995,300,29);rect('#935052',x+8,997,300,4);
-      rect('#58233a',x+3,852,313,22);
-      const spill=p.createRadialGradient(x+155,807,25,x+155,807,210);
-      spill.addColorStop(0,'#ffb44c96');spill.addColorStop(.58,'#fc5d3731');spill.addColorStop(1,'#da414000');
-      rect(spill,x,660,320,364);
-      for(let i=0;i<5;i++){
-        const u=x+47+i*60;
-        p.save();p.translate(u,930);p.rotate(PI/4);
-        rect('#a24d50',-10,-10,20,20);rect('#52213b',-7,-7,14,14);p.restore();
-      }
-      rect('#db7150',x+3,862,312,8);
-      for(let j=0;j<24;j++)dot(['#ed7136','#ffb538','#85ab65'][i%3],x+27+j*11,852-rand()*12,8);
+      // Lit paper, brighter behind the lamp. The stalls in front are modelled.
+      const paper=p.createLinearGradient(0,690,0,870);paper.addColorStop(0,'#e9803f');paper.addColorStop(.55,'#ffb45c');paper.addColorStop(1,'#ffcf83');
+      rect(cloth,x,641,320,60);p.fillStyle=paper;p.fillRect(x,690,320,190);rect('#331d38',x,874,320,150);
+      for(let j=0;j<13;j++){p.fillStyle=j%3?'#ff8f4a1c':'#fff0b426';p.fillRect(x+20+j*23.4,690,22,190)}
       rect('#18162b',x+92,562,136,68);rect('#ed985e',x+95,565,130,62);rect('#422038',x+98,568,124,56);
       p.font='bold 30px serif';p.textAlign='center';p.fillStyle='#ffdc96';
       p.fillText((c.lang==='en'?['TEA','SILK','RICE','HONEY']:['THÉ','SOIE','RIZ','MIEL'])[i%4],x+160,607);
@@ -128,9 +115,10 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
       p.fillStyle=j%3?'#d7857682':'#fabe78ba';p.beginPath();p.ellipse(rand()*w,rand()*730,5,2,rand()*PI,0,tau);p.fill();
     }
   });
+  const stalls=street(T,scene,{tintAt,panels});
   // Soft lens and floor lights share one additive pass.
   const mask=document.createElement('canvas');mask.width=mask.height=96;
-  const brush=mask.getContext('2d'),glow=brush.createRadialGradient(48,48,0,48,48,48);
+  const brush=mask.getContext('2d',{willReadFrequently:true}),glow=brush.createRadialGradient(48,48,0,48,48,48);
   glow.addColorStop(0,'#fff');glow.addColorStop(.28,'#ffffff8e');glow.addColorStop(1,'#ffffff00');
   brush.fillStyle=glow;brush.fillRect(0,0,96,96);
   const halos=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
@@ -142,27 +130,20 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
     lightPose.rotation.x=angle;lightPose.updateMatrix();
     halos.setMatrixAt(halos.count,lightPose.matrix);halos.setColorAt(halos.count++,tintLight.setHex(col));
   }
-  const lamps=[],cords=[],silkLamp=new T.SphereGeometry(1,12,8),rib=new T.CylinderGeometry(1,1,1,12);
+  const lamps=[],cords=[],papers=[{core:0xff7a4a,edge:0xb3222c},{core:0xffc35c,edge:0xc9662a}].map(q=>lantern(T,q)),paperMat=new T.MeshBasicMaterial({vertexColors:true});
   for(let i=0;i<54;i++){
-    const x=-14+i*3,y=4.4+.55*cos(i*PI/3);
-    const h=4.4+.55*cos((i+1)*PI/3);
-    const cord=box(scene,ink,x+1.5,(y+h)/2,-4.95,3.1,.045,.045);
+    const x=-14+i*3,y=4.75+.55*cos(i*PI/3);
+    const h=4.75+.55*cos((i+1)*PI/3);
+    const cord=box(scene,ink,x+1.5,(y+h)/2,-4.2,3.1,.045,.045);
     cord.rotation.z=Math.atan2(h-y,3);cords.push(cord);
-    const g=group();lamps.push(g);g.position.set(x,y,-4.95);
-    put(g,silkLamp,i%3?0xff482e:gold,0,-.72,0,.39,.56,.39,false);
-    for(const a of [-1,1])put(g,rib,ink,0,-.72+a*.52,0,.21,.11,.21);
-    for(let j=-1;j<=1;j++)put(g,rib,0xffdb82,0,-.72+j*.19,0,j?.379:.402,.035,j?.379:.402,false);
-    box(g,gold,0,-1.47,0,.078,.42,.078);box(g,ink,0,-.1,0,.04,.22,.04);
+    const g=group();lamps.push(g);g.position.set(x,y,-4.2);
+    g.add(new T.Mesh(papers[i%3?0:1],paperMat));
   }
-  const gong=group();gong.position.set(131,0,-5);
-  for(const a of [-1,1])box(gong,red,a*1.73,1.8,0,.28,3.6,.33);
-  box(gong,ink,0,3.67,0,4.6,.34,.56);
-  for(const [r,z,col] of [[1.46,0,gold],[1.3,.14,0x964324],[1.12,.23,0xe39332],[.52,.38,gold]])
-    put(gong,drum,col,0,1.9,z,r,.2,r).rotation.x=PI/2;
+  const gong=greatGong(T,scene);
   const bell=group(),goal=ring(scene,1.52,.11,mint);
   goal.position.set(131,.05,-3);
   orb(bell,red,0,.68,0,.18,.22,.18);
-  put(bell,new T.CylinderGeometry(.28,.55,.77,24),gold,0,.18,0,1,1,1);
+  put(bell,softRod(T,.28,.55,.77,24),gold,0,.18,0,1,1,1);
   put(bell,drum,0xffed91,0,-.17,0,.6,.1,.6);
   orb(bell,ink,0,-.3,0,.15,.17,.15);
   const echoes=Array.from({length:3},()=>ring(scene,1,.04,gold));
@@ -205,6 +186,7 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
     return g;
   }
   // Veilleurs de laiton, jambes à ressort et gants articulés.
+  const spike=softRod(T,.16,1,1,12),horn=softRod(T,.3,1,1,12);
   const bots=Array.from({length:5},(_,i)=>{
     const g=group(),body=group(g),arms=[],legs=[],eyes=[],joints=[],coat=[red,0x904aca,0xe85430,0x8946c2,0xbd2848][i];
     const ground=shadow(g,.93);
@@ -216,15 +198,19 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
     put(body,drum,ink,0,.58,0,.51,.15,.51);
     box(body,gold,0,.62,.48,.26,.18,.09);
     orb(body,ink,0,1.48,0,.63,.54,.54);
-    put(body,drum,gold,0,1.76,0,.68,.09,.68);
+    put(body,brim,gold,0,1.76,0,.68,.09,.68);
     if(scout){
       orb(body,coat,0,1.82,0,.59,.32,.54);
-      for(const a of [-1,1])box(crest,accent,a*.4,2.03,-.08,.14,.56,.25).rotation.z=-a*.42;
+      for(const a of [-1,1]){put(crest,horn,accent,a*.42,2.05,-.08,.12,.6,.12).rotation.z=-a*.42;orb(crest,0xfff3c9,a*.55,2.35,-.08,.065,.065,.065)}
     }else{
-      put(body,new T.CylinderGeometry(.26,.69,.32,16),coat,0,1.95,0,1,1,1);
+      put(body,softRod(T,.26,.69,.32,34),coat,0,1.95,0,1,1,1);
       orb(crest,gold,0,2.14,0,.12,.13,.12);
     }
     box(visor,accent,0,1.78,.57,.16,.16,.08,false).rotation.z=PI/4;
+    // Each automaton has its own mouth: whiskers, a grille, a chin strap.
+    if(i%3===0)for(const a of [-1,1])orb(visor,accent,a*.13,1.31,.53,.15,.045,.05).rotation.z=a*.3;
+    else if(i%3===1)for(let j=-1;j<2;j++)box(visor,accent,j*.09,1.3,.52,.045,.12,.05);
+    else{orb(visor,accent,0,1.27,.51,.13,.04,.05);orb(visor,coat,0,1.12,.4,.2,.1,.16)}
     for(const a of [-1,1]){
       const arm=group(body),leg=group(body);arms.push(arm);legs.push(leg);
       leg.position.set(a*.28,.51,0);arm.position.set(a*.55,1.08,0);
@@ -258,9 +244,10 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
     box(glyph,ivory,-.327,.01,.03,.16,.46,.032,false);
     const shield=group(body);
     for(const [r,z,col] of [[.68,.64,gold],[.58,.72,ink],[.39,.8,red],[.23,.86,gold]])
-      put(shield,drum,col,0,.93,z,r,.1,r).rotation.x=PI/2;
+      put(shield,brim,col,0,.93,z,r,.1,r).rotation.x=PI/2;
     const crown=group(body);
-    for(let j=-1;j<2;j++)put(crown,new T.ConeGeometry(.16,j?.45:.76,5),gold,j*.25,2.25,0,1,1,1);
+    put(crown,drum,gold,0,2.22,0,.37,.24,.37);
+    for(let j=0;j<5;j++){const a=(j-2)*.62;put(crown,spike,gold,.32*sin(a),2.46,.32*cos(a)-.03,.1,j%2?.34:.5,.1);orb(crown,j%2?mint:red,.32*sin(a),j%2?2.65:2.74,.32*cos(a)-.03,.06,.06,.06)}
     // Each robot owns its fade materials. Shared palette entries remain opaque.
     const dim=new Map(),parts=[];
     body.traverse(m=>{
@@ -285,7 +272,7 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
   const shade=shadow(tao,.93);
   waist.position.y=.66;
   orb(waist,jade,0,.33,0,.42,.49,.33);
-  put(waist,new T.CylinderGeometry(.32,.54,.48,18),silk,0,.14,0,1,1,.76);
+  put(waist,softRod(T,.32,.54,.48,20),silk,0,.14,0,1,1,.76);
   band(waist,jade,-.095,.54,.06);
   band(waist,plum,.24,.455,.14);
   band(waist,gold,.29,.465,.025);
@@ -477,7 +464,7 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
   });
   for(const batch of batches.values()){
     const {parts}=batch,first=parts[0].part;
-    const mesh=new T.InstancedMesh(first.geometry,pigment(0xffffff,!!first.material.isMeshStandardMaterial),parts.length);
+    const mesh=new T.InstancedMesh(first.geometry,first.material.vertexColors?first.material:pigment(0xffffff,!!first.material.isMeshStandardMaterial),parts.length);
     mesh.frustumCulled=false;batch.mesh=mesh;scene.add(mesh);
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   }
@@ -493,20 +480,25 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
     }
     halos.instanceMatrix.needsUpdate=halos.instanceColor.needsUpdate=true;
   }
+  const secret=c.rules?.secret==='on'?alleyDen(T,scene,c):null;
+  const leather=[];if(secret)for(const {glove} of sides)glove.traverse(m=>{if(m.isMesh&&m.material!==pigment(gold,true))leather.push({m,plain:m.material,gilt:pigment({[red]:0xffc02e,[0xff7649]:0xfff0a8}[m.material.color.getHex()]??0xa8621c,true)})});
+  const gild=on=>{for(const q of leather)q.m.material=on?q.gilt:q.plain};
   return function paint(s,clock,dt,mode){
     const cover=mode==='cover',still=reduced?.matches,t=still?0:cover?clock:s.time;
-    const cx=cover?-3:max(s.left+2,min(s.mode==='go'?s.right+6:s.right-2,s.x+1.6));
-    camera.zoom=cover?1.07:1.24;camera.updateProjectionMatrix();
-    camera.position.set(cx,cover?7:11.5,20);camera.lookAt(cx,1.37,0);
-    halos.count=0;
+    const cx=cover?-3:s.mode==='den'?33:max(s.left+2,min(s.mode==='go'?s.right+6:s.right-2,s.x+1.6));
+    const den=!cover&&s.mode==='den';
+    camera.zoom=cover?1.07:den?1.13:1.24;camera.updateProjectionMatrix();
+    camera.position.set(cx,cover?7:den?10:11.5,20);camera.lookAt(cx,den?2.15:1.37,0);
+    halos.count=0;stalls(cx,cover?11.3:9.8);
+    const hidden=secret?secret(s,t,cx,{cover,still,panels,gloves:sides.map(q=>q.glove),gild}):{inside:false,dark:0};
     lamps.forEach((g,i)=>{
       const {x,y,z}=g.position;
-      g.rotation.z=.079*sin(t*1.7+i*.43);g.visible=abs(x-cx)<13;
-      cords[i].visible=abs(cords[i].position.x-cx)<14;
-      if(g.visible)pool(x+.72*sin(g.rotation.z),y-.72+.32,z+.68,2.95,3.2,i%3?0x9a371b:0x9b582a,-.4);
+      g.rotation.z=.079*sin(t*1.7+i*.43);g.visible=abs(x-cx)<(cover?11.8:10.3)&&abs(x-131)>3&&!hidden.inside&&!(hidden.dark>.3&&(i*7)%5<3);
+      cords[i].visible=abs(cords[i].position.x-cx)<14&&!hidden.inside;
+      if(g.visible)pool(x+.72*sin(g.rotation.z),y-.72+.32,z+.68,2.95,3.2,i%3?0x7a2b18:0x6e3f1c,-.4);
     });
     crates.forEach((g,i)=>{
-      const p=s.boxes[i];g.visible=!!p.hp&&!cover;g.position.set(p.x,0,p.z);
+      const p=s.boxes[i];g.visible=!!p.hp&&!cover&&!hidden.inside;g.position.set(p.x,0,p.z);
     });
     bots.forEach(({g,body,ground,arms,joints,legs,zone,bar,fill,warn,shield,crown,
       crest,eyes,tip,arrow,tint,rails,glyph,flag,parts},i)=>{
@@ -613,7 +605,7 @@ export function view({scene,hero,camera,THREE:T,c,lane}){
     goal.visible=!cover&&s.mode==='bell';
     bell.position.set(131+phase*(alt?-2:0),1.2+.15*sin(t*4)+sin(PI*phase)*1.6,-3-phase*1.6);
     bell.rotation.z=.16*sin(t*4)+phase*sin(t*16);
-    gong.rotation.x=end&&!alt?.1*sin(phase*PI*5)*(1-phase):0;
+    gong.disc.rotation.x=end&&!alt?.1*sin(phase*PI*5)*(1-phase):0;
     echoes.forEach((m,i)=>{
       const u=phase-i*.17;
       m.visible=end&&u>0&&u<.7;m.position.set(131,.06,-3);

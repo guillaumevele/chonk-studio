@@ -8,7 +8,8 @@
       "rules": {
         "turbo": 1,
         "snow": "tracks",
-        "circuit": 2
+        "circuit": 2,
+        "secret": "on"
       },
       "id": "race",
       "title": "The Mountain Bell",

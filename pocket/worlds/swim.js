@@ -1,4 +1,5 @@
 export {view} from './swim-view.js';
+import {freshDive,below,confine,work,pull,thrift,haunt,diveHint,diveRecap,solveDive} from './swim-secret.js';
 
 export const template={
  title:'Le refuge des raies',place:'Le récif des Lanternes',hero:'Alba',kind:'diver',companion:'Nacre',
@@ -19,7 +20,9 @@ export function create(c){
  const side=rnd()<.5?-1:1;
  const s={time:0,status:'playing',stage:0,fin:'',event:0,sound:[],x:0,y:0,vx:0,vy:0,face:1,
   reefs,nets:[{x:61,y:2*side},{x:69,y:-2*side}],cut:0,air:100,anchor:0,notice:0,misses:0};
- return c.rules?.rescue==='expedition'?expedition(s,side,rnd):s;
+ if(c.rules?.rescue==='expedition')return expedition(s,side,rnd);
+ if(c.rules?.secret==='on')s.secret=freshDive();
+ return s;
 }
 function signal(s,...notes){s.event++;s.sound=notes}
 const near=(s,n)=>hypot(s.x-n.x,s.y-n.y)<2.05;
@@ -28,6 +31,7 @@ export function step(s,u,c){
  s.time+=1/60;
  if(s.notice)s.notice--;
  if(s.rescue&&interact(s,u))return;
+ if(s.secret&&work(s,u,(...n)=>signal(s,...n)))return;
  const net=cutTarget(s);
  if(net&&u.b&&near(s,net)){
   s.vx=s.vy=0;
@@ -48,12 +52,16 @@ export function step(s,u,c){
   if(d<8)tide=reef.flow*(.5+(c.rules?.current??2)*.25)*(1-d/8)*(1+c.difficulty*.48+.45*sin(s.time*2));
  }
  const drag=c.trait==='agile'?.135:.105;
- s.vx+=(u.x*thrust-s.vx)*drag;
+ if(below(s))tide=0;
+ s.vx+=(u.x*thrust+(s.secret?pull(s):0)-s.vx)*drag;
  s.vy+=(u.y*thrust+tide*(c.trait==='steady'?.5:1)-s.vy)*drag;
  if(u.x)s.face=sign(u.x);
  const limit=net?net.x+1.35:!s.rescue?126:s.stage===1?65:!s.moored&&!s.passed?80:126;
- s.x=clamp(s.x+s.vx/60,0,limit);
- s.y=clamp(s.y+s.vy/60,-5.45,5.45);
+ if(s.secret){confine(s,s.x+s.vx/60,s.y+s.vy/60,limit);haunt(s,(...n)=>signal(s,...n))}
+ else{
+  s.x=clamp(s.x+s.vx/60,0,limit);
+  s.y=clamp(s.y+s.vy/60,-5.45,5.45);
+ }
  for(const reef of s.reefs){
   const dx=s.x-reef.x,dy=s.y-reef.y;
   if(abs(dx)<3.3&&abs(dy)<reef.r){
@@ -68,7 +76,7 @@ export function step(s,u,c){
   if(s.air<90)signal(s,440,660);
   s.air=100;s.anchor=vent;
  }else{
-  s.air-=((boost?1.55:1)*(5+c.difficulty*.7))/60;
+  s.air-=((boost?1.55:1)*(5+c.difficulty*.7)*(s.secret?thrift(s):1))/60;
   if(s.air<=0){
    s.x=s.anchor;s.y=s.nets.find(n=>n.x===s.anchor)?.y??0;s.air=100;
    if(s.rescue)resetEscort(s);
@@ -82,6 +90,8 @@ export function step(s,u,c){
 }
 export function hud(s,c){
  if(s.rescue)return guide(s,c);
+ if(s.secret&&s.status==='won')return {recap:diveRecap(s,c)};
+ const found=s.secret&&!s.notice&&(s.air>=28||below(s))?diveHint(s,c):null;
  const net=s.nets[s.stage],reef=s.reefs.find(r=>abs(s.x-r.x)<8);
  let hint='Nage à droite. Les bulles rendent tout ton air.';
  if(net&&abs(s.x-net.x)<8){
@@ -94,10 +104,14 @@ export function hud(s,c){
   hint='Bulles '+(abs(s.x-x)<1.5?s.y>0?'en dessous':'au-dessus':s.x>x?'à gauche':'à droite')+' !';
  }
  return {stat:s.cut?'Filet · '+Math.floor(100*s.cut/54)+' %':'Air · '+Math.ceil(s.air)+' %',
-  hint:s.notice?'Souffle retrouvé. Repars vers la droite.':hint,a:'Palmer',b:net?'Couper':''};
+  hint:s.notice?'Souffle retrouvé. Repars vers la droite.':hint,a:'Palmer',b:net?'Couper':'',...found};
 }
 export function solve(s,c,alternate=false){
  if(s.rescue)return navigate(s,alternate);
+ const u=swimOn(s,c,alternate);
+ return s.secret?solveDive(s,u,alternate):u;
+}
+function swimOn(s,c,alternate=false){
  const net=s.nets[s.stage];
  if(net&&near(s,net))return {b:true};
  const reef=s.reefs.find(r=>s.x>=r.x-9&&s.x<r.x+4);

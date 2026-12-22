@@ -8,7 +8,7 @@ const game=z.enum(Object.keys(bases));
 export const brief=z.object({
   mode:z.literal('studio'),lang:schema.shape.lang,projectId:schema.shape.projectId,name:schema.shape.name.optional(),
   seed:mission.shape.seed,difficulty:mission.shape.difficulty,
-  adventure:z.literal('reef').optional().describe('La quatrième note · sauvetage et deux parcours qui convergent au village'),
+  adventure:z.literal('reef').optional().describe('La quatrième note (The Fourth Note) · a rescue and two routes that meet at the village'),
   format:z.enum(['library','campaign','branches']).optional(),
   games:z.array(z.union([game,remix.extend({id:game})])).min(1).max(24).optional()
 }).strict();
@@ -52,7 +52,7 @@ export function compose(input){
   const b=brief.parse(input),format=b.format||(b.games?'library':'branches');
   const en=b.lang==='en';
   if(b.adventure){
-    if(b.games||b.format)throw Error('Choisir une aventure ou une liste de jeux.');
+    if(b.games||b.format)throw Error(en?'Choose an adventure or a list of games.':'Choisir une aventure ou une liste de jeux.');
     const {name,missions}=reef[en?'en':'fr'];
     const episodes=missions.map((m,i)=>({...m,
       ...(b.difficulty?{difficulty:b.difficulty}:{}),
@@ -68,7 +68,7 @@ export function compose(input){
     return m;
   });
   if(format==='branches'){
-    if(games.length<3||!adventures[missions[0].id])throw Error('Trois jeux minimum. Commencer par soar, bloom ou forge.');
+    if(games.length<3||!adventures[missions[0].id])throw Error(en?'Three games minimum. Start with soar, bloom or forge.':'Trois jeux minimum. Commencer par soar, bloom ou forge.');
     missions[0].routes=[{to:2,when:'main',gift:'steady',label:en?'Follow the trail':'Suivre la piste'},{to:3,when:'alt',gift:'swift',label:en?'Carry on':'Poursuivre'}];
     missions[1].routes=games.length>3?[{to:4,label:en?'Continue':'Continuer',gift:'agile'}]:[];
   }

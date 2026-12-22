@@ -9,7 +9,7 @@ import * as race from './race.js';
 
 export async function practice(root,config,{number,stage,vehicle,art}){
   const game=config.games[number-1];
-  if(game?.id!=='race')throw Error('Choisir une mission de course.');
+  if(game?.id!=='race')throw Error('Choose a race mission.');
   const en=config.lang==='en',coupe=vehicle==='coupe';
   const car=coupe?(en?'Coupe':'Coupé'):'Kart';
   const name=en?'Practice · Lap '+stage:'Entraînement · Tour '+stage;
@@ -19,7 +19,7 @@ export async function practice(root,config,{number,stage,vehicle,art}){
       'Prends le volant en pleine course. En pause, choisis Recommencer pour retrouver ce tour. Aucun résultat enregistré.'};
   const book={mode:'library',name,lang:config.lang,games:[c]};
   const run=await pilot(c,{record:true,peace:coupe});
-  if(!run.won||!run.restored)throw Error('Parcours non vérifié. Aucun exercice écrit.');
+  if(!run.won||!run.restored)throw Error('The run could not be verified. No practice file was written.');
   const steps=run.stages[stage-2];
   const entries=new Map(),storage={getItem:k=>entries.get(k),setItem:(k,v)=>entries.set(k,v)};
   const open=()=>progress(book,'practice',msg=>{throw Error(msg)},storage).setup(0,race);
@@ -31,7 +31,7 @@ export async function practice(root,config,{number,stage,vehicle,art}){
   live.checkpoint();
   const replay=open(),s=replay.state;
   if(!replay.resumed||s.stage!==stage-1||s.kart===coupe||!isDeepStrictEqual(live.state,s))
-    throw Error('Reprise non conforme. Aucun exercice écrit.');
+    throw Error('The resumed run does not match. No practice file was written.');
   const checkpoint=entries.get('pocket.u1.practice');
   const html=await render({...book,practice:{checkpoint,stage,vehicle}},{art});
   const base='practice-'+randomUUID(),page=join(root,base+'.html'),temp=join(root,'.'+base+'.tmp');

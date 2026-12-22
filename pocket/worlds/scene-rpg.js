@@ -17,18 +17,18 @@ const glyph={
  pause:'M9 6v12m6-12v12'
 };
 const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyph[name]+'"/></svg>';
-const markup=`
+const markup=en=>`
 <nav id="speakers"><button class="person" id="npc0"></button><button class="person" id="npc1"></button><button class="person" id="npc2"></button>
-<button id="journal">${icon('bag')}Sac et liens</button></nav>
+<button id="journal">${icon('bag')}${en?'Bag and bonds':'Sac et liens'}</button></nav>
 <section id="words" class="box"><div><strong id="whoName"></strong><span id="whoRole"></span></div>
 <p id="line" aria-live="polite"></p><div id="gain"></div>
 <div id="choices"><button id="sayA" class="hot"><b class="key">A</b><span id="replyA"></span></button><button id="sayB"><b class="key">B</b><span id="replyB"></span></button></div></section>
 <section id="pouch" class="box"><div class="row apart"><h3 id="bagTitle"></h3><span class="cap" id="settlement"></span></div>
 <div id="items">${['tonic','blade','charm'].map(k=>'<div class="item"><div class="row">'+icon(k)+'<b></b></div><strong></strong><small></small></div>').join('')}</div>
-<span class="cap">Liens du village</span><div id="bonds">${[0,1].map(()=>'<div class="bond"><div class="row"><b></b><span class="pips"><i></i><i></i><i></i></span></div><small></small></div>').join('')}</div>
-<div class="row apart"><p id="footnote"></p><button id="closeBag"><b class="key">B</b>Retour</button></div></section>
-<section id="bench"><div id="worktip" class="box"><strong id="calibrate">Le mécanisme</strong><span id="objective"></span></div>
-<div id="bar"><button id="leaveBench"><b class="key">B</b>Village</button><span>Flèches ou glisser pour incliner</span><button id="brake"><b class="key">A</b>Freiner</button></div></section>
+<span class="cap">${en?'Village bonds':'Liens du village'}</span><div id="bonds">${[0,1].map(()=>'<div class="bond"><div class="row"><b></b><span class="pips"><i></i><i></i><i></i></span></div><small></small></div>').join('')}</div>
+<div class="row apart"><p id="footnote"></p><button id="closeBag"><b class="key">B</b>${en?'Back':'Retour'}</button></div></section>
+<section id="bench"><div id="worktip" class="box"><strong id="calibrate">${en?'The mechanism':'Le mécanisme'}</strong><span id="objective"></span></div>
+<div id="bar"><button id="leaveBench"><b class="key">B</b>Village</button><span>${en?'Arrows or drag to tilt':'Flèches ou glisser pour incliner'}</span><button id="brake"><b class="key">A</b>${en?'Brake':'Freiner'}</button></div></section>
 <section id="fight">
 <div id="health"><div><div class="row apart"><strong id="heroName"></strong><b id="hp"></b></div><div class="track"><i id="heroBar"></i></div></div>
 <div><span id="intent"></span><p id="warning"></p></div>
@@ -37,16 +37,16 @@ const markup=`
 <div id="duelTip"></div>
 <div id="moves" class="box"><div class="row"><span id="explain" aria-live="polite"></span><span id="energy"></span></div>
 <div class="keys">${['blade','guard','power','tonic','assist','peace'].map((k,i)=>'<button id="move'+i+'">'+icon(k)+'<span></span><small></small></button>').join('')}</div></div></section>
-<section id="setback" class="box"><h3>Un peu de répit</h3><p>Le duel est perdu. Ta sacoche et tes liens sont intacts. Reprends le combat ou retourne au village pour chercher du renfort.</p>
-<div class="row"><button id="retry" class="hot"><b class="key">A</b>Nouvel essai</button><button id="village"><b class="key">B</b>Village</button></div></section>
+<section id="setback" class="box"><h3>${en?'Take a breath':'Un peu de répit'}</h3><p>${en?'You lost the duel. Your bag and your bonds are safe. Fight again or go back to the village for help.':'Le duel est perdu. Ta sacoche et tes liens sont intacts. Reprends le combat ou retourne au village pour chercher du renfort.'}</p>
+<div class="row"><button id="retry" class="hot"><b class="key">A</b>${en?'Try again':'Nouvel essai'}</button><button id="village"><b class="key">B</b>Village</button></div></section>
 <button id="asidePause" aria-label="Pause">${icon('pause')}</button>`;
 
 export function view(ctx){
-  const {THREE:T,c,hero,actor,lights,release}=ctx;
+  const {THREE:T,c,hero,actor,lights,release}=ctx,en=c.lang==='en';
   const walk=village(ctx);
   const rival=c.saga.rival,people=[...c.saga.friends,rival];
   const screen=document.getElementById('screen'),quest=document.createElement('div');
-  quest.id='quest';quest.innerHTML=markup;quest.hidden=true;screen.append(quest);
+  quest.id='quest';quest.innerHTML=markup(en);quest.hidden=true;screen.append(quest);
   const el=id=>quest.querySelector('#'+id),show=(id,v)=>{el(id).hidden=!v};
   const text=(id,line)=>{if(el(id).textContent!==line)el(id).textContent=line};
   let battle,duelScene,duelCamera,duelist,npcScene,npcCamera,speaker,who=-1,previous='',dest=-1;
@@ -126,23 +126,23 @@ export function view(ctx){
         btn.classList.toggle('active',s.near===i);btn.classList.toggle('visited',s.visited[i]);
       }
     }else if(k==='bench'){
-      text('calibrate',s.puzzle.done?'Mécanisme réglé':({harbor:'Le treuil',grove:'Le moulin',summit:'L’aiguillage'})[c.saga.biome]);
-      text('objective',s.puzzle.done?'Le passage est libre.':'Guide la bille dans l’anneau lumineux.');
+      text('calibrate',s.puzzle.done?(en?'Mechanism set':'Mécanisme réglé'):(en?{harbor:'The winch',grove:'The mill',summit:'The rail switch'}:{harbor:'Le treuil',grove:'Le moulin',summit:'L’aiguillage'})[c.saga.biome]);
+      text('objective',s.puzzle.done?(en?'The way is clear.':'Le passage est libre.'):(en?'Guide the ball into the glowing ring.':'Guide la bille dans l’anneau lumineux.'));
     }else if(words){
       const f=people[s.speaker],friend=s.speaker!==2,
         known=friend&&s.visited[s.speaker],reply=k==='reply';
       const give=known&&s.bag.tonic&&s.trust[s.speaker]<3;
-      text('whoName',f.name);text('whoRole',f.role+(friend?'   ·   Confiance '+s.trust[s.speaker]+'/3':''));
-      const hello=s.trust[s.speaker]?'Tu peux compter sur moi pendant le duel.':'Si tu as un remède à partager, j’ai besoin d’un coup de main.';
+      text('whoName',f.name);text('whoRole',f.role+(friend?(en?'   ·   Trust ':'   ·   Confiance ')+s.trust[s.speaker]+'/3':''));
+      const hello=s.trust[s.speaker]?(en?'You can count on me during the duel.':'Tu peux compter sur moi pendant le duel.'):(en?'If you have a remedy to share, I could use a hand.':'Si tu as un remède à partager, j’ai besoin d’un coup de main.');
       text('line',reply?s.reply:known?hello:f.line);
       text('gain',s.gain);show('gain',reply);
-      text('replyA',reply?'Continuer':known?give?'Offrir un soin · '+c.saga.items.tonic:'Au revoir':friend?f.choices[0].label:c.saga.workbench&&!s.fixed?'Régler le mécanisme avant le duel':'Accepter le duel');
-      text('replyB',known?'Repartir':friend?f.choices[1].label:'Me préparer au village');
+      text('replyA',reply?(en?'Continue':'Continuer'):known?give?(en?'Offer a remedy · ':'Offrir un soin · ')+c.saga.items.tonic:(en?'Goodbye':'Au revoir'):friend?f.choices[0].label:c.saga.workbench&&!s.fixed?(en?'Set the mechanism before the duel':'Régler le mécanisme avant le duel'):(en?'Accept the duel':'Accepter le duel'));
+      text('replyB',known?(en?'Leave':'Repartir'):friend?f.choices[1].label:(en?'Prepare in the village':'Me préparer au village'));
       show('sayB',!reply&&(!known||give));
     }else if(k==='bag'){
       const items=c.saga.items;
-      text('bagTitle','Sac de '+c.hero);text('settlement',c.place);
-      const usage=['Récupérer 8 PV ou offrir','Attaque renforcée','Permettre une trêve'];
+      text('bagTitle',en?c.hero+'’s bag':'Sac de '+c.hero);text('settlement',c.place);
+      const usage=en?['Recover 8 HP or give away','Stronger attack','Makes a truce possible']:['Récupérer 8 PV ou offrir','Attaque renforcée','Permettre une trêve'];
       for(const [i,key] of ['tonic','blade','charm'].entries()){
         const item=el('items').children[i];item.classList.toggle('empty',!s.bag[key]);
         item.querySelector('b').textContent='× '+s.bag[key];
@@ -152,23 +152,23 @@ export function view(ctx){
       for(const [i,f] of c.saga.friends.entries()){
         const box=el('bonds').children[i];box.querySelector('b').textContent=f.name;
         Array.from(box.querySelectorAll('i')).forEach((p,j)=>p.classList.toggle('on',j<s.trust[i]));
-        box.querySelector('small').textContent=!s.visited[i]?'À rencontrer':!s.trust[i]?'Un don peut vous rapprocher':i?'Partage un soin et de l’élan':'Riposte à tes côtés';
+        box.querySelector('small').textContent=!s.visited[i]?(en?'Not met yet':'À rencontrer'):!s.trust[i]?(en?'A gift can bring you closer':'Un don peut vous rapprocher'):i?(en?'Shares healing and focus':'Partage un soin et de l’élan'):(en?'Fights by your side':'Riposte à tes côtés');
       }
-      text('footnote',ready(s)?'Les deux témoins te soutiennent. Propose la trêve au troisième tour.':'Pour la trêve, réunis les deux témoins et le charme. Un don tisse un lien.');
+      text('footnote',ready(s)?(en?'Both witnesses support you. Offer the truce in round three.':'Les deux témoins te soutiennent. Propose la trêve au troisième tour.'):(en?'For a truce, win over both witnesses and keep the charm. A gift builds trust.':'Pour la trêve, réunis les deux témoins et le charme. Un don tisse un lien.'));
     }else if(k==='duel'){
       const d=s.duel,list=actions(d,c);
-      text('heroName',c.hero);text('rivalName',rival.name);text('hp',d.hp+' / '+d.maxHp+' PV');text('foe',d.foe+' / '+d.maxFoe+' PV');
+      text('heroName',c.hero);text('rivalName',rival.name);text('hp',d.hp+' / '+d.maxHp+(en?' HP':' PV'));text('foe',d.foe+' / '+d.maxFoe+(en?' HP':' PV'));
       el('heroBar').style.width=100*d.hp/d.maxHp+'%';el('enemyBar').style.width=100*d.foe/d.maxFoe+'%';
-      text('intent',s.timer?'Tour '+(d.round-1):'Tour '+d.round+'   ·   '+d.intent);text('warning',s.timer?d.log:d.hint);
-      text('energy','Élan '+d.energy+'/3   ·   B  Garde');text('explain',s.timer?'Prochaine action   ·   '+(d.outcome==='fight'?d.intent:'Fin du duel'):list[s.cursor].hint);
+      text('intent',s.timer?(en?'Round ':'Tour ')+(d.round-1):(en?'Round ':'Tour ')+d.round+'   ·   '+d.intent);text('warning',s.timer?d.log:d.hint);
+      text('energy',(en?'Focus ':'Élan ')+d.energy+(en?'/3   ·   B  Guard':'/3   ·   B  Garde'));text('explain',s.timer?(en?'Next move   ·   ':'Prochaine action   ·   ')+(d.outcome==='fight'?d.intent:(en?'End of the duel':'Fin du duel')):list[s.cursor].hint);
       show('duelTip',!s.timer);
-      text('duelTip',s.life?s.toast:s.timer?d.log:document.body.classList.contains('tall')?'Touche une action pour jouer':'Flèches pour choisir   ·   A pour agir');
+      text('duelTip',s.life?s.toast:s.timer?d.log:document.body.classList.contains('tall')?(en?'Tap a move to play':'Touche une action pour jouer'):(en?'Arrows to choose   ·   A to act':'Flèches pour choisir   ·   A pour agir'));
       for(const [i,r] of list.entries()){
         const btn=el('move'+i);
         btn.classList.toggle('off',!r.enabled);btn.classList.toggle('hot',s.cursor===i);
         btn.setAttribute('aria-pressed',String(s.cursor===i));btn.setAttribute('aria-disabled',String(!r.enabled||s.timer>0));
         btn.querySelector('span').textContent=r.label;
-        btn.querySelector('small').textContent=[d.blade?'+1':'','B','3 élans','× '+d.stock,'× '+d.allies.length,ready(s)?'Tour 3':'Liens'][i];
+        btn.querySelector('small').textContent=[d.blade?'+1':'','B',(en?'3 focus':'3 élans'),'× '+d.stock,'× '+d.allies.length,ready(s)?(en?'Round 3':'Tour 3'):(en?'Bonds':'Liens')][i];
       }
     }
   }

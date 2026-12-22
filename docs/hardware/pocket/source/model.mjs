@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {STLLoader} from 'three/addons/loaders/STLLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
+import {FACE,paintShell,unpackShell,finishes,screens} from './shells.mjs'
 
 // All dimensions in mm. Printed parts come from the centred kit.
 // Coordinates follow pocket.py. Positive Z goes into the display.
@@ -12,8 +13,8 @@ const t=(a,b)=>en?b:a
 document.documentElement.lang=en?'en':'fr'
 if(en)for(const e of document.querySelectorAll('[data-en]'))e.textContent=e.dataset.en
 const code=location.hash.slice(1)
-const valid=/^[0-9][0-9a-f]{54}$/i.test(code)
-const palette=(valid?code.slice(1):'f0eadd303136343339ff6421343339ff6421f0eadd323238e35017').match(/.{6}/g).map(v=>parseInt(v,16))
+const design=unpackShell(code),valid=!!design,shell=design??finishes[0],clear=shell.material==='clear'
+const palette=shell.colors.map(v=>parseInt(v,16))
 el('return').href='index.html?lang='+t('fr','en')+(valid?'#'+code:'')
 el('lang').href='?lang='+t('en','fr')+(valid?'#'+code:'')
 const graphite=0x262a33, black=0x101523, steel=0xadb7c1, foil=0xe6e9eb, gold=0xefb345, pcb=0x147457
@@ -35,10 +36,67 @@ const groups=specs.map(()=>new T.Group())
 groups.slice(1).forEach(g=>model.add(g))
 const [,face,display,frame,pi,cooler,lid,feet]=groups
 const materials=new Map()
+// Pressed metal is never perfectly flat. A slight bow lets reflections slide across it.
+function bowed(m){
+ m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 sheet;').replace('#include <begin_vertex>','#include <begin_vertex>\nsheet=position;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 sheet;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   normal=normalize(normal+.2*vec3(sin(sheet.x*.19+sheet.z*.11),sin(sheet.y*.23+sheet.z*.13+1.),0.));`)
+ }
+ return m
+}
 function mat(hex,metal=0){
  const key=hex+'-'+metal
- if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({color:hex,metalness:metal,roughness:metal?.36:.59}))
+ if(!materials.has(key))materials.set(key,metal?
+  bowed(new T.MeshStandardMaterial({color:hex,metalness:.55+metal*.7,roughness:.4-metal*.3,envMapIntensity:1.1})):
+  new T.MeshPhysicalMaterial({color:hex,roughness:.42,clearcoat:.35,clearcoatRoughness:.24}))
  return materials.get(key)
+}
+// Printed parts keep the fine horizontal lines a nozzle leaves, one every 0.2 mm.
+// They fade out before they can shimmer.
+// Clear plastic lets a share of the samples through, a different share each time.
+// Averaged, that is exact transparency, with no sorting and with lighter shadows.
+const veils=[]
+const sieve=(phase,share)=>`if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+${phase})>${share})discard;`
+function veil(m,step,share){
+ const phase={value:0},before=m.onBeforeCompile;veils.push([phase,step])
+ const cut=(s,at,part)=>{s.uniforms.veil=phase;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float veil;').replace(at,at+'\n'+sieve('veil',part))}
+ m.onBeforeCompile=s=>{before(s);cut(s,'#include <normal_fragment_maps>',share)}
+ m.customProgramCacheKey=()=>share
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});depth.onBeforeCompile=s=>cut(s,'#include <clipping_planes_fragment>','.55')
+ return depth
+}
+// The artwork, one texture over the whole face: ink on plastic, and where the ink is.
+const art=shell.pattern?(()=>{
+ const S=11,w=FACE[0]*S,h=FACE[1]*S,c=document.createElement('canvas');c.width=w;c.height=h
+ const g=c.getContext('2d',{willReadFrequently:true});paintShell(g,S,shell)
+ const d=g.getImageData(0,0,w,h).data,base=[16,8,0].map(n=>palette[0]>>n&255),out=new Uint8Array(w*h*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4,o=((h-1-y)*w+x)*4,a=d[i+3]/255
+  for(let n=0;n<3;n++)out[o+n]=d[i+n]*a+base[n]*(1-a)
+  out[o+3]=d[i+3]
+ }
+ const map=new T.DataTexture(out,w,h);map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.anisotropy=8;map.needsUpdate=true;return map
+})():null
+function print(hex,name){
+ const front=name==='face'
+ const m=new T.MeshPhysicalMaterial({color:hex,roughness:clear&&name!=='stand'?.24:.5,clearcoat:clear&&name!=='stand'?.7:.22,clearcoatRoughness:clear?.12:.36})
+ m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float layer;').replace('#include <begin_vertex>','#include <begin_vertex>\nlayer=position.z/.6;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float layer;').replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+   float fade=1.-smoothstep(.16,.5,fwidth(layer)),groove=abs(fract(layer)-.5)*2.;
+   roughnessFactor+=.16*fade*groove;diffuseColor.rgb*=1.-.085*fade*smoothstep(.55,1.,groove);`)
+ }
+ if(!front||!art)return m
+ const layers=m.onBeforeCompile
+ m.onBeforeCompile=s=>{
+  layers(s);s.uniforms.art={value:art}
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 spot;varying float outward;').replace('#include <begin_vertex>',`#include <begin_vertex>\nspot=position.xy/vec2(${FACE[0]}.,${FACE[1]}.)+.5;outward=-normal.z;`)
+  // Only the front of the plate takes ink, not its edges or the window reveal.
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D art;varying vec2 spot;varying float outward;float inked;').replace('#include <map_fragment>',`#include <map_fragment>
+   vec4 paint=texture2D(art,spot);float flatness=smoothstep(.55,.8,outward);inked=paint.a*flatness;diffuseColor.rgb=mix(diffuseColor.rgb,paint.rgb,flatness);`)
+ }
+ return m
 }
 function add(parent,g,m,x=0,y=0,z=0){
  const o=new T.Mesh(g,m.isMaterial?m:mat(m))
@@ -56,9 +114,11 @@ const loader=new STLLoader(),shapes=new Map()
 function part(a,name,colour,x=0,y=0,z=0){
  if(!shapes.has(name)){
   const g=loader.parse(Uint8Array.from(atob(STLS[name]),c=>c.charCodeAt(0)).buffer)
-  g.computeVertexNormals();shapes.set(name,g)
+  shapes.set(name,toCreasedNormals(g,.6))
  }
- const o=add(a,shapes.get(name),colour,x,y,z)
+ const m=print(colour,name),step={face:.61803,chassis:.7548777,grille:.5698403}[name]
+ const o=add(a,shapes.get(name),m,x,y,z)
+ if(clear&&step)o.customDepthMaterial=veil(m,step,name==='face'&&art?'max(inked,mix(.86,.4,abs(normal.z)))':'mix(.86,.4,abs(normal.z))')
  o.scale.z=-1;return o
 }
 part(face,'face',palette[0])
@@ -93,8 +153,8 @@ lens.lineTo(W-R,-H);lens.absarc(W-R,-H+R,R,-PI/2,0,false)
 lens.lineTo(W,H-R);lens.absarc(W-R,H-R,R,0,PI/2,false)
 lens.lineTo(-W+R,H);lens.absarc(-W+R,H-R,R,PI/2,PI,false)
 lens.lineTo(-W,-H+R);lens.absarc(-W+R,-H+R,R,PI,PI*1.5,false)
-add(display,new T.ExtrudeGeometry(lens,{depth:.7,bevelEnabled:false}),mat(0x121825,.22),0,0,4.5)
-const glass=new T.TextureLoader().load(SCREEN,()=>window.dispatchEvent(new Event('screen-ready')))
+add(display,new T.ExtrudeGeometry(lens,{depth:.7,bevelEnabled:false}),new T.MeshPhysicalMaterial({color:0x0b0f18,roughness:.3,specularIntensity:.22,clearcoat:.06,clearcoatRoughness:.12,envMapIntensity:.35}),0,0,4.5)
+const glass=new T.TextureLoader().load('data:image/webp;base64,'+SCREENS[screens[shell.screen??0][0]],()=>window.dispatchEvent(new Event('screen-ready')))
 glass.colorSpace=T.SRGBColorSpace;glass.anisotropy=4
 add(display,new T.PlaneGeometry(110.4,62.1),new T.MeshBasicMaterial({map:glass}),0,0,3.77)
 box(display,nickel,0,0,7.45,122.74,72.96,5.9,1)
@@ -165,6 +225,27 @@ for(let j=0;j<4;j++)box(pi,brass,40.5,-13.1+j*1.4,24,1.86,.51,.28)
 box(pi,0x303038,-20.4,1,22.42,3,14,2.27,.28)
 for(let j=0;j<12;j++)box(pi,silver,-21.95,-4.5+j,22.5,.4,.34,1.85)
 
+// Copper under the solder mask, and the white print that names each socket.
+const sheet=document.createElement('canvas');sheet.width=1700;sheet.height=1120
+{
+ const g=sheet.getContext('2d',{willReadFrequently:true}),X=x=>(42.5-x)*20,Y=y=>(28-y)*20
+ g.lineCap=g.lineJoin='round';g.strokeStyle='#2f9a74'
+ for(let i=0;i<64;i++){
+  const a=(i*37)%80-40,b=(i*23)%48-24,k=i%2?1:-1,l=7+(i*11)%15,q=2+(i*5)%6
+  g.lineWidth=i%5?3.2:7;g.globalAlpha=.75
+  g.beginPath();g.moveTo(X(a),Y(b));g.lineTo(X(a+l),Y(b));g.lineTo(X(a+l+q),Y(b+k*q));g.lineTo(X(a+l+q+4),Y(b+k*q));g.stroke()
+  g.globalAlpha=1;for(const [u,v] of [[a,b],[a+l+q+4,b+k*q]]){g.fillStyle='#d9ac4e';g.beginPath();g.arc(X(u),Y(v),6.4,0,7);g.fill();g.fillStyle='#0c3b2e';g.beginPath();g.arc(X(u),Y(v),2.8,0,7);g.fill()}
+ }
+ g.strokeStyle=g.fillStyle='#edf6ef';g.lineWidth=3.4;g.font='600 34px sans-serif';g.textAlign='center'
+ const frame=(x,y,w,h,name,ty)=>{g.strokeRect(X(x+w/2),Y(y+h/2),w*20,h*20);if(name)g.fillText(name,X(x),Y(ty))}
+ frame(-22.8,-3,17.4,17.4);frame(-5.8,1,11.4,13.4);frame(12.2,-5,13.4,12.4);frame(-10,-24.5,52.4,6.4,'GPIO',-19.6)
+ frame(6.8,16.3,4.2,14.6);frame(14,16.3,4.2,14.6);g.fillText('CAM/DISP',X(10.4),Y(6.2))
+ for(const [x,w,n] of [[-31.3,10,''],[-16.7,8,'HDMI0'],[-3.3,8,'HDMI1']])frame(x,25.2,w,7,n,14.6)
+}
+const ink=new T.CanvasTexture(sheet);ink.colorSpace=T.SRGBColorSpace;ink.anisotropy=8
+const print2=new T.Mesh(new T.PlaneGeometry(84,55),new T.MeshPhysicalMaterial({map:ink,transparent:true,roughness:.4,clearcoat:.5,clearcoatRoughness:.2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
+print2.rotation.y=PI;print2.position.set(18.79,0,-21.33);print2.receiveShadow=true;pi.add(print2)
+
 // Heatsink with a recessed fan and exposed stack of fins.
 const alum=mat(0xb9c2c9,.48)
 box(cooler,alum,8,2,24.66,63.5,39.5,2.1,1)
@@ -208,41 +289,37 @@ if(renderer){
  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1))
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
- const sun=new T.DirectionalLight(0xfff6e8,2.25)
- sun.position.set(160,450,-240)
- scene.add(sun,new T.HemisphereLight(0xfffaff,0xd1d4e4,1.63))
- sun.castShadow=true;sun.shadow.mapSize.set(1536,1536)
- Object.assign(sun.shadow.camera,{left:-360,right:360,top:330,bottom:-330,near:100,far:1050})
- sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.24;sun.shadow.bias=-.00015
- const fill=new T.DirectionalLight(0xeaf0ff,1.83)
- fill.position.set(-80,110,220);scene.add(fill)
- const rim=new T.DirectionalLight(0xffead3,.88)
- rim.position.set(-190,50,-40);scene.add(rim)
+ // A photo studio in a box: one large window, a strip on each side, a pale floor.
+ const room=new T.Scene()
+ room.add(new T.Mesh(new T.SphereGeometry(40,24,16),new T.MeshBasicMaterial({color:0x9a968f,side:T.BackSide})))
+ for(const [x,y,z,w,h,power,tint] of [[0,24,-9,26,18,9,0xfff4e2],[-24,7,-12,7,22,6,0xe9f1ff],[25,9,6,8,24,5,0xffeedd],[4,8,26,22,9,3.2,0xffffff]]){
+  const lamp=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(tint).multiplyScalar(power),side:T.DoubleSide}))
+  lamp.position.set(x,y,z);lamp.lookAt(0,0,0);room.add(lamp)
+ }
+ const floor=new T.Mesh(new T.CircleGeometry(38,32),new T.MeshBasicMaterial({color:0xc9c2b6}));floor.rotation.x=-PI/2;floor.position.y=-14;room.add(floor)
+ // The reflections live on the graphics card: rebuild them if the browser takes it back.
+ const reflect=()=>{const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(room,.03).texture;scene.environmentIntensity=.8;pmrem.dispose()}
+ reflect()
+ // Both lights move a little for every sample. Averaged, the first becomes a wide
+ // window and the second the whole sky: soft shadows and true shade in the corners.
+ const lamp=(tint,power,soft)=>{
+  const l=new T.DirectionalLight(tint,power);l.castShadow=true;l.shadow.mapSize.set(1536,1536)
+  Object.assign(l.shadow.camera,{left:-370,right:370,top:340,bottom:-340,near:60,far:1150});l.shadow.normalBias=.3;l.shadow.bias=-.0002;l.shadow.radius=soft;scene.add(l);return l
+ }
+ const sun=lamp(0xfff5e8,2.15,3.5),sky=lamp(0xf3f5ff,2.4,6)
  model.updateMatrixWorld(true)
  const bounds=groups.map(g=>new T.Box3().setFromObject(g))
- // Sample the actual 28 × 130 mm footprint of the two STL stands. Keep
- // the table in world space so it never changes the framing of a part.
- const mask=document.createElement('canvas')
- mask.width=192;mask.height=396
- const ctx=mask.getContext('2d')
- ctx.fillStyle=ctx.shadowColor='#272333'
- for(const [blur,opacity] of [[25,.30],[10,.32],[3,.48]]){
-  ctx.shadowBlur=blur;ctx.globalAlpha=opacity
-  ctx.fillRect(68,68,56,260)
- }
- const contact=new T.Group()
- const plane=new T.PlaneGeometry(96,198)
- const ink=new T.MeshBasicMaterial({map:new T.CanvasTexture(mask),transparent:true,depthWrite:false})
- for(const stand of feet.children){
-  const patch=new T.Mesh(plane,ink)
-  patch.rotation.x=-PI/2
-  patch.position.set(39,-.06,14).applyMatrix4(stand.matrix).applyAxisAngle(new T.Vector3(1,0,0),-angle)
-  contact.add(patch)
- }
+ // The table sits under the two stands, wherever the STL puts them.
+ const contact=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.ShadowMaterial({color:0x2c2723,opacity:.48}))
+ contact.rotation.x=-PI/2;contact.receiveShadow=true
+ contact.position.y=probeTable()
+ function probeTable(){return new T.Vector3(39,-.06,14).applyMatrix4(feet.children[0].matrix).applyAxisAngle(new T.Vector3(1,0,0),-angle).y}
  scene.add(contact)
+ // Low enough for the lips to clear the bottom edge of the front panel.
+ const DROP=Math.max(39,bounds[7].max.y-bounds[1].min.y+4)
  const probe=new T.Vector3(),extent=new T.Box3()
  const offsets=[0,-244,-145,-47,62,135,229,-30]
- let partID=0,mode='open',az=2.14,elevation=.45,zoom=1,request=0,drag
+ let sample=0,partID=0,mode='open',az=2.14,elevation=.45,zoom=1,request=0,drag
  const canvasWidth=()=>stage.clientWidth
  const buttons=[]
  const title=(i)=>String(i).padStart(2,'0')
@@ -265,7 +342,48 @@ if(renderer){
   schedule()
  }
  function schedule(){
+  sample=0
   if(!request)request=requestAnimationFrame(draw)
+ }
+ // One sample per frame while the view is still, then nothing: no permanent loop.
+ // The first frames already show the scene, the next ones refine it.
+ let total=matchMedia('(max-width:620px)').matches?48:144
+ // Full precision when the card can blend it, or a hundred faint shadows leave a marbled table.
+ const deep=renderer.extensions.has('EXT_color_buffer_float')&&renderer.extensions.has('EXT_float_blend')
+ const options={type:T.HalfFloatType,depthBuffer:true},shot=new T.WebGLRenderTarget(2,2,{...options,samples:4}),sum=new T.WebGLRenderTarget(2,2,{type:deep?T.FloatType:T.HalfFloatType,depthBuffer:false})
+ const flat=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2)),paper=new T.Scene();paper.add(quad);quad.frustumCulled=false
+ const across='varying vec2 at;void main(){at=uv;gl_Position=vec4(position.xy,0.,1.);}'
+ const blend=new T.ShaderMaterial({uniforms:{image:{value:shot.texture}},vertexShader:across,fragmentShader:'uniform sampler2D image;varying vec2 at;void main(){gl_FragColor=texture2D(image,at);}',
+  depthTest:false,depthWrite:false,transparent:true,toneMapped:false,blending:T.CustomBlending,blendSrc:T.ConstantAlphaFactor,blendDst:T.OneMinusConstantAlphaFactor})
+ const develop=new T.ShaderMaterial({uniforms:{image:{value:sum.texture}},vertexShader:across,depthTest:false,depthWrite:false,blending:T.NoBlending,
+  fragmentShader:`uniform sampler2D image;varying vec2 at;void main(){vec4 t=texture2D(image,at);gl_FragColor=vec4(t.rgb/max(t.a,1e-4),1.);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+   gl_FragColor=vec4(gl_FragColor.rgb*t.a,t.a);}`})
+ renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=.98
+ const upward=new T.Vector3(0,1,0)
+ const halton=(i,b)=>{let f=1,v=0;while(i>0){f/=b;v+=f*(i%b);i=Math.floor(i/b)}return v}
+ const show=()=>{renderer.setRenderTarget(null);quad.material=develop;renderer.render(paper,flat)}
+ function expose(w,h,half){
+  const W=canvas.width,H=canvas.height;if(shot.width!==W||shot.height!==H){shot.setSize(W,H);sum.setSize(W,H);sample=0}
+  const n=drag?(clear?6:3):sample?1:clear?6:2
+  scene.environmentRotation.y=az
+  for(let i=0;i<n;i++){
+   const k=sample+1;for(const [phase,step] of veils)phase.value=k*step%1
+   const a=halton(k,2)*2*PI,b=halton(k,3),c=halton(k,5)*2*PI,d=halton(k,7)
+   // The studio follows the viewer, and leans towards the face being looked at.
+   sun.position.set(95*Math.sqrt(b)*cos(a),340,450+95*Math.sqrt(b)*sin(a)).applyAxisAngle(upward,az-.75*sin(2*az))
+   const y=.2+.8*d,q=Math.sqrt(Math.max(0,1-y*y));sky.position.set(q*cos(c),y,q*sin(c)).multiplyScalar(560)
+   const px=(halton(k,2)-.5)*2*half/H,py=(halton(k,3)-.5)*2*half/H
+   camera.left+=px;camera.right+=px;camera.top+=py;camera.bottom+=py;camera.updateProjectionMatrix()
+   renderer.setRenderTarget(shot);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,camera)
+   camera.left-=px;camera.right-=px;camera.top-=py;camera.bottom-=py
+   blend.blendAlpha=1/k;quad.material=blend;const keep=renderer.autoClear;renderer.autoClear=false
+   renderer.setRenderTarget(sum);renderer.render(paper,flat);renderer.autoClear=keep;sample++
+  }
+  show()
+  canvas.dataset.samples=sample
+  if(sample<total&&!request)request=requestAnimationFrame(draw)
  }
  function draw(){
   request=0
@@ -273,13 +391,16 @@ if(renderer){
   if(!w||!h||renderer.getContext().isContextLost())return
   const spread=Number(el('space').value)/100
   const free=mode==='open'||mode==='custom'
-  contact.visible=!partID&&!spread&&mode!=='inside'
+  // The table fades as the console lifts apart.
+  const lift=Math.min(1,spread/.2)
+  contact.visible=!partID&&lift<1&&mode!=='inside';contact.material.opacity=.48*(1-lift)
   model.rotation.x=partID?0:-angle*(1-spread)
   for(let i=1;i<groups.length;i++){
    const g=groups[i]
    g.visible=partID?partID===i:mode!=='inside'||[2,4,5].includes(i)
-   const gap=partID?0:spread
-   g.position.set(0,i===7?-39*gap:0,-offsets[i]*gap)
+   // The stands leave first and return last: their lips never cross the front panel.
+   const gap=partID?0:Math.max(0,(spread-.14)/.86),drop=partID?0:Math.min(1,spread/.14)
+   g.position.set(0,i===7?-DROP*drop+(DROP-39)*gap:0,-offsets[i]*gap)
   }
   camera.position.set(sin(az)*cos(elevation),sin(elevation),cos(az)*cos(elevation)).multiplyScalar(1100)
   camera.lookAt(0,0,0);camera.updateMatrixWorld();model.updateMatrixWorld()
@@ -295,8 +416,8 @@ if(renderer){
   camera.top=mid.y+half;camera.bottom=mid.y-half
   camera.updateProjectionMatrix()
   if(canvas.clientWidth!==w||canvas.clientHeight!==h||canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false)
-  renderer.render(scene,camera)
-  el('shade').style.opacity=contact.visible?0:partID?.12:free?.15:.34
+  expose(w,h,half)
+  el('shade').style.opacity=partID?.12:free?.15*lift:mode==='inside'?.34:0
   el('shade').style.width=partID?'46%':free?'83%':'57%'
  }
  for(const [i,[name]] of specs.entries()){
@@ -335,9 +456,11 @@ if(renderer){
  }
  el('reset').onclick=()=>{if(!partID&&mode==='custom')mode='open';update(partID)}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();el('lost').hidden=false})
- canvas.addEventListener('webglcontextrestored',()=>{el('lost').hidden=true;schedule()})
+ canvas.addEventListener('webglcontextrestored',()=>{el('lost').hidden=true;reflect();schedule()})
  window.addEventListener('screen-ready',schedule)
  new ResizeObserver(schedule).observe(stage)
  if(matchMedia('(max-width:620px)').matches)mode='front'
  update(0)
+ // For scripts: views.mjs takes the configurator pictures through this.
+ window.pocket={set samples(n){total=n},T,glass,renderer,scene,camera,groups,show,again:schedule,look(view,turn,tilt,gap){mode=view;update(0);if(gap)el('space').value=gap;az=turn;elevation=tilt;schedule()}}
 }

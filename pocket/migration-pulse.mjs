@@ -49,4 +49,19 @@ const migrated=progress({mode:'library',games:[base.games[1]],legacyKey:'legacy'
   {getItem:k=>legacy.get(k),setItem:(k,v)=>legacy.set(k,v)});
 assert(migrated.get(0).won);
 assert.deepEqual(migrated.get(0).history,[]);
+// The village garden left the main road: a walk in progress restarts, everything earned stays.
+const town={mode:'campaign',projectId:'hamlet',games:['village','race','swim'].map((id,i)=>({
+  id,seed:60+i,trait:'agile',difficulty:2,routes:i<2?[{to:i+2,gift:'agile'}]:[]}))};
+const townKeys=await replayKeys(town,digest);
+assert.notEqual(townKeys.key,townKeys.villageUpgradeKey,'The new map needs its own save');
+const walk=JSON.stringify({index:1,levels:{0:{won:true,history,difficulty:3,saved:{2:{won:true,history}}},1:{from:0,via:0,won:false,history}},alternates:{}});
+const shelf=new Map([['pocket.u1.'+townKeys.villageUpgradeKey,walk]]),told=[];
+const reopen=()=>progress({...town,...townKeys},townKeys.key,m=>told.push(m),{getItem:k=>shelf.get(k),setItem:(k,v)=>shelf.set(k,v)});
+const moved=reopen();
+assert.equal(moved.initial,1);assert(moved.accessible(1));
+assert.equal(moved.get(0).won,true);assert.equal(moved.get(0).saved[2].won,true);
+assert.deepEqual([moved.get(0).history,moved.get(0).saved[2].history],[[],[]]);
+assert.deepEqual(moved.get(1).history,history,'The race replay is still valid');
+assert.equal(told.length,1);reopen();assert.equal(told.length,1);
+assert.equal(shelf.get('pocket.u1.'+townKeys.villageUpgradeKey),walk);
 console.log('Pulse migration OK: 10 direct/expanded cases, 3 difficulties, routes, idempotence, legacy.');

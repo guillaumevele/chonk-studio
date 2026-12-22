@@ -4,7 +4,7 @@ import {powers} from './race-hud.js';
 // The same enamel badge on every side, with the inventory icon baked once.
 function enamel(T,tone,shape){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
- const ctx=canvas.getContext('2d');
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
  function tile(inset,radius,fill){
    ctx.beginPath();ctx.roundRect(inset,inset,256-2*inset,256-2*inset,radius);
    ctx.fillStyle=fill;ctx.fill();
@@ -27,7 +27,7 @@ function enamel(T,tone,shape){
 
 function beacon(T,tone){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
- const ctx=canvas.getContext('2d'),glow=ctx.createRadialGradient(64,64,0,64,64,64);
+ const ctx=canvas.getContext('2d',{willReadFrequently:true}),glow=ctx.createRadialGradient(64,64,0,64,64,64);
  for(const [t,col] of [[0,'#110e2ed9'],[.46,'#10182b90'],[.54,tone+'77'],[.59,tone],[.62,tone+'60'],[1,tone+'00']])glow.addColorStop(t,col);
  ctx.fillStyle=glow;ctx.fillRect(0,0,128,128);
  // Four short reflections on the outer edge of the landing ring.

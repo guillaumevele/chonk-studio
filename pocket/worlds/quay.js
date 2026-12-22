@@ -1,3 +1,4 @@
+import {softRod} from './soft.js';
 import {layout,spans,ring,cue,hauling} from './crossing.js';
 import {port} from './port.js';
 import {calves} from './calves.js';
@@ -10,7 +11,7 @@ export function view(ctx){
     const x=new T.Mesh(g,new T.MeshBasicMaterial({color:col,opacity,transparent:opacity<1,depthWrite:opacity===1}));
     scene.add(x);return x;
   };
-  const cylinder=new T.CylinderGeometry(.048,.048,1,7);
+  const cylinder=softRod(T,.048,.048,1,20);
   const line=(color)=>mesh(cylinder,color);
   const connect=(o,a,b)=>{
     const d=b.clone().sub(a);
@@ -34,8 +35,8 @@ export function view(ctx){
   const pia=actor('diver','#46b5be');pia.position.set(35.9,p[3].y,-.53);pia.rotation.y=-.67;scene.add(pia);
   const bell=actor('pilot','#e55940');bell.position.set(95.6,p[8].y,-.36);bell.rotation.y=-.97;scene.add(bell);
   const sister=actor('keeper','#e3403e');sister.scale.setScalar(.91);scene.add(sister);
-  const mitten=mesh(new T.SphereGeometry(.158,16,12),0xef2235);
-  const thumb=mesh(new T.SphereGeometry(.072,12,10),0xd22d3d);
+  const mitten=mesh(new T.SphereGeometry(.158,18,12),0xef2235);
+  const thumb=mesh(new T.SphereGeometry(.072,18,12),0xd22d3d);
   const wrap=document.createElement('div');
   // The player sets the cartridge language before it opens any world.
   const english=document.documentElement.lang==='en';

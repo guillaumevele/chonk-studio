@@ -3,6 +3,8 @@
 // les deux travées jointes. Le pilote lit les mêmes balises et inverse à la main.
 // Graine : emplacement des sceaux et alternance des obstacles dans la brèche.
 // Difficulté : vitesse de la nacelle, largeur des sceaux, portée de l'appel.
+import {softBox,softRod,softStone} from './soft.js'
+import {blot,cloud as cumulus,foldedSky,ridge} from './dressing.js'
 const Y=3.45,edge=3.75,dt=1/60
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
@@ -126,12 +128,18 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   const PI=Math.PI,ink='#2e2345',stone='#554267',gold='#ffd77d',jade='#64e8ca',snow='#fff7e2'
   camera.position.set(0,3.8,45);camera.lookAt(0,0,0)
   scene.background=new T.Color(c.sky)
-  const slab=new T.BoxGeometry(),rock=new T.DodecahedronGeometry(1),gem=new T.OctahedronGeometry(1),taper=new T.CylinderGeometry(.56,1,1,6)
+  const slab=softBox(T),drum=softRod(T,1,1,1,12),gem=new T.OctahedronGeometry(1)
   const mats=new Map()
   function material(color,glow=false){
     const key=color+glow
-    if(!mats.has(key))mats.set(key,glow?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,flatShading:true,roughness:.84}))
+    if(!mats.has(key))mats.set(key,glow?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.84}))
     return mats.get(key)
+  }
+  // Cut stones catch the light facet by facet, and glow a little from inside.
+  const cuts=new Map()
+  function crystal(p,color,...at){
+    if(!cuts.has(color))cuts.set(color,new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.42,roughness:.3,flatShading:true}))
+    const o=piece(p,gem,color,...at);o.material=cuts.get(color);return o
   }
   function put(p,o,x,y,z){p.add(o);o.position.set(x,y,z);return o}
   const group=(p,x=0,y=0,z=0)=>put(p,new T.Group(),x,y,z)
@@ -140,7 +148,7 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   }
   const box=(p,...v)=>piece(p,slab,...v)
   function ring(p,col,x,y,z,r,d){
-    return put(p,new T.Mesh(new T.TorusGeometry(r,d,6,56),material(col,true)),x,y,z)
+    return put(p,new T.Mesh(new T.TorusGeometry(r,d,10,56),material(col,true)),x,y,z)
   }
   let seed=c.seed
   const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -154,58 +162,49 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   piece(moon,new T.CircleGeometry(2.87,72),'#fff1c1',0,0,0,1,1,1,true)
   ring(moon,'#fff4d2',0,0,.1,3.21,.025)
   ring(moon,'#ffe8c7',0,0,.1,3.73,.014)
-  const mountains=new T.InstancedMesh(new T.ConeGeometry(1,1,5),material('#ffffff',true),34)
   const obj=new T.Object3D()
-  for(let i=0;i<34;i++){
-    const far=i<17
-    obj.position.set((i%17-8)*1.94,-8,far?-12:-8)
-    obj.scale.set(1.7+rnd()*3,5+rnd()*(far?13:7),2)
-    obj.updateMatrix();mountains.setMatrixAt(i,obj.matrix);mountains.setColorAt(i,new T.Color(far?'#a181ac':'#7b669b'))
+  // Two ranges of spires in the haze; the tallest still stands before the sun.
+  for(const [row,rockTone,shade] of [[0,'#b896c2','#8f74ad'],[1,'#8d76ae','#5f4f93']]){
+    const peaks=row?[]:[[0,1.1,2.4]]
+    for(let i=0;i<13;i++){const x=(i-6)*2.15+rnd()*.7+row*.8;if(row||Math.abs(x)>1.4)peaks.push([x,(row?-4.6:-2.6)+rnd()*(row?2.7:3.6),1.3+rnd()*1.3])}
+    const range=ridge(T,peaks,{from:-15,to:15,foot:-9.5,cols:180,rows:8,fat:.74,lean:.1,rock:rockTone,shade,haze:'#ffbfae',air:row?.8:.72,low:-8,high:row?-1.5:1.5,rough:.34,strata:.9,seed:row*5+2})
+    put(scene,range,0,0,row?-10:-13.4)
   }
-  scene.add(mountains)
   const cloud=group(scene)
-  for(let i=0;i<15;i++){
-    piece(cloud,rock,'#ffe1cf',rnd()*30-15,rnd()*8-4,-10,1+rnd()*3,.05+rnd()*.16,.18,true)
+  for(let i=0;i<9;i++){
+    const w=3.4+rnd()*3.6
+    put(cloud,cumulus(T,w,w*.3,{light:'#fff0e2',shade:'#eeb4c4',seed:i+1,alpha:.62+rnd()*.25}),(i-4)*3.5+rnd()*1.6,-2.6+(i*2.3)%5.2,-11.6-i*.1)
   }
   for(const side of [-1,1])for(const gravity of [-1,1]){
     const p=group(scene,side*edge,gravity*Y,0)
     p.rotation.z=gravity===1?PI:0
     const d=-side*gravity
-    box(p,stone,d*4,-.54,-.27,8,1,3)
-    box(p,gravity===1?'#6599ba':'#569e98',d*4,-.16,-.26,8,.31,3.17)
-    box(p,gravity===1?'#92dbfc':jade,d*4,-.055,1.33,8,.11,.08,true)
-    box(p,gold,d*4,-.56,1.26,8,.07,.08,true)
-    for(let i=0;i<7;i++){
-      const h=1.28+rnd()*3,x=d*(.58+i*1.16)
-      const block=piece(p,taper,[stone,ink,'#714c79'][i%3],x,-.71-h/2,0,1,h,1.55)
-      block.rotation.z=PI;block.rotation.y=i
-      if(i%2===0)piece(p,gem,gold,x,-1.03,1.44,.15,.23,.13,true)
+    // The shore runs past the frame on both sides: nothing stops in mid-air.
+    box(p,stone,d*5,-.54,-.27,10,1,3)
+    box(p,gravity===1?'#6599ba':'#569e98',d*5,-.16,-.26,10,.31,3.17)
+    box(p,gravity===1?'#92dbfc':jade,d*5,-.055,1.33,10,.11,.08,true)
+    box(p,gold,d*5,-.56,1.26,10,.07,.08,true)
+    const roots=[]
+    for(let i=0;i<8;i++){
+      const x=1.02+i*1.27+(i?rnd()*.3:0)
+      roots.push([-d*x,1+1.3+rnd()*3.3,i?.85+rnd()*.45:1])
+      if(i<7){
+        const at=.58+i*1.5
+        crystal(p,'#a9743f',d*at,-1.03,1.22,.2,.3,.05)
+        crystal(p,gold,d*at,-1.03,1.27,.13,.21,.12)
+      }
     }
-    for(let i=0;i<7;i++){
-      const x=d*(.4+rnd()*7.32)
-      piece(p,rock,i%2?'#549e9c':'#38848f',x,.13,-1.26,.42,.3+rnd()*.28,.39)
-    }
-    for(let i=0;i<3;i++){
-      const x=d*(1.34+i*2.7),v=.42+rnd()*.91
-      box(p,ink,x,v/2,-1.53,.1,v,.1)
-      piece(p,rock,i%2?'#ff8b76':'#dc657e',x,v,-1.53,.5,.49,.48)
-      piece(p,rock,'#ffb389',x-.15,v+.18,-1.65,.42,.41,.38)
-    }
-  }
-  const house=group(scene,9.42,-Y,-1.19)
-  box(house,'#ffb578',0,1,0,3.47,2,.63)
-  box(house,ink,0,.93,.35,1.31,1.86,.13)
-  for(const k of [-1,1]){
-    box(house,ink,k*.92,2.38,0,2.47,.31,1.35).rotation.z=-k*.42
-    box(house,gold,k*1.22,1.15,.42,.48,.69,.15,true)
-    box(house,ink,k*1.22,1.15,.52,.056,.7,.08)
+    const root=put(p,ridge(T,roots,{from:d>0?-10.2:-.05,to:d>0?.05:10.2,foot:.96,cols:84,rows:8,fat:2.3,lean:.22,rock:gravity===1?'#775691':'#6d5088',shade:'#2a2042',cap:'#4b9a93',root:.26,torn:.5,strata:1.25,rough:.3,haze:'#c3a4dc',air:gravity===1?0:.62,low:-8,high:-4.6,seed:side*2+gravity+7}),0,0,-.05)
+    root.rotation.z=PI
   }
   const {pads,gates}=create(c)
   const jewels=pads.map(([x,dir])=>{
     const p=group(scene,x,Y*dir,0);if(dir===1)p.rotation.z=PI
     box(p,ink,0,.06,0,1.37,.13,1.53)
+    box(p,'#7a6190',0,.15,0,.92,.1,1)
+    box(p,'#c79a5a',0,.22,0,.5,.07,.6)
     const lamp=box(p,gold,0,.07,.8,1.16,.11,.05,true)
-    const jewel=piece(p,gem,c.accent,0,.94,0,.43,.69,.47)
+    const jewel=crystal(p,c.accent,0,.94,0,.43,.69,.47)
     const rim=ring(p,gold,0,.94,-.4,.74,.057)
     const marker=group(p,0,2,0)
     for(const k of [-1,1])box(marker,snow,k*.13,0,0,.43,.13,.11,true).rotation.z=.73*k
@@ -216,18 +215,28 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
     box(p,ink,-side*edge/2,-.37,0,edge,.49,1.36)
     for(let i=0;i<6;i++)box(p,'#da8855',-side*(i+.5)*edge/6,-.09,0,edge/6-.035,.19,1.85)
     box(p,gold,-side*edge/2,-.34,.71,edge,.085,.09,true)
-    for(let i=0;i<3;i++)piece(p,gem,gold,-side*(i+.5)*edge/3,-.67,0,.1,.25,.13,true)
+    for(let i=0;i<3;i++){const x=-side*(i+.5)*edge/3;box(p,'#a9743f',x,-.66,.3,.05,.12,.05);crystal(p,gold,x,-.9,.3,.12,.2,.12)}
+    for(let i=0;i<4;i++){const x=-side*(.16+i*(edge-.32)/3);box(p,ink,x,.28,-.84,.1,.62,.1);piece(p,drum,gold,x,.62,-.84,.075,.07,.075)}
+    box(p,'#b56c4b',-side*edge/2,.46,-.84,edge,.07,.06)
     return p
   })
   const shuttle=group(scene)
   box(shuttle,ink,0,0,0,1.89,.44,1.27)
   for(const k of [-1,1])box(shuttle,c.accent,0,.185*k,.67,1.87,.087,.07,true)
-  piece(shuttle,gem,gold,0,0,.72,.24,.14,.13,true)
+  crystal(shuttle,gold,0,0,.7,.24,.14,.13)
+  // Two drums close the hull; either face can be the deck.
+  for(const k of [-1,1]){
+    piece(shuttle,drum,'#4a3a68',k*.94,0,0,.2,1.2,.2).rotation.x=PI/2
+    piece(shuttle,drum,gold,k*.94,0,.6,.13,.1,.13).rotation.x=PI/2
+    for(const j of [-1,1])box(shuttle,'#6a5488',k*.42,j*.225,0,.72,.03,1.05)
+  }
   const lasers=gates.map(([x,dir])=>{
     const gate=group(scene,x,0,-.16)
     box(gate,ink,0,1.59*dir,-.39,.31,2.09,.49)
     box(gate,'#ff4a44',0,1.59*dir,.12,.17,2.09,.26,true)
-    for(let i=0;i<3;i++)piece(gate,gem,'#ff9065',0,dir*(.59+i*.94),.25,.25,.34,.23,true)
+    for(let i=0;i<3;i++)crystal(gate,'#ff9065',0,dir*(.67+i*.92),.25,.25,.34,.23)
+    // A closed housing: caps at both ends, a gold collar, a pilot light.
+    for(const v of [.5,2.68]){box(gate,'#4a3a68',0,dir*v,-.3,.56,.2,.74);box(gate,gold,0,dir*v,.09,.44,.06,.05,true)}
     for(const k of [-1,1])box(gate,jade,k*.15,-dir*.94,.28,.48,.13,.08,true).rotation.z=k*dir*.76
     return gate
   })
@@ -237,13 +246,18 @@ export function view({scene,camera,THREE:T,hero,actor,c}){
   const dots=new T.InstancedMesh(gem,material('#fff3cf',true),54)
   const dust=Array.from({length:54},()=>[rnd()*25-12.5,rnd()*15,rnd()*.054+.025])
   scene.add(dots)
+  // What the feet darken on the lower shore.
+  const under=[hero,fox].map((_,i)=>put(scene,blot(T,i?1:1.3,.62,'#1c2c4a',.6),0,-Y+.02,i?-.2:.36))
+  const set=foldedSky({scene,T,c,Y,edge})
   return (s,t)=>{
+    set.tick(t)
     hero.position.set(s.x,s.y,.31)
     hero.rotation.order='ZXY';hero.rotation.y=.87*s.face*(1-s.flip*2);hero.rotation.z=PI*s.flip
     hero.userData.speed=s.speed;hero.userData.pose=!s.ride&&Math.abs(s.y)!==Y?'fly':'stand'
     fox.position.set(s.fox,-Y+(s.following?.09*Math.abs(Math.sin(t*9)):0),-.27)
     fox.userData.speed=s.following?1:0
     fox.rotation.y=s.home?-.51:.95
+    under[0].visible=s.y===-Y&&!s.ride;under[0].position.x=s.x;under[1].position.x=s.fox
     call.visible=lit(s)&&s.b;call.position.set(s.x,s.y+.79,-.54)
     call.scale.setScalar(.3+(t%1)*1.5)
     shuttle.visible=s.stage===1&&!s.crossed

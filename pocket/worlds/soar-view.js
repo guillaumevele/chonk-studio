@@ -1,6 +1,10 @@
+import {softBox,softRod,softSkirt,softStone,softHill} from './soft.js';
 import {airframe} from './airframe.js';
 import {trace,lead,total} from './aerobatics.js';
 import {create,ferry,drift} from './soar.js';
+import {soarCave} from './soar-cave.js';
+import {weathered,cliff,crag,turf,cloud,cascade,cascadeMaterial,cottage,windmill,vane,lighthouse,buoy,quayside,ridge,level,range} from './soar-land.js';
+import {caveLens} from './soar-secret.js';
 
 export function view({scene,hero,THREE:T,c}){
   // The pilot is seated inside the aircraft, in the same coordinate system as the wings.
@@ -11,16 +15,22 @@ export function view({scene,hero,THREE:T,c}){
   const group=(parent=scene,x=0,y=0,z=0)=>{
     const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
   };
-  const shapes={
-    b:new T.BoxGeometry(),stone:new T.DodecahedronGeometry(.5),
-    egg:new T.SphereGeometry(.5,16,10),puff:new T.SphereGeometry(.5,8,5),
-    tower:new T.CylinderGeometry(.39,.5,1,10),
-    pine:new T.ConeGeometry(.5,1,8),disc:new T.CylinderGeometry(.5,.5,1,16)
-  };
   const bone=0xffefca,red=0xc9442e,gold=0xffb21c,blue=0x203653,wood=0xad5739,
     rock=0xb36a48,sand=0xffbc75,grass=0x8db93e,leaf=0x127360,white=0xfffdf0;
+  const shapes={
+    b:softBox(T),stone:softStone(T,new T.DodecahedronGeometry(.5),5,18),
+    egg:new T.SphereGeometry(.5,20,13),puff:cloud(T,4),shell:new T.SphereGeometry(.5,36,24),
+    tower:softRod(T,.39,.5,1,28),trunk:softRod(T,.39,.5,1,8),rod:softRod(T,.5,.5,1,12),
+    pine:new T.ConeGeometry(.5,1,24),skirt:softSkirt(T,.5,1,7),disc:softRod(T,.5,.5,1,32),
+    cliffA:cliff(T,1.3),cliffB:cliff(T,4.1,17),cliffC:cliff(T,7.7,13),pier:cliff(T,2.6,19),
+    cragA:crag(T,2),cragB:crag(T,5.3),cragC:crag(T,8.6),ledge:crag(T,3.4,.06),turf:turf(T,1.7),lawn:turf(T,4.9,64),
+    cloudA:cloud(T,1),cloudB:cloud(T,2),cloudC:cloud(T,3),hill:softHill(T,32),rangeA:range(T,1),rangeB:range(T,2.6),rangeC:range(T,4.4),
+    cottage:cottage(T),cottageB:cottage(T,0xd9823b),windmill:windmill(T),vane:vane(T),buoyA:buoy(T,red),buoyB:buoy(T,gold)
+  };
   // Lots indépendants par îlot pour que le frustum écarte les zones dépassées.
-  const mat=new T.MeshLambertMaterial(),tmp=new T.Object3D(),tint=new T.Color();
+  // Three matters: plain paint, painted ground and stone, and cloud.
+  const mat=new T.MeshLambertMaterial(),earth=weathered(new T.MeshLambertMaterial({vertexColors:true}),.34),
+    fluff=new T.MeshLambertMaterial({vertexColors:true,emissive:0x1c1a22}),rough=weathered(new T.MeshLambertMaterial(),.34),tmp=new T.Object3D(),tint=new T.Color();
   function batch(g,build){
     const sets={};
     function put(shape,col,x,y,z,w,h,d,rz=0,rx=0,ry=0){
@@ -29,13 +39,13 @@ export function view({scene,hero,THREE:T,c}){
     }
     build(put);
     for(const [name,items] of Object.entries(sets)){
-      const mesh=new T.InstancedMesh(shapes[name],mat,items.length);
+      const mesh=new T.InstancedMesh(shapes[name],/^(cloud|puff)/.test(name)?fluff:shapes[name].attributes.color?earth:name==='stone'?rough:mat,items.length);
       items.forEach(([m,col],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,tint.set(col))});
       g.add(mesh);
     }
     return g;
   }
-  const clock={value:0};
+  const clock={value:0},dusk={value:0};
   // Empreintes du relief à un mètre par texel. Une lecture par fragment,
   // quelle que soit la distance de visibilité ou le nombre d'îles.
   // Red stores the cast shadow, green the distance to the foreshore.
@@ -56,12 +66,12 @@ export function view({scene,hero,THREE:T,c}){
   }
   const origin=new T.Vector3(),basis=new T.Vector4(),heightAxis=new T.Vector2();
   function panorama(geo,fragmentShader,uniforms={},declarations=''){
-    const m=new T.ShaderMaterial({uniforms:{t:clock,...uniforms},side:T.DoubleSide,
+    const m=new T.ShaderMaterial({uniforms:{t:clock,dusk,...uniforms},side:T.DoubleSide,
       vertexShader:`varying vec3 v;
         void main(){vec4 p=modelMatrix*vec4(position,1.);v=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-      fragmentShader:`varying vec3 v; uniform float t;
+      fragmentShader:`varying vec3 v; uniform float t,dusk;
       ${declarations}
-      void main(){vec3 r=v-cameraPosition;vec3 n=normalize(r);vec3 haze=vec3(1.,.86,.64);
+      void main(){vec3 r=v-cameraPosition;vec3 n=normalize(r);vec3 haze=mix(vec3(1.,.86,.64),vec3(1.,.42,.27),dusk);
       ${fragmentShader}
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>
@@ -72,8 +82,18 @@ export function view({scene,hero,THREE:T,c}){
     float h=max(n.y,0.);
     vec3 col=mix(haze,vec3(.095,.58,.94),smoothstep(.0,.24,h));
     col=mix(col,vec3(.012,.19,.68),smoothstep(.18,.68,h));
-    float l=distance(n,normalize(vec3(-.46,.24,-1.)));
-    col+=vec3(1.,.59,.23)*exp(-l*8.)+vec3(1.,.95,.7)*(1.-smoothstep(.056,.06,l));
+    vec3 sunward=normalize(vec3(-.46,.24,-1.));float l=distance(n,sunward);
+    // Measured on the picture, so the sun stays round near its edges.
+    vec3 va=(viewMatrix*vec4(n,0.)).xyz,vb=(viewMatrix*vec4(sunward,0.)).xyz;
+    float disc=va.z<-.02&&vb.z<-.02?length(va.xy/va.z-vb.xy/vb.z):9.;
+    if(dusk>0.){
+      vec3 late=mix(haze,vec3(.36,.1,.36),smoothstep(0.,.2,h));
+      late=mix(late,vec3(.018,.026,.15),smoothstep(.1,.5,h));
+      vec2 grid=n.xy/.0075,cell=floor(grid);float seed=fract(sin(dot(cell,vec2(12.98,78.23)))*43758.5);
+      late+=vec3(.9,.92,1.)*step(.9972,seed)*smoothstep(.46,.1,length(fract(grid)-.5))*1.5*smoothstep(.12,.36,h)*(.55+.45*sin(t*3.+seed*900.));
+      col=mix(col,late,dusk);
+    }
+    col+=vec3(1.,.59,.23)*exp(-l*8.)+vec3(1.,mix(.95,.6,dusk),mix(.7,.3,dusk))*(1.-smoothstep(.064,.068,disc));
   `);
   const sea=panorama(new T.PlaneGeometry(1340,1340),`
     vec2 p=v.xz;
@@ -114,6 +134,7 @@ export function view({scene,hero,THREE:T,c}){
       float shade=(1.-smoothstep(-blur,blur,dist))*(1.-smoothstep(1.,29.,plane.y));
       col*=mix(vec3(1.),vec3(.21,.36,.51),shade*(1.-coast*.77));
     }
+    col=mix(col,col*vec3(.42,.3,.56)+vec3(.045,.006,.03),dusk);
     col=mix(col,haze,1.-exp(-.00001444*dot(r,r)));
   `,{terrain:{value:relief},plane:{value:origin},invBasis:{value:basis},upAxis:{value:heightAxis}},`
     uniform sampler2D terrain;
@@ -128,65 +149,56 @@ export function view({scene,hero,THREE:T,c}){
   sea.material.addEventListener('dispose',()=>relief.dispose());
   const mills=[],falls=[];
   function tree(p,x,y,z,h){
-    p('tower',wood,x,y+h*.24,z,.55,h*.5,.55);
-    p('pine',leaf,x,y+h*.68,z,h*.46,h,h*.46);
-    p('pine',0x398b45,x,y+h*.87,z,h*.37,h*.78,h*.37);
+    p('trunk',wood,x,y+h*.2,z,.5,h*.62,.5);
+    p('skirt',leaf,x,y+h*.68,z,h*.46,h,h*.46);
+    p('skirt',0x398b45,x,y+h*.87,z,h*.37,h*.78,h*.37);
   }
   function home(p,x,y,z,w){
-    p('b',bone,x,y+w*.36,z,w,w*.72,w*.8);
-    for(const i of [-1,1]){
-      p('b',red,x+i*w*.25,y+w*.88,z,w*.69,.3,w*.95,-i*.58);
-      p('b',blue,x+i*w*.27,y+w*.4,z+w*.406,w*.16,w*.24,.12);
-    }
-    p('b',wood,x,y+w*.23,z+w*.41,w*.21,w*.48,.18);
+    const k=Math.abs(Math.round(x*3+z*7+w))%4;
+    p(k%2?'cottageB':'cottage',[0xffffff,0xfff1dc,0xffe3d2,0xf4fbff][k],x,y,z,w,w*(k===3?1.08:1),w);
   }
   function mill(g,x,y,z){
-    batch(g,p=>{
-      p('tower',bone,x,y+5,z,7,10,7);p('pine',red,x,y+12,z,8,5,8);
-      p('b',wood,x,y+1.6,z+3.3,1.6,3,.4);
-    });
-    mills.push(batch(group(g,x,y+9,z+3.6),p=>{
-      for(let j=0;j<4;j++){
-        const a=j*PI/2;
-        p('b',wood,4*cos(a),4*sin(a),0,8,.35,.32,a);
-        p('b',bone,5*cos(a),5*sin(a),.2,6,1.48,.16,a);
-        p('b',red,7.8*cos(a),7.8*sin(a),.3,.52,1.5,.15,a);
-      }
-      p('b',gold,0,0,.4,1.35,1.35,.8,PI/4);
+    batch(g,p=>p('windmill',white,x,y,z,1,1,1));
+    mills.push(batch(group(g,x,y+9,z+4),p=>{
+      for(let j=0;j<4;j++){const a=j*PI/2;p('vane',white,0,0,.06*(j%2),1,1,1,a)}
+      p('disc',gold,0,0,.42,1.3,.5,1.3,0,PI/2);p('egg',gold,0,0,.7,.8,.8,.7);
     }));
   }
+  const homes=[],brook=cascade(T),torrent=cascadeMaterial(T,{t:clock,dusk});
   function island(side,i,d){
     const h=6+rand()*27,r=14+rand()*12,g=group(scene,side*(49+r+rand()*16),0,-d);
     shade(g.position.x+h*.44,d+h*.52,r*1.58,r*1.64,.85);
     shade(g.position.x,d,r*1.56,r*1.56,1,true);
     batch(g,p=>{
-      p('disc',0x884a41,0,.33,0,2.02*r,1.3,2.02*r);
-      p('tower',rock,0,h*.48,0,1.94*r,h*1.02,1.94*r);
+      p(['cliffA','cliffB','cliffC'][(i+(side>0?1:0))%3],white,0,h*.5-.6,0,1.98*r,h+1.2,1.98*r,0,0,i*1.7);
+      // The turf is one skin that rolls over the sandstone.
+      p('lawn',grass,0,h-.55,0,r*1.94,2.6,r*1.94,0,0,i);
+      const spring=i%3===0,cleft=a=>spring&&-side*cos(a)>.86;
       // Narrow ledges with a broken grass line, distinct from the navigable arches.
       for(let j=0;j<12;j++){
         const a=j*2.4+i,level=h*(.34+.3*(.5+.5*cos(j*2.3+i)));
         const x=r*.88*cos(a),z=r*.88*sin(a);
-        p('stone',j%3===0?0xc47755:0xd98657,x,level*.48,z,r*.44,level*1.28,r*.44,.16*cos(a));
-        p('stone',j%2?0x72a83c:0x9ab646,x,level*1.01,z,r*.4,2.2,r*.39);
-        if(j%3===0)tree(p,x,level,z,4.2);
+        if(cleft(a))continue;
+        p('ledge',j%3===0?0xc47050:0xd98657,x,level*.5-.9,z,r*.47,level+2,r*.47,0,0,j);
+        p('turf',j%2?0x79ad3e:0x9ab646,x,level+.05,z,r*.485,2.1,r*.485,0,0,j*1.3);
+        if(j%3===0)tree(p,x,level+.6,z,4.2);
       }
-      p('tower',sand,0,h*.83,0,r*1.8,h*.26,r*1.8);
-      p('disc',grass,0,h,0,r*1.62,1.5,r*1.62);
       for(let j=0;j<17;j++){
-        const a=j*2.4;
-        p('stone',j%3?rock:sand,r*.85*cos(a),h*.3,r*.85*sin(a),.55*r,h*(.6+rand()*.65),.5*r,rand()*.3);
-        tree(p,r*.58*cos(a),h,r*.58*sin(a),3+rand()*7);
-        p('stone',j%3?sand:rock,r*1.07*cos(a),.25,r*1.07*sin(a),6,1+rand()*2,4);
+        const a=j*2.4,k=['cragA','cragB','cragC'][j%3],open=!cleft(a);
+        const tall=h*(.6+rand()*.65),lean=rand()*.3;
+        if(open){const pale=j%3===0,R=r*(pale?.9:.83),w=r*(pale?.38:.56);p(k,pale?sand:0xb96c49,R*cos(a),h*.3,R*sin(a),w,tall,w,lean*(pale?0:.4),0,j)}
+        tree(p,r*.58*cos(a),h+.5,r*.58*sin(a),3+rand()*7);
+        p('stone',j%3?sand:rock,r*1.07*cos(a),.25,r*1.07*sin(a),6,1+rand()*2,4,0,0,-a+PI/2);
       }
-      home(p,6,h+.65,4,5);home(p,-3,h+.65,6,4);
-      if(i%3===0)for(let j=0;j<7;j++){
-        p('b',j%2?0xa9f3fb:white,-side*(r*.87+j*.07),h/2,j-3,1.3,h,1.15,side*.15);
-        p('puff',white,-side*r,.9,j-3,9,3+rand()*3,5);
-      }
+      for(const [x,z,w] of [[6,4,5],[-3,6,4]]){home(p,x,h+.65,z,w);homes.push([g.position.x+x,h+.65,z-d,w])}
+      if(spring)for(let j=0;j<7;j++)p('puff',white,-side*r*1.03,.35,(j-3)*1.05,3.6,1.1+rand()*.9,3.4,0,0,j*1.9);
     });
-    if(i%3===0)falls.push(batch(group(g,-side*r,0,0),p=>{
-      for(let j=0;j<16;j++)p('puff',0xe0ffff,rand()*6-3,rand()*3,rand()*9-4,2,2,2);
-    }));
+    if(i%3===0){
+      const fall=new T.Mesh(brook,torrent);fall.position.set(-side*r*.93,h*.5+.1,0);fall.rotation.y=-side*PI/2;fall.scale.set(7.4,h+1.4,r*.13+1);g.add(fall);
+      falls.push(batch(group(g,-side*r*1.05,0,0),p=>{
+        for(let j=0;j<16;j++)p('egg',0xf4ffff,(rand()*6-3)*.4,rand()*1.6,rand()*9-4,.7+.05*j,.6+.04*j,.7+.05*j);
+      }));
+    }
     if(i%2===0)mill(g,-4,h+.65,-3);
   }
   for(const side of [-1,1])for(let i=0;i<24;i++)island(side,i,i*85+(side<0?35:74));
@@ -194,11 +206,13 @@ export function view({scene,hero,THREE:T,c}){
     batch(group(scene,0,0,-i*110),p=>{
       for(const side of [-1,1]){
         const far=side*(182+rand()*120),high=36+rand()*96;
-        p('stone',0x679cb0,far,-8,0,140,high,115);
-        p('stone',0x6bb8c0,far*.86,-11,48,120,high*.72,104);
-        p('stone',0xc2d7cf,far,high*.34,-3,58,high*.27,54);
+        p(['rangeA','rangeB','rangeC'][(i+(side>0?1:0))%3],0x6f9fb2,far,high*.33,0,190,high*.86,130,0,0,i*2.3+side);
+        p('hill',0x6bb8c0,far*.86,high*.05,48,112,high*.62,98,0,0,i*2.1);
         const x=side*(15+rand()*120),y=51+rand()*31;
-        for(let j=0;j<8;j++)p('puff',white,x+j*6,y+rand()*6,rand()*8,28,8+rand()*18,21);
+        // Eight draws of the seed still shape each cloud, now a single skin.
+        let lift=0,deep=0,full=0;for(let j=0;j<8;j++){lift+=rand()*6;deep+=rand()*8;full+=8+rand()*18}
+        p(['cloudA','cloudB','cloudC'][(i+(side>0?1:0))%3],white,x+21,y+lift/8,deep/8,76,full/8*2.5,54,0,0,.5*sin(i*2.7));
+        p('cloudB',white,x+21-side*26,y-7+lift/8,deep/8+16,38,full/8*1.3,30,0,0,2+i);
       }
       // The shader supplies the glints. Preserve the island and gate seed
       // sequence from older cartridges without 88 flattened spheres per tile.
@@ -214,35 +228,32 @@ export function view({scene,hero,THREE:T,c}){
     }
     batch(g,p=>{
       for(const side of [-1,1]){
-        p('tower',0x904933,side*30,14,0,32,31,16);
-        p('disc',0x75413d,side*30,.54,0,33,1.46,17);
+        p('pier',0xf0d2c4,side*30,13.5,0,31,32,17,0,0,side);
+        p('lawn',0x7fae3c,side*30,29.2,0,31,2.6,17.4,0,0,side*2);
         // Cut the straight basalt piers into warm strata and grassy shelves.
         // Keep the buttresses outside the opening and reuse the stone batch.
-        p('disc',0x548039,side*30,29.3,0,26,2,14);
         for(let j=0;j<5;j++){
           const x=side*(24+4.4*j),h=15+11*(.5+.5*cos(j*2.7+d));
-          const tilt=side*sin(j*3.1+d)*.12;
-          p('stone',0x784138,x,2,5,11,7,10);
-          p('stone',j%2?rock:0xcc8050,x,h*.49,5,9,h*1.23,9,tilt);
-          p('stone',sand,x,h*.87,5,8,3,8,tilt);
-          p('stone',leaf,x,h*.89+1,5,8.4,1.5,8,tilt);
-          p('stone',grass,x,h*.89+1.6,5,8,1.3,7.6,tilt);
+          p('stone',0x8a4a3a,x,.4,6.4,8.5,3.4,8,0,0,j);
+          p('ledge',j%2?0xb96c49:0xd0835a,x,h*.5-1,5,7,h+2,8.6,0,0,j*1.1+d);
+          p('turf',j%2?0x79ad3e:grass,x,h+.2,5,7.3,2.4,8.9,0,0,j*1.7);
         }
         for(let i=0;i<6;i++){
-          p('stone',i%2?sand:rock,side*(21+rand()*5),i*6,0,15,12,16,side*.2);
-          tree(p,side*(20+i*3),31,0,6+rand()*6);
+          const x=side*(21+rand()*5);
+          p(['cragA','cragB','cragC'][i%3],i%2?0xf0b274:0xb96c49,x,i<5?i*6:26.4,0,i<5?15:12,i<5?13:9,16,side*.12,0,i*1.4);
+          tree(p,side*(20+i*3),30.2,0,6+rand()*6);
         }
+        if(side)p('turf',grass,side*23.5,31,0,13.5,3,15.6);
         // The two yellow markers point into the opening.
-        p('b',wood,side*15,y,7,1,9,1);
+        p('trunk',wood,side*15,y/2+1.4,7,1.1,y+6.4,1.1);p('egg',gold,side*15,y+4.7,7,1.3,1.3,1.3);
         p('b',blue,side*13,y,7.6,5.5,4.7,.52);
         p('b',gold,side*13,y,7.95,5,4,.26);
         for(const half of [-1,1])p('b',blue,side*13,y+half*.7,8.2,2.3,.77,.24,side*half*.72);
       }
       for(let i=-4;i<=4;i++){
         const h=y+16-i*i*.21;
-        p('stone',i%2?sand:rock,i*4,h,0,11,11,13,-i*.11);
-        p('stone',leaf,i*4,h+3.9,.45,11,3.8,13);
-        p('stone',grass,i*4,h+4.6,0,11,3.8,13);
+        p('stone',i%2?0xf2b574:0xb96c49,i*4,h,0,11,11,13,-i*.11);
+        p('turf',i%2?0x79ad3e:grass,i*4,h+4.3,0,9.6,3.8,13.6,-i*.09,0,i*2.2);
         tree(p,i*4,h+5,0,4+rand()*4);
       }
     });
@@ -252,46 +263,21 @@ export function view({scene,hero,THREE:T,c}){
   shade(8,912,16,24,.75);
   shade(0,900,13,13,1,true);
   shade(9,1185,21,152,.79);
-  const split=batch(group(scene,0,0,-900),p=>{
-    p('tower',bone,0,14,0,15,29,14);
-    // Both stripes wrap the tapered ten-sided masonry even on the lower lip.
-    for(const y of [8,20])p('disc',red,0,y,0,15.78-y*.107,5,15.78-y*.1);
-    p('disc',blue,0,.63,0,16.3,1.3,15.9);
-    p('disc',wood,0,1.36,0,16.7,.32,16.3);
-    p('disc',blue,0,29,0,16,1,16);p('disc',gold,0,32,0,9,6,9);p('pine',red,0,37,0,16,6,16);
-    for(let i=0;i<12;i++){
-      const a=i*PI/6;
-      p('b',blue,4.52*cos(a),32,4.52*sin(a),.36,5.6,.36);
-      p('b',blue,7.25*cos(a),30.25,7.25*sin(a),.22,1.8,.22);
-      p('b',blue,7*cos(a+PI/12),31,7*sin(a+PI/12),.22,.24,3.88,0,0,-a-PI/12);
-    }
-    for(const y of [4,14,25]){
-      p('b',blue,0,y,7.1-y*.054,1.3,2.31,.4);
-      p('b',wood,0,y-1.09,7.17-y*.054,1.75,.21,.56);
-    }
-    for(const side of [-1,1])for(const j of [-1,1])p('b',side<0?gold:0x42ebdf,side*17,15+3*j,0,10,2,2,-side*j*.74);
-  });
-  const pass=batch(group(scene,0,0,-1070),p=>{
+  const solid=(parent,geo)=>{const m=new T.Mesh(geo,earth);parent.add(m);return parent};
+  const split=solid(group(scene,0,0,-900),lighthouse(T));
+  const pass=solid(batch(group(scene,0,0,-1070),p=>{
     for(let i=0;i<18;i++){
-      p('stone',rock,-29,2,-i*12,56,28,30);
-      p('stone',grass,-29,14,-i*12,54,4,30);
-      for(let j=0;j<5;j++)tree(p,-9-rand()*34,14,-i*12,3+rand()*4);
-      p('stone',rock,0,14,-i*12,14,47,24);
-      p('puff',white,27,25,-i*12,57,20+rand()*3,32);
+      for(let j=0;j<5;j++){const x=-9-rand()*34,z=-i*12+3*sin(j*5+i);tree(p,x,level(x,z)-.15,z,3+rand()*4)}
+      p('cloudC',white,31,23,-i*12,60,(20+rand()*3)*1.5,46,0,0,.3*sin(i*2));
     }
-  });
+  }),ridge(T,15,-222));
   const harbor=batch(group(scene,-20,0,-1776),p=>{
     for(const side of [-1,1])for(let j=0;j<11;j++){
-      p('tower',j%2?gold:red,side*10,1,17+j*14,2.8,2.6,2.8);
-      p('disc',white,side*10,1,17+j*14,2.7,.6,2.7);
-      p('disc',blue,side*10,.11,17+j*14,2.99,.23,2.99);
-      p('disc',blue,side*10,2.42,17+j*14,.58,.45,.58);
-      p('disc',gold,side*10,2.73,17+j*14,.41,.26,.41);
+      p(j%2?'buoyB':'buoyA',white,side*10,.1,17+j*14,.95,.95,.95,.04*sin(j*3+side),.05*cos(j*5));
     }
-    p('b',wood,0,1,-7,65,2,16);
-    for(let i=-3;i<=3;i++)home(p,i*9,2,-10,8);
-    for(let i=0;i<=24;i++)p('pine',i%2?gold:red,i*2-24,8+.004*(i-12)**2,0,2,3,.42,PI);
+    for(let i=-3;i<=3;i++)home(p,i*9,1.9,-10+.7*sin(i*2),7.2+.5*cos(i*3));
   });
+  solid(harbor,quayside(T));
   const ship=batch(group(),p=>{
     p('tower',blue,0,1,0,24,3,33);p('disc',red,0,2.4,0,23,1,31);
     p('disc',bone,0,3,0,23,.5,31);p('b',bone,0,5,-8,12,5,7);
@@ -307,17 +293,37 @@ export function view({scene,hero,THREE:T,c}){
     p('b',white,0,0,0,.31,1.24,1.13);
     for(const side of [-1,1])p('b',bone,side*1.1,1.8,0,.07,4,.07,-side*.52);
   });
-  const wake=batch(group(),p=>{
-    for(const side of [-1,1])for(let i=0;i<18;i++){
-      const spread=i*.19;
-      p('puff',white,side*(1.14+spread),.1,i*.68-.95,.48+rand()*.52,.24+rand()*.41,1.6);
-      p('puff',0x80e9e0,side*(1.14+spread*.68),.065,i*.68-.91,.67+spread*.63,.18,1.71);
-    }
+  // One strip of foam per float. It widens, breaks up and fades behind the plane.
+  const wake=group(),foam=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{clock,dusk,power:{value:0}},
+    vertexShader:'varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 p;uniform float clock,dusk,power;
+      float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+      float noise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+      void main(){
+        float across=abs(p.x*2.-1.),along=p.y;
+        vec2 q=vec2(p.x*5.,along*16.-clock*7.);
+        float n=.65*noise(q)+.35*noise(q*2.3+4.);
+        float crest=smoothstep(.45,.8,across)*(1.-smoothstep(.86,1.,across+.22*(n-.5)));
+        float churn=(1.-smoothstep(.1,.95,across))*smoothstep(.3+.5*along,.62+.36*along,n);
+        float a=max(crest*(.95-.35*along),churn)*pow(1.-along,1.25)*smoothstep(0.,.05,along);
+        vec3 tone=mix(vec3(.55,.9,.93),vec3(1.),smoothstep(.2,.7,a));
+        gl_FragColor=vec4(tone*mix(vec3(1.),vec3(1.,.8,.76),dusk),a*power);
+        #include <colorspace_fragment>
+      }`
   });
-  // The foam fades separately from the opaque island and aircraft batches.
-  const foam=mat.clone();
-  foam.transparent=true;foam.depthWrite=false;
-  for(const mesh of wake.children)mesh.material=foam;
+  for(const side of [-1,1]){
+    const spine=26,at=[],uv=[],face=[];
+    for(let k=0;k<=spine;k++){
+      const v=k/spine,x=side*(1.14+3.3*v),half=.3+1.55*v**.8;
+      for(const e of [-1,1]){at.push(x+e*half,.13,-.95+15*v);uv.push((e+1)/2,v)}
+      if(k)face.push(k*2-2,k*2-1,k*2,k*2,k*2-1,k*2+1);
+    }
+    const strip=new T.BufferGeometry();
+    strip.setAttribute('position',new T.Float32BufferAttribute(at,3));strip.setAttribute('uv',new T.Float32BufferAttribute(uv,2));strip.setIndex(face);
+    wake.add(new T.Mesh(strip,foam));
+  }
   const enamel=new T.MeshPhongMaterial({specular:0x705349,shininess:30});
   aircraft.traverse(o=>{if(o.isMesh)o.material=enamel});
   aircraft.add(hero);
@@ -344,9 +350,10 @@ export function view({scene,hero,THREE:T,c}){
     enamel.color.setRGB(1-.58*cover,1-.42*cover,1-.19*cover);
   }
   const trails=[-1,1].map(side=>{
-    const a=new T.BufferAttribute(new Float32Array(24*3),3);
-    const line=new T.Line(new T.BufferGeometry().setAttribute('position',a),
-      new T.LineBasicMaterial({transparent:true,opacity:.76,color:0xfff9dd}));
+    // Vapour thins out behind the tip instead of stopping at a hard end.
+    const a=new T.BufferAttribute(new Float32Array(24*3),3),thin=Array.from({length:24},(_,j)=>[1,.98,.87,(1-j/23)**1.7*Math.min(1,.35+j*.3)]).flat();
+    const line=new T.Line(new T.BufferGeometry().setAttribute('position',a).setAttribute('color',new T.Float32BufferAttribute(thin,4)),
+      new T.LineBasicMaterial({transparent:true,opacity:.6,vertexColors:true,depthWrite:false}));
     line.frustumCulled=false;scene.add(line);return {a,side,line};
   });
   // Rebuild both ribbons from simulation ticks so they follow the physical arc
@@ -379,21 +386,30 @@ export function view({scene,hero,THREE:T,c}){
   // The collision test runs at the centre plane of a gate. Its stonework
   // extends 8 metres towards the camera, so an off-course pilot could vanish
   // inside it. Clip only foreground obstacle fragments, never the aircraft.
-  const obstacle=mat.clone(),clearance={value:0};
-  obstacle.onBeforeCompile=shader=>{
-    shader.uniforms.pilotClearance=clearance;
-    shader.fragmentShader='uniform float pilotClearance;\n'+shader.fragmentShader.replace(
-      '#include <clipping_planes_fragment>',
-      '#include <clipping_planes_fragment>\nif(gl_FragCoord.w * pilotClearance > 1.) discard;'
-    );
-  };
-  for(const g of [...gates,split,pass])g.traverse(m=>{if(m.isMesh)m.material=obstacle});
+  const clearance={value:0},shields=new Map();
+  function shield(source){
+    if(shields.has(source))return shields.get(source);
+    const obstacle=source.clone(),paint=source.onBeforeCompile;
+    obstacle.onBeforeCompile=shader=>{
+      paint.call(source,shader);
+      shader.uniforms.pilotClearance=clearance;
+      shader.fragmentShader='uniform float pilotClearance;\n'+shader.fragmentShader.replace(
+        '#include <clipping_planes_fragment>',
+        '#include <clipping_planes_fragment>\nif(gl_FragCoord.w * pilotClearance > 1.) discard;'
+      );
+    };
+    obstacle.customProgramCacheKey=()=>'shield'+source.customProgramCacheKey();
+    shields.set(source,obstacle);return obstacle;
+  }
+  for(const g of [...gates,split,pass])g.traverse(m=>{if(m.isMesh)m.material=shield(m.material)});
+  const cave=c.rules?.secret==='on'?soarCave(T,scene,{batch,group,tree,shade,homes,seed:c.seed}):null;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   return (s,t,dt,mode)=>{
     const cover=mode==='cover',z=cover?-269:-s.d,bank=cover?(reduced?.matches?0:.085*sin(t)):s.roll;
     const y=(cover?12:s.y)+(cover&&!reduced?.matches?.18*sin(t*1.4):0),x=s.x;
     hero.rotation.y=PI+(cover?.44:0);
     clock.value=t;
+    if(cave)dusk.value=cave(s,t,{cover,quiet:!!reduced?.matches});
     aircraft.position.set(x,y,z);
     const loop=!cover&&s.loop;
     const pitch=cover?0:s.pitch||0;
@@ -427,6 +443,7 @@ export function view({scene,hero,THREE:T,c}){
     }else{
       const swing=reduced?.matches?0:bank;
       cam.position.set(x-swing*2,y+4.4,z+12);
+      if(cave)caveLens(s,cam.position);
       cam.lookAt(x+swing*5,y-3+s.vy*.24,z-36);
       cam.rotateZ(-swing*.089);
     }
@@ -477,7 +494,7 @@ export function view({scene,hero,THREE:T,c}){
     prop.rotation.z=t*47;
     illuminate(y,z,s);
     const contact=1-T.MathUtils.smoothstep(y,1.3,3.2);
-    foam.opacity=contact;
+    foam.uniforms.power.value=contact;
     wake.position.set(x,0,z);wake.visible=contact>0;
     wake.scale.x=1+(reduced?.matches?0:.035*sin(t*12));
     wake.rotation.y=-s.vx*.02;
@@ -490,7 +507,7 @@ export function view({scene,hero,THREE:T,c}){
       a.needsUpdate=true;
     }
     mills.forEach((g,i)=>g.rotation.z=t*(.51+i*.012));
-    falls.forEach((g,i)=>g.position.y=.6*sin(8*t+i));
+    falls.forEach((g,i)=>{g.position.y=-.35+.3*sin(7*t+i);g.rotation.x=.05*sin(5*t+i)});
     gates.forEach((g,i)=>g.visible=cover||i>=s.index);
     split.visible=s.d<906;
     pass.visible=s.d<1296;

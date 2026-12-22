@@ -1,4 +1,4 @@
-// Exécution locale sur l’Omen. Chaque série possède un nom neuf et conserve ses preuves.
+// Chaque série possède un nom neuf et conserve ses preuves.
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import assert from 'node:assert/strict';
@@ -110,8 +110,10 @@ try{
   console.log('world_playtest',report.runs.map(r=>[r.mission,r.ending,r.steps,r.checkpoints]));
   const result=await call('world_export',{draft,console:true});
   verify(result.report);
-  assert.deepEqual(report,result.report);
-  assert.deepEqual(JSON.parse(readFileSync(result.proof)),report);
+  const {staging,...played}=result.report;
+  assert.deepEqual(report,played);
+  assert.deepEqual(staging.map(s=>[s.mission,s.id,s.checked]),[[1,'race',false],[2,'race',false],[3,'race',false]]);
+  assert.deepEqual(JSON.parse(readFileSync(result.proof)),result.report);
   const recipe=JSON.parse(readFileSync(result.project));
   assert.deepEqual(recipe,project,'La révision a modifié la source');
   const reloaded=await call('world_create',{project:recipe});
