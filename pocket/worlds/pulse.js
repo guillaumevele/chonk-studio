@@ -17,6 +17,7 @@ function wave(s,c){
   s.tick=0;s.round=0;s.warn=null;s.hits=[];s.shots=[];s.foes=[];s.nextVolley=48;
   s.shields=[-6.7,0,6.7].map(x=>({x,hp:5}));
   s.health=s.maxHp;s.energy=100;s.lock=0;s.inv=48;s.guarding=false;
+  s.charge=0;s.flare=0;s.queenPhase=1;s.echo=null;
   const boss=s.stage===2,count=boss?1:s.stage?10:5;
   for(let i=0;i<count;i++){
     const hp=boss?42+c.difficulty*8:i>=5?4:2+s.stage;
@@ -34,6 +35,29 @@ function burst(s,x,y,tone){
   if(s.sparks.length>16)s.sparks.shift();
 }
 function fire(s,x,y,vx,vy){s.hits.push({x,y,vx,vy})}
+// The shield stores hostile fire. Spread out first, then curve towards
+// different surviving targets. Keep only numeric IDs for deterministic replay.
+function counter(s){
+  const targets=s.foes.slice().sort((a,b)=>abs(a.x-s.x)-abs(b.x-s.x));
+  const span=s.charge;
+  for(let i=-span;i<=span;i++){
+    const target=targets[(i+span)%targets.length];
+    s.shots.push({x:s.x,y:floorY+.65,prism:true,target:target.i,vx:i*.155,vy:.22,age:0});
+  }
+  s.charge=0;s.flare=22;
+  signal(s,523,659,784,1047);
+}
+function guide(p,foes){
+  if(++p.age>5){
+    const f=foes.find(f=>f.i===p.target&&f.hp)||foes.find(f=>f.hp&&f.y>=p.y);
+    if(f){
+      const dx=f.x-p.x,dy=f.y-p.y;
+      const rate=.46/max(.46,Math.hypot(dx,dy));
+      p.vx+=(dx*rate-p.vx)*.37;p.vy+=(dy*rate-p.vy)*.37;
+    }
+  }
+  p.x+=p.vx;p.y+=p.vy;
+}
 function attack(s,c){
   const d=c.difficulty,t=s.tick;
   if(s.stage<2){
@@ -47,6 +71,13 @@ function attack(s,c){
     return;
   }
   const queen=s.foes[0];
+  // Echoes leave the exact same marked lanes, even if the ship has moved.
+  // In the last movement, the centre line gives a full three-charge parry.
+  if(s.echo&&!--s.echo.left){
+    const {rays,speed,remaining}=s.echo;
+    for(const {x,y,slope} of rays)fire(s,x,y,slope*speed,-speed);
+    s.echo=remaining>1?{rays:[rays[1]],speed,remaining:1,left:7}:null;
+  }
   // Les trajectoires restent fixées à leur annonce, même si la cible bouge.
   if(!s.warn&&t>=s.nextVolley){
     const fan=c.rules?.volley===3||c.rules?.volley!==1&&(s.round+c.seed)%2===0;
@@ -56,15 +87,18 @@ function attack(s,c){
     }else{
       for(let i=-3;i<=3;i++)rays.push({x:max(-10,min(10,s.x))+i*3,y:6,slope:0});
     }
-    s.warn={fan,rays,left:62-d*6};
+    const duration=62-d*6-(s.queenPhase-1)*4;
+    s.warn={fan,rays,left:duration,duration,phase:s.queenPhase};
   }
   if(!s.warn||--s.warn.left>0)return;
-  for(const {x,y,slope} of s.warn.rays){
-    const speed=.16+d*.012;
+  const {rays,phase,fan}=s.warn;
+  const speed=.16+d*.012+(phase-1)*.012;
+  for(const {x,y,slope} of rays){
     fire(s,x,y,slope*speed,-speed);
-    if(!s.warn.fan)fire(s,x,y+.95,0,-speed);
+    if(!fan&&phase===1)fire(s,x,y+.95,0,-speed);
   }
-  s.warn=null;s.round++;s.nextVolley=t+32;
+  if(phase>1)s.echo={rays:[rays[1],rays[3],rays[5]],speed,remaining:phase-1,left:7};
+  s.warn=null;s.round++;s.nextVolley=t+32-(s.queenPhase-1)*6;
 }
 export function step(s,u,c){
   if(s.status!=='playing')return;
@@ -82,8 +116,10 @@ export function step(s,u,c){
   if(s.inv)s.inv--;
   if(s.delay)s.delay--;
   if(s.lock)s.lock--;
+  if(s.flare)s.flare--;
   s.x=max(-10,min(10,s.x+(u.x||0)*(c.trait==='agile'?.205:.17)));
   s.guarding=!!u.b&&!s.lock;
+  if(!s.guarding&&s.charge)counter(s);
   if(s.guarding){
     s.energy=max(0,s.energy-1);
     if(!s.energy)s.lock=96;
@@ -93,22 +129,34 @@ export function step(s,u,c){
     if(f.flash)f.flash--;
     const p=s.phase+s.tick*(boss?.017:.024)+f.i*.28;
     if(boss){
+      const phase=f.hp*3>f.maxHp*2?1:f.hp*3>f.maxHp?2:3;
+      if(s.queenPhase!==phase){
+        s.queenPhase=phase;
+        signal(s,330,494,phase===2?659:880);
+      }
       if(!s.warn){
-        f.x+=max(-.13,min(.13,5.7*sin(p)-f.x));
+        const speed=.13+.022*(phase-1);
+        f.x+=max(-speed,min(speed,(5.7+.48*(phase-1))*sin(p)-f.x));
         f.y+=(3.45+.53*cos(p*2)-f.y)*.15;
       }
     }else{
       f.x=(f.i%5-2)*4+sin(p)*(s.stage?1.55:1);
       f.y=(f.i>=5?4.6:2.1)+cos(p+f.i)*.62;
+      if(s.stage===1&&f.i<5){
+        // A single escort dives and returns while the rear line covers it.
+        const dive=max(0,sin(s.tick*.023+f.i*1.257)-.8)*5;
+        f.y-=2.25*dive;
+        f.x+=dive*sin(p)*.75;
+      }
     }
   }
   if(u.a&&!s.delay){
     s.shots.push({x:s.x,y:floorY+.65});s.delay=c.trait==='swift'?6:8;
   }
   s.shots=s.shots.filter(p=>{
-    p.y+=.36;
+    if(p.prism)guide(p,s.foes);else p.y+=.36;
     const f=s.foes.find(q=>q.hp&&abs(p.x-q.x)<(boss?1.45:c.trait==='steady'?.99:.8)&&abs(p.y-q.y)<(boss?1.03:.7));
-    if(!f)return p.y<7;
+    if(!f)return p.y<7&&(!p.prism||p.age<48);
     f.flash=5;f.hp--;
     burst(s,p.x,p.y,f.hp?'ice':'gold');
     return false;
@@ -116,7 +164,7 @@ export function step(s,u,c){
   s.foes=s.foes.filter(f=>f.hp);
   if(!s.foes.length){
     if(boss){
-      s.choice=true;s.hits=[];s.shots=[];s.warn=null;s.guarding=false;
+      s.choice=true;s.hits=[];s.shots=[];s.warn=null;s.echo=null;s.guarding=false;s.charge=0;s.flare=0;
     }else{
       s.stage++;wave(s,c);
     }
@@ -133,12 +181,16 @@ export function step(s,u,c){
     const r=s.guarding?1.03:.48;
     if((p.x-s.x)**2+(p.y-floorY)**2>r*r)return true;
     burst(s,p.x,p.y,s.guarding?'ice':'gold');
+    if(s.guarding&&s.charge<3){
+      s.charge++;
+      signal(s,440,[659,784,988][s.charge-1]);
+    }
     if(!s.inv&&!s.guarding){s.health--;s.inv=70;signal(s,196,147)}
     return false;
   });
   if(!s.health){
     // Reprise sur place avec une réserve accrue, sans annuler les impacts acquis.
-    s.misses++;s.health=s.maxHp;s.inv=150;s.energy=100;s.lock=0;s.hits=[];
+    s.misses++;s.health=s.maxHp;s.inv=150;s.energy=100;s.lock=0;s.hits=[];s.echo=null;
     s.shields.forEach(q=>q.hp=5);
   }
 }
@@ -147,11 +199,13 @@ export function hud(s,c){
     a:'Disperser',b:'Rendre',bonus:'Le dernier vol'};
   const boss=s.stage===2;
   const hint=s.inv>80?'Renforts en place. Reprends le tir.':
+    s.charge?'Prisme '+s.charge+'/3 · Relâche B pour riposter.':
+    s.flare?'Riposte du prisme !':
     s.warn?(s.warn.fan?'Éventail annoncé':'Salve verticale')+' · Quitte les lignes roses.':
     s.lock?'Bouclier vide · Glisse derrière un abri bleu.':
     !s.stage&&s.tick<330?'Gauche et droite pour viser · Maintiens A pour tirer.':
-    boss?'Vise le cœur doré · B bloque les tirs roses.':
-    'B protège · Relâche pour recharger. Tire à travers les abris.';
+    boss?'Phase '+s.queenPhase+'/3 · Vise le cœur doré.':
+    'B absorbe les tirs roses · Relâche pour riposter.';
   return {stat:'Coque '+s.health+' · B '+Math.ceil(s.energy)+' %',hint,a:'Tirer',b:'Bouclier',
     bonus:boss?'Armure '+s.foes[0].hp:'Gardes '+s.foes.length};
 }
@@ -159,6 +213,6 @@ export function solve(s,c,alternate=false){
   if(s.choice)return s.ready?{a:!alternate,b:alternate,x:0,y:0}:{a:false,b:false,x:0,y:0};
   const target=s.foes[0];
   const x=abs(target.x-s.x)<.11?0:Math.sign(target.x-s.x);
-  const b=!s.inv&&s.hits.some(p=>p.y<floorY+1.5&&abs(p.x-s.x)<1.7);
+  const b=s.charge<3&&s.hits.some(p=>p.y<floorY+1.5&&abs(p.x-s.x)<1.7);
   return {x,y:0,a:true,b};
 }

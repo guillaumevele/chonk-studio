@@ -6,7 +6,7 @@ import {compile} from './worlds/catalog.js';
 import {render} from './worlds/render.js';
 const root=dirname(fileURLToPath(import.meta.url));
 const directory=resolve(root,process.argv[2]||'.');
-const html=await render(compile({mode:'library',name:'Pocket Studio',missions:['soar','bloom','forge','crossing','escale','village','swim','pulse','brawl','race'].map(id=>({id}))}));
+const html=await render(compile({mode:'library',name:'Pocket Studio',missions:['soar','bloom','forge','crossing','escale','village','swim','pulse','brawl','race','watch'].map(id=>({id}))}));
 const packed=await build({absWorkingDir:root,entryPoints:['worlds/studio.js'],bundle:true,format:'iife',platform:'browser',minify:true,target:'es2022',write:false,legalComments:'inline'});
 const js=packed.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
 const game=JSON.stringify(html).replaceAll('<','\\u003c');

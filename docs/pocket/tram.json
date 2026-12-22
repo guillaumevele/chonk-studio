@@ -1,0 +1,97 @@
+{
+  "lang": "en",
+  "projectId": "tram-5-modes-v14",
+  "name": "Last Tram",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": {
+        "horde": 2,
+        "arsenal": "ladder",
+        "station": "hall"
+      },
+      "id": "watch",
+      "title": "Changing guard",
+      "place": "Gun rotation · Ticket hall",
+      "gear": [
+        "Gun rotation",
+        "Relay",
+        "Double coil"
+      ],
+      "story": "Each kill switches your weapon. Hold the platform, then enter the ticket hall to light Jo’s beacon.",
+      "seed": 613,
+      "difficulty": 2
+    },
+    {
+      "rules": {
+        "horde": 1,
+        "arsenal": "precision",
+        "station": "platform",
+        "survival": true
+      },
+      "id": "watch",
+      "title": "One life",
+      "place": "Marksman · Platform",
+      "gear": [
+        "Marksman",
+        "Relay",
+        "Double coil"
+      ],
+      "story": "The tram is exposed. Keep your distance and line up each shot. If you fall, the run ends.",
+      "seed": 613,
+      "difficulty": 2
+    },
+    {
+      "rules": {
+        "horde": 2
+      },
+      "id": "watch",
+      "title": "Last Tram",
+      "place": "Classic · Platform",
+      "gear": [
+        "Carbine",
+        "Relay",
+        "Double coil"
+      ],
+      "story": "Jo has the cab. Defend the platform with your carbine and reach each gold beacon. Hold A to fire and press B to reload.",
+      "seed": 613,
+      "difficulty": 2
+    },
+    {
+      "rules": {
+        "horde": 3,
+        "arsenal": "rapid",
+        "station": "hall"
+      },
+      "id": "watch",
+      "title": "Rapid fire",
+      "place": "Automatic · Ticket hall",
+      "gear": [
+        "Automatic",
+        "Relay",
+        "Double coil"
+      ],
+      "story": "The horde is closing in fast. Hold A, watch your magazine and reach the ticket hall. Press B to release a charged pulse.",
+      "seed": 613,
+      "difficulty": 2
+    },
+    {
+      "rules": {
+        "horde": 2,
+        "arsenal": "scatter",
+        "station": "platform"
+      },
+      "id": "watch",
+      "title": "Close quarters",
+      "place": "Scatter · Platform",
+      "gear": [
+        "Scatter",
+        "Relay",
+        "Double coil"
+      ],
+      "story": "Fog has swallowed the tracks. Draw the zombies within 6.5 m to hit several with a single shot.",
+      "seed": 613,
+      "difficulty": 2
+    }
+  ]
+}

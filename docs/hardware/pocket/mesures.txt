@@ -1,0 +1,23 @@
+face.stl 3252 triangles [-92.  -56.    0.   92.   56.    5.1] 546cd9be72a6
+chassis.stl 1924 triangles [-92.  -56.    0.   92.   56.   39.9] 39cedecb2208
+grille.stl 14024 triangles [-92.  -56.    0.   92.   56.    3.2] 9c6fa8f8ac4b
+cross.stl 856 triangles [-85.75 -10.     0.   -65.75  10.     7.1 ] cc2d87ba5921
+button.stl 476 triangles [ 67.15 -16.2    0.    81.15  -2.2    7.1 ] bf14c4ad6af0
+pixel.stl 44 triangles [ -8.  -54.    0.    8.  -48.    5.1] fdf0971b7b54
+stand.stl 44 triangles [-26.       0.       0.     104.      39.1439  28.    ] d765f5841b63
+guide.stl 1008 triangles [ 65.  -45.    0.   90.   45.    1.6] c1cf19c180ce
+test-face.stl 460 triangles [54.5 27.   0.  92.  56.   5.1] 5a17bb3fb24e
+test-rim.stl 344 triangles [54.5 27.   0.  92.  56.   3.2] 3c788ae19c2f
+325 paires sans interférence > 0,001 mm³
+Passage 72 0 volume occupé par coque 0 mm³
+Passage -72 0 volume occupé par coque 0 mm³
+Passage 0 56 volume occupé par coque 0 mm³
+Descente du châssis vérifiée sur quatre gabarits rigides
+refroidisseur réserve nominale à la grille 10.0 mm
+USB et Ethernet réserve nominale à la grille 7.2 mm
+Témoin détecté verre décentré de 1 mm 24.613 mm³
+Témoin détecté grille avancée de 1 mm 3212.049 mm³
+Témoin détecté pied déplacé de 1 mm 142.24 mm³
+Témoin détecté bouton décalé de 1 mm 20.205 mm³
+Témoin détecté refroidisseur relevé de 11 mm 1269.736 mm³
+Géométrie nominale uniquement. Montage réel à vérifier.

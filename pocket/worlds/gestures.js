@@ -1,7 +1,8 @@
 // The portrait is a second actor with the same rig. It never advances the adventure.
 import {animate} from './actor.js';
 const poses=[['idle','Gestes'],['walk','Marche'],['guard','Garde'],['glad','Joie']];
-export function previewActor(T,scene,model,shade,biome,button){
+export function previewActor(T,scene,model,shade,biome,button,en=false){
+  const motionNames=['Poses','Walk','Guard','Joy'];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const base=new T.Group();scene.add(base);
   base.position.set(5.8,-3.69,1);base.rotation.x=.19;
@@ -31,7 +32,11 @@ export function previewActor(T,scene,model,shade,biome,button){
     index=i;age=0;
     const [key,label]=poses[i];
     button.dataset.pose=key;
-    button.querySelector('span').textContent=label;
+    button.querySelector('span').textContent=en?motionNames[i]:label;
+    if(en){
+      button.setAttribute('aria-label',(i?motionNames[i]:'At rest')+'. Next pose, '+(i===3?'rest':motionNames[i+1]));
+      return;
+    }
     button.setAttribute('aria-label',(i?label:'Au repos')+'. Geste suivant, '+(i===3?'repos':poses[i+1][1]));
   }
   select(0);

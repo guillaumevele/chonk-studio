@@ -5,17 +5,18 @@ import {chromium} from 'playwright';
 import {render} from './render.js';
 import {makeParry} from './parry.js';
 import {variants} from './prove.js';
-export async function inspectWorld(config,index,trait,scene='walk',stage){
+export async function inspectWorld(config,index,trait,scene='walk',stage,art){
   if(!config.games[index])throw Error('Mission absente');
   const possible=variants(config,index);
   if(trait&&!possible.includes(trait))throw Error('Capacité inaccessible dans ce chapitre.');
   const c={...config.games[index],trait:trait||possible[0],routes:[]};
-  if(scene!=='walk'&&!c.saga)throw Error('Cette scène demande un RPG.');
+  if(scene!=='walk'&&scene!=='action'&&!c.saga)throw Error('Cette scène demande un RPG.');
   if(scene==='bench'&&!c.saga?.workbench)throw Error('Activer workbench pour cet aperçu.');
   if(stage!=null&&scene!=='sprites')throw Error('La tenue stage est réservée à sprites.');
   const sprites=scene==='sprites',effects=scene==='spells';
-  const html=scene==='parry'||sprites||effects?null:await render({name:config.name,mode:'library',games:[c]});
-  const options={headless:true,chromiumSandbox:process.platform==='darwin',args:sprites?['--mute-audio','--disable-accelerated-2d-canvas','--use-angle=swiftshader','--enable-unsafe-swiftshader']:scene==='parry'||effects?['--mute-audio','--disable-accelerated-2d-canvas']:['--mute-audio']};
+  if(art&&(scene==='parry'||sprites||effects))throw Error('Le rendu des scènes en jeu ne s’applique pas aux planches.');
+  const html=scene==='parry'||sprites||effects?null:await render({name:config.name,mode:'library',lang:config.lang,games:[c]},{art});
+  const options={headless:true,chromiumSandbox:process.platform==='darwin',args:scene==='action'?['--mute-audio','--use-angle=swiftshader']:sprites?['--mute-audio','--disable-accelerated-2d-canvas','--use-angle=swiftshader','--enable-unsafe-swiftshader']:scene==='parry'||effects?['--mute-audio','--disable-accelerated-2d-canvas']:['--mute-audio']};
   const browser=await chromium.launch({...options,channel:'chrome'}).catch(()=>chromium.launch(options));
   try{
     const page=await browser.newPage({viewport:{width:960,height:600},serviceWorkers:'block',reducedMotion:scene==='gestures'?'reduce':'no-preference'});
@@ -53,6 +54,10 @@ export async function inspectWorld(config,index,trait,scene='walk',stage){
       return {content:[{type:'text',text:JSON.stringify(atlas)},{type:'image',mimeType:'image/png',data}]};
     }
     await page.route('**/*',route=>route.request().url()==='https://pocket.invalid/'?route.fulfill({contentType:'text/html; charset=utf-8',body:html}):route.abort());
+    if(scene==='action'){
+      const {actionPreview}=await import('./action-preview.js');
+      return await actionPreview(page,c,errors,art);
+    }
     await page.goto('https://pocket.invalid/');
     await page.evaluate(()=>document.fonts.ready);
     const image=async()=>({type:'image',mimeType:'image/jpeg',data:(await page.screenshot({type:'jpeg',quality:90})).toString('base64')});

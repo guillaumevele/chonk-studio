@@ -1,0 +1,39 @@
+{
+  "lang": "en",
+  "projectId": "trois-sapins-14",
+  "name": "The Mountain Bell",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": {
+        "turbo": 1,
+        "snow": "tracks",
+        "circuit": 2
+      },
+      "id": "race",
+      "title": "The Mountain Bell",
+      "place": "Three Pines Cup",
+      "hero": "Lou",
+      "companion": "Alba",
+      "color": "#db3547",
+      "gear": [
+        "Winter tyres",
+        "Tight line",
+        "Final push"
+      ],
+      "chapters": [
+        "Catch the pack",
+        "Hold the bends",
+        "Stay in the top three"
+      ],
+      "story": "The winner takes the cup. The top three get to ring the village bell. Lou wants her brother to hear it on the far side of the pass.",
+      "ending": "The kart is too low to reach the rope. Alba lifts Lou onto her shoulders. Three bells. A fourth, tiny and clear, rings back from the valley.",
+      "alternate": "Lou stands on the bonnet of the coupe and pulls. Three flashes light up the far slope. Her brother is answering with his torch.",
+      "seed": 247,
+      "finaleTitles": [
+        "Four hands",
+        "Across the ridge"
+      ]
+    }
+  ]
+}

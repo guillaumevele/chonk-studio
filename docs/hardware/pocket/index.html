@@ -38,7 +38,10 @@ h2{font-size:clamp(25px,2.4vw,34px);line-height:1.12;letter-spacing:-.05em}
 .tabs2 button{flex:1}
 #views button[aria-pressed=true],.tabs2 button[aria-pressed=true]{color:var(--ink);background:#fff;box-shadow:0 1px 3px #2017031c,0 1px 0 #1810150a}
 .under,.fine,#notice{color:#5d5c57;font-size:14px}
-.under{margin:14px 3px 0;align-items:baseline}
+.under{margin:14px 3px 0;align-items:baseline;flex-wrap:wrap}
+.under #caption{flex:1 1 270px}
+.under #explore{font-weight:700;color:var(--ink,#242427)}
+@media(max-width:600px){.under #caption{flex-basis:100%}.under a{padding:7px 0}}
 .under a{flex:none}
 .titlebar{margin:2px 0 18px}
 #number,.eyebrow,dt{font:13px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.03em;text-transform:uppercase}
@@ -167,7 +170,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;font-size
    </nav>
    <button id="photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 012 2v10H2V9a2 2 0 012-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>PNG</span></button></div>
   </div>
-  <div class="under"><span id="caption" aria-live="polite"></span><a href="#making" data-en="Assembly ↓">Montage ↓</a></div>
+  <div class="under"><span id="caption" aria-live="polite"></span><a id="explore" href="assembly.html?lang=fr" data-en="Explore in 3D">Explorer en 3D</a><a href="#making" data-en="Assembly ↓">Montage ↓</a></div>
  </section>
  <div class="rail">
   <div class="titlebar"><h2 id="edition" aria-live="polite">Studio</h2><span id="number"></span></div>
@@ -403,6 +406,7 @@ function sync(){
  for(const b of get('choices').children)b.setAttribute('aria-pressed',String(f?.id===Number(b.dataset.id)))
  const opposite=loc==='fr'?'en':'fr'
  get('lang').href='?lang='+opposite+'#'+id
+ get('explore').href='assembly.html?lang='+loc+'#'+id
  get('copy').hidden=true
 }
 async function render(){

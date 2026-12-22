@@ -1,4 +1,5 @@
 import {animate} from './actor.js';
+import {placeLabel} from './game-en.js';
 import {weather} from './weather.js';
 
 export function view({scene,hero,camera,actor,THREE:T,c}){
@@ -195,7 +196,7 @@ export function view({scene,hero,camera,actor,THREE:T,c}){
     }
   }
   function sign(n){
-    const p=canvas(256,80),label=n.kind==='item'&&c.stop.variant!=='memory'?'':n.label;
+    const p=canvas(256,80),label=n.kind==='item'&&c.stop.variant!=='memory'?'':placeLabel(c.lang,n.kind,n.label);
     p.font='bold 43px sans-serif';p.textAlign='center';p.textBaseline='middle';
     const width=Math.min(244,p.measureText(label).width+44);
     if(label){

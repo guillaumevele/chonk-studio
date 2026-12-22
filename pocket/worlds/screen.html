@@ -20,7 +20,8 @@ canvas,.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cover,#modal{background:linear-gradient(90deg,#061127f5,#061127d4 29%,#0611278a 48%,#1018330a 78%),linear-gradient(0deg,#081426de,transparent 30%,transparent 84%,#07153533)}
 #place,#brand,#flag,#task,#detail{overflow-wrap:anywhere}
 #top{min-width:0}#gear,#stat,#ticks,#sound,#pause{flex-shrink:0}
-#stat{max-width:230px}#task{line-height:1.04}
+#stat{max-width:min(310px,92vw);text-wrap:balance;font-variant-numeric:tabular-nums}#task{line-height:1.04}
+body:not(.tall) #stat{max-width:310px}
 #cover>header,#nav{position:absolute;left:47px;right:47px;display:flex;align-items:center;gap:12px}
 #cover>header{top:33px}
 #brand{letter-spacing:-.6px;font-size:23px;font-weight:800;margin-right:auto}
@@ -33,6 +34,14 @@ h2{font-size:58px}
 p{margin:0;font:500 22px/1.38 DM;color:#fff9ef;overflow-wrap:anywhere;text-wrap:pretty}
 #story{width:445px}
 #who{margin-top:19px;font-size:18px;color:#ffe4a0;overflow-wrap:anywhere}
+#cover.racing{background:linear-gradient(90deg,#071329fa,#0a172eea 29%,#09172dc7 44%,#08162c24 61%,transparent 76%),linear-gradient(0deg,#07152cf5,transparent 24%,transparent 70%,#07152b85)}
+#cover.racing #counter{min-width:94px;text-align:center;font-variant-numeric:tabular-nums}
+#cover.racing #intro{top:var(--grid-top,138px);transform:none;display:grid;grid-template-rows:var(--grid-place,22px) var(--grid-title,80px) var(--grid-story,122px) auto;gap:14px}
+#cover.racing #place{letter-spacing:1.75px;line-height:1.28}
+#cover.racing #place::before{content:"";display:inline-block;width:20px;height:15px;margin-right:10px;vertical-align:-1px;background:conic-gradient(currentColor 25%,transparent 0 50%,currentColor 0 75%,transparent 0) 0 0/10px 10px;transform:skewX(-10deg)}
+#cover.racing #title{margin:0;line-height:1.08;letter-spacing:-.043em;width:452px}
+#cover.racing #story{width:412px;font-size:21px;line-height:1.42;text-wrap:pretty;color:#f5f6fb}
+#cover.racing #who{margin:0;font-size:17px;font-weight:650;letter-spacing:.01em;color:#ffe3a2}
 #nav{bottom:38px;gap:10px}
 .primary{font-size:21px;color:#101c2a;background:var(--gold);font-weight:850;border-color:transparent;padding:16px 27px;min-width:171px}
 #go{margin-right:auto;min-width:187px}
@@ -48,6 +57,40 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 #hud{display:flex;position:absolute;inset:0;flex-direction:column;justify-content:space-between;pointer-events:none}
 #top,#bottom{display:flex;align-items:center;gap:12px;padding:10px 17px;background:linear-gradient(#050f22ec,#050f2288 74%,transparent);text-shadow:0 1px 4px #071326}
 #top{padding-bottom:22px}
+#kartHud{position:absolute;inset:0;pointer-events:none}
+#kartHud button{position:absolute;top:69px;pointer-events:auto;touch-action:none;gap:8px;min-height:48px;padding:8px 14px;background:#101c32e8;border:1px solid #fff4;box-shadow:0 3px 8px #0e162a28;font-size:18px;font-weight:800}
+#kartHud svg{width:24px;height:24px}
+#kartUse{left:16px}
+#kartUse svg{color:var(--item)}
+#kartHud button{transition:none}
+#kartHud button.down,#kartHud button[aria-pressed=true]{background:#ffdf8a;color:#142239}
+#kartHud button.down svg{color:inherit}
+#kartUse:not([data-item=""]){border-color:var(--item)}
+#kartRear{right:16px}
+#kartRear span{line-height:1.04}
+#kartRear span::after{display:block;content:attr(data-hold);font-size:.77em;font-weight:600;opacity:.88;margin-top:2px}
+#kartHud kbd{font:800 .78em DM,sans-serif;background:#ffffff25;min-width:24px;padding:4px;border-radius:6px}
+#kartHud #kartMap{position:absolute;right:13px;bottom:67px;width:144px;height:117px;filter:drop-shadow(0 2px 3px #14233466)}
+#kartAlert{position:absolute;top:72px;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.01em;font-size:18px;padding:8px 15px;border-radius:24px;background:#101c32e8}
+#kartAlert.danger{background:#971d38;color:#fff}
+@media (pointer:coarse){
+ #kartHud kbd{display:none}
+ body:not(.tall) #kartHud button{min-height:var(--kart-target,54px);min-width:var(--kart-target,54px);font-size:21px}
+ body:not(.tall) #kartHud button svg{width:30px;height:30px}
+ [data-pocket] body:not(.tall) #kartHud button{top:61px;font-size:24px;padding-inline:18px;border:0;box-shadow:none;isolation:isolate;background:transparent}
+ [data-pocket] #kartHud button::before{content:"";position:absolute;inset:max(0px,calc((var(--kart-target,54px) - 74px)*.5)) 0;border-radius:50px;background:#101c32e8;border:2px solid #fff4;z-index:-1}
+ [data-pocket] #kartUse:not([data-item=""])::before{border-color:var(--item)}
+ [data-pocket] #kartHud button:is(.down,[aria-pressed=true])::before{background:#ffdf8a}
+ [data-pocket] body:not(.tall) #kartHud button svg{width:32px;height:32px}
+}
+body.tall #kartHud{top:calc(50% - var(--half));bottom:calc(50% - var(--half))}
+body.tall #kartHud button{top:auto;bottom:6px;min-height:44px;min-width:44px;padding:5px 9px;font-size:13px;gap:5px}
+body.tall #kartHud button svg{width:20px;height:20px}
+body.tall #kartRear{right:7px}
+body.tall #kartRear span{font-size:12px}
+body.tall #kartUse{left:7px}
+body.tall #kartHud #kartMap{top:5px;left:6px;width:21%;height:auto;max-width:118px}
+body.tall #kartAlert{top:47px;font-size:12px;padding:6px 9px}
 #top button{pointer-events:all;height:44px;width:44px}
 #task{font-size:21px;letter-spacing:-.3px;font-weight:800;margin-right:auto}
 #stat{font-size:18px;font-weight:700}
@@ -59,6 +102,8 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 #hint{margin-right:auto;font-size:21px;line-height:1.12;letter-spacing:-.2px;font-weight:700}
 #bottom label{white-space:nowrap;display:flex;align-items:center;gap:7px;color:#ffe6a1}
 #bottom .key{text-shadow:none;background:var(--gold)}
+.key:has(kbd){width:auto;padding:0 7px;display:inline-flex;gap:6px;border-radius:7px;white-space:nowrap}
+.key kbd{font:700 14px/1 DM,sans-serif;border-left:1px solid currentColor;padding-left:6px}
 #reward{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);padding:10px 20px;font-size:18px;background:var(--shade);border:1px solid #ffdc7f88;color:var(--gold);border-radius:29px;white-space:nowrap}
 #modal{background:linear-gradient(90deg,#051329f9,#051329e6 41%,#07112953 86%)}
 #message{top:300px;width:524px}
@@ -127,11 +172,41 @@ body.tall #answers button{font-size:15px;min-height:44px;padding:7px 12px}
 body.tall #answers{gap:7px}
 body.tall #speaker{font-size:15px}
 body.tall #book{font-size:25px}
+#records,#loop{font-size:18px;font-weight:750;background:#0a1a31e8;gap:8px;white-space:nowrap;min-height:45px;padding:8px 15px}
+#records svg,#loop svg,#loop kbd{color:var(--gold)}
+#records:hover,#loop:hover{background:#1e3c56}
+#records small{font-weight:550;color:#ffedc5}
+#loop{position:absolute;right:17px;top:76px;pointer-events:auto}
+#loop kbd{font:800 .85em DM,sans-serif}
+@media(pointer:coarse){
+ body:not(.tall) #loop{touch-action:none;min-width:var(--kart-target,54px);min-height:var(--kart-target,54px);isolation:isolate;border:0;background:transparent}
+ body:not(.tall) #loop:before{content:'';position:absolute;inset:max(0px,calc((var(--kart-target,54px) - 74px)*.5)) 0;border-radius:48px;background:#0a1a31ec;z-index:-1}
+}
+#scores{font-weight:750;color:#ffe4a0}
+#message.split #scores{grid-column:1/3}
+@media(pointer:coarse){#loop kbd{display:none}#loop,#records{min-height:62px;font-size:23px}}
+body.tall #records{font-size:28px;min-height:78px;border:2px solid #fff4;padding-inline:24px}
+body.tall #records svg{width:32px;height:32px}
+body.tall:not(.showcase) #records{position:relative}
+body.tall:not(.showcase) #records::after{content:'';position:absolute;inset:-28px -6px}
+body.tall:not(.showcase) #nav button{min-height:100px;font-size:30px}
+body.tall:not(.showcase) #nav .round{width:100px}
+body.tall:not(.showcase) #nav #go{min-width:210px}
+body.tall:not(.showcase) #nav .key{width:45px;height:45px}
+body.showcase #cover #records{padding:7px;min-height:44px;font-size:15px;gap:5px}
+body.showcase #cover #records svg{width:18px;height:18px}
+body.showcase #levelName{display:none}
+@media(max-width:390px){body.showcase #cover>header{flex-wrap:wrap}body.showcase #counter{padding-inline:7px}}
+
+body.tall #loop{top:auto;bottom:calc(50% - var(--half) + 7px);right:7px;min-height:44px;font-size:14px}
+body.tall #loop svg{width:19px;height:19px}
+#brand{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#cover>header button,#counter{flex-shrink:0}
 </style></head>
 <body><main id="screen">
 <canvas class="pending" id="game" aria-label="Scène du jeu"></canvas>
 <section id="cover" class="layer">
-<header><span id="brand"></span><button id="book" hidden><b class="key">B</b><span id="tally"></span></button><span id="counter"></span></header>
+<header><span id="brand"></span><button id="book" hidden><b class="key">B</b><span id="tally"></span></button><button id="records" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 14v6m-4 1h8"/></svg><span id="challenge">Défis</span> <small id="levelName"></small></button><span id="counter"></span></header>
 <div id="heroScene"></div>
 <div id="intro"><div id="place"></div><h1 id="title"></h1><p id="story"></p><div id="who"></div></div>
 <nav id="nav" aria-label="Choisir le jeu"><button class="primary" id="go" disabled><span class="key">A</span><span id="start">Jouer</span></button>
@@ -143,12 +218,19 @@ body.tall #book{font-size:25px}
 <section id="hud" hidden>
 <div id="top"><div id="ticks"><i></i><i></i><i></i></div><div id="task"></div><div id="gear"></div><div id="stat"></div><button id="sound" class="round" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M17 8q4 4 0 8"/></svg></button><button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></svg></button></div>
 <section id="talk" hidden><strong id="speaker"></strong><p id="line" aria-live="polite"></p><div id="answers"><button id="answera"><b class="key">A</b><span id="replya"></span></button><button id="answerb"><b class="key">B</b><span id="replyb"></span></button></div></section>
+<button id="loop" type="button" hidden aria-keyshortcuts="L"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17h10a6.5 6.5 0 1 0-5-2l3 2h12m-3-3 3 3-3 3"/></svg><span id="loopLabel">Looping</span> <kbd>L</kbd></button>
+<div id="kartHud" hidden>
+<button type="button" id="kartUse" aria-keyshortcuts="E"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="kartGlyph"/></svg><span id="kartLabel"></span><kbd>E</kbd></button>
+<button type="button" id="kartRear" aria-label="Maintenir pour regarder derrière" aria-keyshortcuts="R ArrowDown" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6H2l5-4M2 6h12a7 7 0 0 1 0 14H8"/></svg><span data-hold="Maintenir">Vue arrière</span><kbd>R</kbd></button>
+<svg id="kartMap" viewBox="0 0 128 104" aria-label="Positions sur le circuit, pilote en rouge" role="img"><path stroke="#102039" stroke-width="8"/><path stroke="#fff9df" stroke-width="3"/></svg>
+<span id="kartAlert" role="status" hidden></span>
+</div>
 <div id="reward" role="status" hidden></div>
 <div id="bottom"><span id="hint"></span><label id="la"><b class="key">A</b><span id="aText"></span></label><label id="lb"><b class="key">B</b><span id="bText"></span></label></div>
 </section>
 <section id="journal" hidden class="layer"><article id="paper"><div id="chapter"></div><h2 id="souvenir"></h2><p id="excerpt"></p><div id="paths"></div><footer><button id="earlier">Précédent</button><button id="later">Suivant</button><button id="visit" class="primary">Rejoindre</button><button id="shut">Fermer</button></footer></article></section>
 <section id="modal" class="layer" hidden><div id="message"><div id="flag"></div><h2 id="result"></h2><p id="summary"></p><div id="detail"></div>
-<div id="actions"><button id="again" class="primary"></button><button id="branch" hidden></button><button id="redo">Recommencer</button><button id="back">Retour aux jeux</button></div></div></section>
+<div id="actions"><button id="again" class="primary"></button><button id="branch" hidden></button><button id="scores" type="button" aria-haspopup="dialog" hidden>Classement</button><button id="redo">Recommencer</button><button id="back">Retour aux jeux</button></div></div></section>
 <div id="notice" role="status" hidden></div>
 </main><aside id="touch" hidden><div id="stick" role="group" aria-label="Joystick"><div></div></div><button id="b">B</button><button id="a">A</button></aside>
 <!--game--></body></html>

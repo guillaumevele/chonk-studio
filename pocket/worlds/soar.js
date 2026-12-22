@@ -1,3 +1,4 @@
+import {manoeuvre,available} from './aerobatics.js';
 export {view} from './soar-view.js';
 export const template={
   title:'Le courrier des alizés',place:'Les îles de Safran',hero:'Nina',kind:'pilot',companion:'Élie',
@@ -14,6 +15,7 @@ export function create(c){
   return {time:0,status:'playing',stage:0,fin:'',event:0,sound:[],d:0,x:0,y:4,vx:0,vy:0,speed:22,
     gates:[[175,k,10],[380,21+k,17],[610,-16+k,12]],index:0,route:0,
     wind:c.rules?.wind??(1+c.seed%3),phase:(c.seed%100)*.06,
+    loop:null,loops:0,used:-1,pitch:0,
     retry:0,misses:0,note:'',life:0,drop:0,roll:0,land:0};
 }
 function signal(s,...notes){s.event++;s.sound=notes}
@@ -41,6 +43,7 @@ export function step(s,u,c){
   s.time+=1/60;
   if(s.life)s.life--;
   if(s.retry){if(!--s.retry)restart(s);return}
+  if(manoeuvre(s,u,signal))return;
   if(s.drop){
     s.d+=s.speed/60;
     if(++s.drop>=96)win(s);
@@ -111,7 +114,8 @@ export function hud(s,c){
     hint=s.land?'Garde B · Amerrissage '+Math.floor(100*s.land/85)+' %':
       abs(s.x+20)>7?(s.x<-20?'À droite vers les bouées.':'À gauche vers les bouées.'):'Descends sur l’eau en maintenant B.';
   }
-  return {stat:Math.ceil(Math.max(0,d-s.d))+' m · Alt. '+Math.round(s.y)+' m',hint:s.life?s.note:hint,a:boat?'Larguer':'Gaz',b:'Frein',bonus:s.stage===1?'Port ou bac ?':port?'Piano du port':'Violons du bac'};
+  if(s.loop)hint='Looping · '+(s.loops+1)+'/3';
+  return {loopReady:available(s),stat:Math.ceil(Math.max(0,d-s.d))+' m · Alt. '+Math.round(s.y)+' m',hint:s.life&&!s.loop?s.note:hint,a:boat?'Larguer':'Gaz',b:'Frein',bonus:s.stage===1?'Port ou bac ?':port?'Piano du port':'Violons du bac'};
 }
 export function solve(s,c,alternate=false){
   let x,y,b=false;

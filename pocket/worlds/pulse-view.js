@@ -5,20 +5,45 @@ export function view({scene,hero,THREE:T,c}){
   const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const ink=0x181236,plum=0x512467,ice=0x49ffeb,milk=0xfff9d5,
     gold=0xffbd3d,red=0xe94344,pink=0xff4284,blue=0x2362c9;
-  const clock={value:0};
+  const clock={value:0},planet={value:new T.Vector3()},twilight={value:0};
   const sky=new T.Mesh(new T.PlaneGeometry(24.2,15.2),new T.ShaderMaterial({
-    uniforms:{clock,offset:{value:(c.seed%70)*.1}},
+    uniforms:{clock,planet,twilight,offset:{value:(c.seed%70)*.1}},
     vertexShader:`varying vec2 v;
       void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 v;uniform float clock,offset;
+    fragmentShader:`varying vec2 v;uniform float clock,offset,twilight;uniform vec3 planet;
+      float curtain(float y,float u,float t){
+        float b=y-.55-.134*sin(u+t)-.045*cos(u*2.7-t);
+        float folds=u*7.+2.*sin(u*3.1+t)+t;
+        float ray=.56+.2*cos(folds*5.)+.13*cos(folds*11.)+.11*sin(folds*23.);
+        return ray*(exp(-abs(b)*(b>0.?8.:67.))+.3*exp(-abs(b)*160.));
+      }
       void main(){
         float u=v.x*7.+offset,t=clock*.24;
-        float a=v.y-.56-.095*sin(u+t)-.045*cos(u*2.7-t);
-        float band=exp(-abs(a)*(a>0.?8.:40.));
-        float folds=.68+.16*sin(47.*u+4.*sin(12.*u+t))+.16*cos(17.*u-t);
-        vec3 col=mix(vec3(.006,.004,.046),vec3(.074,.023,.20),v.y);
-        col+=mix(vec3(.02,.42,.49),vec3(.28,.015,.42),.5+.5*cos(u+t))*band*folds;
-        col+=vec3(.31,.038,.071)*exp(-abs(v.y-.21)*14.);
+        float a=curtain(v.y,u,t),b=curtain(v.y-.13,u*1.28+1.,t*.74);
+        vec3 col=mix(vec3(.055,.014,.15),vec3(.001,.003,.028),smoothstep(.24,.91,v.y));
+        col+=mix(vec3(.006,.51,.46),vec3(.18,.018,.5),.5+.5*cos(u+t))*a;
+        col+=mix(vec3(.03,.12,.43),vec3(.51,.037,.27),twilight)*b*.61;
+        col+=vec3(.63,.077,.096)*exp(-abs(v.y-.242)*21.);
+        // The tilted rings cross in front of the sphere only on the near side.
+        vec2 p=((v-.5)*vec2(24.2,15.2)-planet.xy)/planet.z;
+        float radius=length(p);
+        col+=vec3(.24,.105,.36)*exp(-abs(radius-1.)*7.);
+        vec2 q=mat2(.932,-.362,.362,.932)*p;
+        if(radius<1.){
+          float z=sqrt(1.-radius*radius);
+          float lat=q.y+.11*z+.017*sin(9.*q.x+t);
+          float lit=smoothstep(-.1,.89,dot(vec3(p,z),vec3(-.6,.7,.21)));
+          float cloud=.61+.23*sin(lat*21.)+.1*cos(lat*57.)+.06*sin(lat*99.);
+          col=mix(vec3(.023,.011,.104),vec3(.63,.223,.43),lit*cloud);
+          col+=vec3(.64,.42,.29)*exp((radius-1.)*29.)*(.25+lit);
+        }
+        float ring=length(q*vec2(1.,4.7));
+        if((radius>1.||q.y<0.)&&ring>1.12&&ring<1.58){
+          float density=ring<1.29?.24:ring<1.32?.03:ring<1.49?.6:.18;
+          col=mix(col,vec3(.75,.36,.46),density*(.9+.1*sin(ring*173.)));
+        }
+        float far=.284+.04*sin(4.6*u)+.033*cos(15.*u)+.007*sin(66.*u);
+        if(v.y<far)col=mix(vec3(.28,.074,.19),vec3(.106,.025,.166),smoothstep(.18,.32,v.y));
         float tooth=abs(fract(u*1.72)-.5);
         float ridge=.255-.142*tooth+.017*sin(13.*u)+.023*cos(7.*u);
         float snow=.019+.011*sin(59.*u)+.007*cos(123.*u);
@@ -29,10 +54,16 @@ export function view({scene,hero,THREE:T,c}){
         }
         float shore=.124+.024*sin(9.*u)+.017*sin(24.*u)+.004*cos(121.*u);
         if(v.y<shore)col=vec3(.012,.008,.057);
+        float city=fract(u*9.);
+        float height=.119+.064*fract(sin(floor(u*9.))*68.73);
+        if(v.y<height&&city<.82){
+          col=vec3(.029,.013,.087);
+          if(fract(city*4.)<.44&&fract(v.y*92.)<.38)col+=vec3(.17,.064,.047);
+        }
         if(v.y<.088){
           float ripple=sin(v.y*732.+3.*sin(u*8.+t)+t*3.);
           float gleam=pow(max(0.,ripple),6.)*(.54+.46*cos(9.*u+t));
-          col=vec3(.015,.018,.083)+vec3(.032,.119,.205)*gleam;
+          col=vec3(.015,.018,.083)+(vec3(.032,.119,.205)+vec3(.29,.048,.045)*pow(.5+.5*cos(u*9.),8.))*gleam;
         }
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
@@ -46,8 +77,8 @@ export function view({scene,hero,THREE:T,c}){
     m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);
     scene.add(m);return m;
   }
-  const box=pool(new T.BoxGeometry(),700),gem=pool(new T.OctahedronGeometry(.5),680),
-    ball=pool(new T.SphereGeometry(.5,14,9),220),ring=pool(new T.TorusGeometry(.47,.03,6,40),90);
+  const box=pool(new T.BoxGeometry(),700),gem=pool(new T.OctahedronGeometry(.5),850),
+    ball=pool(new T.SphereGeometry(.5,16,10),390),ring=pool(new T.TorusGeometry(.47,.023,6,48),90);
   const batches=[box,gem,ball,ring];
   function put(m,k,x,y,z,w,h,r=0,d=.07){
     tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(0,0,r);
@@ -75,20 +106,47 @@ export function view({scene,hero,THREE:T,c}){
       }
     }
   }
-  function insect(x,y,size,queen,hit,t,variant){
+  function insect(x,y,size,queen,hit,t,variant,phase=1){
     const body=hit?milk:queen?gold:variant?pink:0xff7137;
     const draw=(m,k,u,v,z,w,h,a=0)=>put(m,k,x+size*u,y+size*v,z,size*w,size*h,a);
+    if(queen){
+      // Three rings of the astrolabe turn behind the hinge of each wing.
+      draw(ring,0x74365d,0,0,-1.59,2.38,2.38);
+      draw(ring,0xf6a157,0,0,-1.47,2.27,2.27);
+      draw(ring,0xf6a157,0,0,-1.42,1.94,1.94);
+      for(let j=0;j<20;j++){
+        const a=t*.22+j*PI/10;
+        draw(gem,j%5?gold:milk,cos(a)*1.12,sin(a)*1.12,-1.26,j%5?.15:.37,.065,a);
+      }
+    }
     for(const dir of [-1,1]){
-      const count=queen?5:2;
+      const count=queen?6:2;
       for(let i=0;i<count;i++){
-        const a=(queen?.75-i*.34:.42-i*.74)+sin(t*(queen?3:9)+i*.5)*.11;
-        const w=queen?1.8-i*.15:.84-i*.14;
+        const a=(queen?.58-i*.227:variant?.82-i*1.1:.42-i*.74)+sin(t*(queen?3:9)+i*.5)*.11;
+        const w=queen?2.36-i*.187+.045*phase:variant?.97-i*.23:.84-i*.14;
+        if(queen){
+          const plate=(m,k,r,z,l,h,offset=0)=>draw(m,k,dir*(.28+cos(a)*r-sin(a)*offset),sin(a)*r+cos(a)*offset,z+i*.17,l,h,a*dir);
+          plate(gem,ink,w*.5,-1.11,w+.15,.68);
+          plate(gem,0xb83a36,w*.51,-1.06,w,.58);
+          plate(gem,i%2?0xef6431:gold,w*.53,-1.01,w*.95,.46,.057);
+          plate(gem,milk,w*.68,-.96,w*.57,.135,.077);
+          plate(gem,ink,w*.36,-.9,w*.58,.236);
+          plate(gem,phase===1?ice:phase===2?gold:pink,w*.39,-.85,w*.42,.095);
+          plate(ball,gold,w*.23,-.8,.086,.086);
+          continue;
+        }
         const u=(.34+w*.45)*cos(a)*dir,v=(.34+w*.45)*sin(a);
         draw(gem,ink,u,v,-.8+i*.12,w+.16,queen?.68:.59,a*dir);
-        draw(gem,queen?(i%2?red:gold):body,u,v,-.74+i*.12,w,queen?.55:.47,a*dir);
-        draw(gem,queen?(i%2?gold:milk):milk,u*1.21,v*1.21,-.68+i*.12,w*.48,.18,a*dir);
+        draw(gem,body,u,v,-.74+i*.12,w,.47,a*dir);
+        draw(gem,milk,u*1.21,v*1.21,-.68+i*.12,w*.48,.18,a*dir);
+        draw(ball,ink,dir*.51,v*.51,-.47,.24,.24);
+        draw(ball,gold,dir*.51,v*.51,-.4,.15,.15);
       }
       if(queen){
+        draw(ball,ink,dir*.61,0,.03,.44,.44);
+        draw(ring,gold,dir*.61,0,.08,.36,.36);
+        draw(gem,milk,dir*.61,0,.15,.21,.21,t*dir);
+        draw(gem,ink,dir*.36,.76,.01,.28,.97,-dir*.41);
         draw(gem,gold,dir*.31,.75,.05,.22,.85,-dir*.41);
         draw(ball,ice,dir*.5,1.16,.11,.14,.14);
       }
@@ -98,6 +156,11 @@ export function view({scene,hero,THREE:T,c}){
     draw(ball,ink,0,-.04,.3,.93,.62);
     for(const dir of [-1,1]){
       draw(ball,ice,dir*.19,-.03,.4,.11,.28,-dir*.21);
+      if(!queen){
+        draw(gem,variant?gold:milk,.19*dir,.365,.36,.15,variant?.65:.37,-dir*.45);
+        draw(gem,ink,dir*.22,-.33,.36,.22,.11,dir*.37);
+        draw(gem,gold,dir*.22,-.33,.42,.16,.065,dir*.37);
+      }
       draw(ball,milk,dir*.19,.035,.49,.055,.092);
       if(queen){
         draw(gem,red,dir*.37,-.29,.43,.22,.11,dir*.37);
@@ -176,8 +239,24 @@ export function view({scene,hero,THREE:T,c}){
     draw(gem,teal,0,-.377,1.3,.194,.125);
   }
   function craft(x,y,k,t,cover){
-    const draw=(m,col,u,v,z,w,h,r=0)=>put(m,col,x+k*u,y+k*v,z,w*k,h*k,r);
+    const turn=Math.max(-1,Math.min(1,(x-lastX)*6));
+    lean=cover?.52*sin(t*1.3):lean+(turn-lean)*.24;
+    lastX=cover?0:x;
+    const bank=still?.matches?0:lean,theta=-bank*.13,co=cos(theta),si=sin(theta);
+    const draw=(m,col,u,v,z,w,h,r=0)=>put(m,col,x+k*(co*u-si*v),y+k*(si*u+co*v),z,w*k,h*k,r+theta);
     for(const dir of [-1,1]){
+      const jet=.195*sin(t*16+dir*.27);
+      draw(gem,blue,.46*dir,-.79,-.32,.34,1.25+jet);
+      draw(gem,ice,.46*dir,-.72,-.29,.19,1.07+jet);
+      if(!still?.matches)for(let j=0;j<4;j++){
+        const u=(t*2.7+j*.25)%1;
+        draw(gem,ice,dir*(.46+.085*sin(6*u+j)),-.71-u,-.39,.047*(1-u),.25*(1-u));
+      }
+      draw(gem,ink,.56*dir,-.108,-.18,.52,1.19,-dir*.84);
+      draw(gem,c.color,.68*dir,.019,-.16,.22,.82,-dir*.84);
+      draw(gem,gold,.78*dir,.093,-.14,.056,.61,-dir*.84);
+      draw(gem,ink,.56*dir,.29,.03,.23,.55);
+      draw(gem,milk,.56*dir,.31,.06,.12,.42);
       draw(gem,ice,.46*dir,-.57,-.2,.22,.63+.15*sin(t*24));
       draw(gem,blue,.51*dir,-.18,-.1,.5,1.08,-dir*.86);
       draw(gem,milk,.43*dir,-.12,0,.35,.92,-dir*.86);
@@ -189,39 +268,43 @@ export function view({scene,hero,THREE:T,c}){
     }
     draw(ball,ink,0,0,.18,.91,1.25);
     draw(ball,c.color,0,0,.29,.8,1.14);
-    const turn=Math.max(-1,Math.min(1,(x-lastX)*6));
-    lean=cover?.52*sin(t*1.3):lean+(turn-lean)*.24;
-    lastX=cover?0:x;
-    cockpit(draw,t,still?.matches?0:lean);
+    cockpit(draw,t,bank);
   }
   return (s,time,dt,mode)=>{
     const cover=mode==='cover',t=still?.matches?0:time;
     clock.value=t;
     for(const m of batches)m.count=0;
+    planet.value.set(cover?5.7:8.2,cover?1.25:3.85,cover?4.65:2.55);
+    twilight.value=cover?.27:Math.min(s.stage,2)*.44;
     stars.forEach(([x,y,r],i)=>{
+      if(hypot(x-planet.value.x,y-planet.value.y)<planet.value.z)return;
       put(gem,i%4?0x958dcf:milk,x,y,-7,r,r*(1.9+.6*sin(i+t)));
       if(i%11===0)put(gem,milk,x,y,-6.8,r*3,r*.6);
     });
-    const mx=cover?5.7:8.2,my=cover?1.25:3.85,R=cover?10:4;
-    put(ball,0x6841a2,mx,my,-6,R,R);
-    put(ball,0x322669,mx+.1,my+.1,-5.8,R*.94,R*.94);
-    put(ring,0xb377c1,mx,my,-5.6,R*1.32,R*.35,.37);
     harbor(t);
     if(cover){
-      insect(6.7,2.1+.18*sin(t),2.16,true,false,t,false);
+      insect(6.17,2.31+.18*sin(t),2.03,true,false,t,false);
       craft(4.5,-1.68+.13*sin(t*2),3.48,t,true);
     }else{
       if(s.choice)insect(0,2,2.1,true,false,t,false);
       for(const f of s.foes){
-        insect(f.x,f.y,s.stage===2?1.54:.82,s.stage===2,f.flash,t+f.i,f.i>=5);
+        insect(f.x,f.y,s.stage===2?1.54:.82,s.stage===2,f.flash,t+f.i,f.i>=5,s.queenPhase);
         if(s.stage===2){
-          put(box,ink,0,5.47,1,10.4,.28);
-          put(box,gold,-5+5*f.hp/f.maxHp,5.47,1.1,10*f.hp/f.maxHp,.14);
+          put(box,ink,0,5.57,1,10.4,.28);
+          put(box,gold,-5+5*f.hp/f.maxHp,5.57,1.1,10*f.hp/f.maxHp,.14);
+          for(const d of [-1,1]){
+            put(box,ink,d*5/3,5.57,1.19,.07,.17);
+            put(gem,gold,d*5.2,5.57,1.19,.35,.35);
+          }
         }
       }
       if(s.warn)for(const p of s.warn.rays){
         const x=p.x+(p.y-floorY)*p.slope;
-        line(pink,p.x,p.y,x,floorY,-1,s.warn.left<15?.09:.035);
+        const ready=1-s.warn.left/(s.warn.duration||60);
+        line(0x81285e,p.x,p.y,x,floorY,-2,.078);
+        line(pink,p.x,p.y,x,floorY,-1.92,.025+.04*ready);
+        put(gem,milk,x,floorY+.38,.87,.13,.21);
+        put(ring,pink,x,floorY,.86,1.06-.56*ready,1.06-.56*ready);
         put(ring,pink,x,floorY,.9,.5,.5);
       }
       for(const q of s.shields)if(q.hp){
@@ -232,12 +315,36 @@ export function view({scene,hero,THREE:T,c}){
       }
       craft(s.x,floorY,1,t,false);
       if(s.guarding||s.inv)put(ring,s.guarding?ice:gold,s.x,floorY,1.4,2.15,2.15);
+      if(s.guarding){
+        put(ring,blue,s.x,floorY,1.35,2.24,2.24);
+        for(let j=0;j<3;j++){
+          const a=PI*.5+(j-1)*.54,x=s.x+cos(a)*.99,y=floorY+sin(a)*.99;
+          put(gem,ink,x,y,1.56,.54,.39,a);
+          put(gem,j<s.charge?gold:blue,x,y,1.67,.43,.29,a);
+          if(j<s.charge)put(gem,milk,x,y,1.72,.28,.14,a);
+        }
+      }
+      if(s.flare&&!still?.matches){
+        const u=s.flare/22;
+        for(let i=-5;i<=5;i++){
+          const a=PI*.5+i*.26,r=.91+(1-u)*1.51;
+          put(gem,i%2?gold:milk,s.x+cos(a)*r,floorY+sin(a)*r,1.16,.65*u,.13*u,a);
+        }
+      }
       for(const p of s.shots){
+        if(p.prism){
+          const a=-Math.atan2(p.vx,p.vy),dx=Math.sin(a),dy=-Math.cos(a);
+          put(gem,0xf9702c,p.x+dx*.54,p.y+dy*.54,1.38,.35,1.71,a);
+          put(gem,gold,p.x+dx*.21,p.y+dy*.21,1.49,.33,1.17,a);
+          put(gem,milk,p.x,p.y,1.61,.2,.66,a);
+          continue;
+        }
         put(gem,ice,p.x,p.y-.25,1.5,.23,1.02);
         put(box,milk,p.x,p.y,1.6,.105,.48);
       }
       for(const p of s.hits){
-        line(0xae2462,p.x,p.y,p.x-3*p.vx,p.y-3*p.vy,1.52,.105);
+        line(0xae2462,p.x,p.y,p.x-5*p.vx,p.y-5*p.vy,1.52,.122);
+        line(pink,p.x,p.y,p.x-3*p.vx,p.y-3*p.vy,1.54,.075);
         put(ball,ink,p.x,p.y,1.65,.53,.53);
         put(ball,pink,p.x,p.y,1.76,.42,.42);
         put(ball,milk,p.x,p.y,1.88,.18,.18);

@@ -11,9 +11,9 @@
       "place": "La gare des falaises",
       "hero": "Lise",
       "companion": "Basile",
-      "story": "Ce matin, papa a montré du doigt le grand bleu derrière la vitre. « Comment ça s’appelle, déjà ? » Dans la cabine en panne, quelqu’un écrit sur la buée.",
+      "story": "Papa montre la mer. « Lise, comment ça s’appelle ? » Dans la cabine en panne, mon petit frère frappe deux coups sur la vitre.",
       "chapters": ["Replacer la bobine", "Capter la voix de la cabine", "Éclairer la cabine pour le secours"],
-      "ending": "Trois lettres à l’envers. MER. Mon petit frère Basile descend de la cabine. « Lise, à l’école aussi, ils ont tous oublié. »"
+      "ending": "Je réponds d’un coup. Chez nous, ça veut dire « Je suis là ». Basile écrit MER dans la buée. « Même la maîtresse a oublié. »"
     },
     {
       "id": "tide",
@@ -23,9 +23,9 @@
       "place": "Les salines de la Basse-Ville",
       "hero": "Lise",
       "companion": "Basile",
-      "story": "Les voisins ont installé des tables sur le sable mouillé. Dans sa barque, Basile leur crie de remonter. L’eau arrive déjà sous les nappes.",
+      "story": "Les voisins dressent la table sur le sable. « La marée ! » crie Basile. Personne ne comprend. L’eau soulève déjà les nappes.",
       "chapters": ["Régler le niveau du bassin", "Égaliser la deuxième écluse", "Faire passer la barque"],
-      "ending": "On ramène tout le monde, même les chaises. Une boîte en fer cogne contre la coque. C’est la boîte à musique de maman. Elle l’avait emportée en voyage."
+      "ending": "On sauve les voisins et le dessert. Une boîte tinte contre la barque. Sur le couvercle, deux hirondelles. La boîte à musique de maman !"
     },
     {
       "id": "echo",
@@ -35,10 +35,10 @@
       "place": "Le pont des Deux Clochers",
       "hero": "Merle",
       "companion": "Lise",
-      "story": "L’oiseau de fer s’ébroue dans ma paume. À ses pattes, deux bouts de papier réglé. Il file d’un clocher à l’autre, à la recherche des notes.",
+      "story": "Je suis Merle, l’oiseau de la boîte. Le sel a rouillé ma voix. Lise déplie ma partition. Il faut que les clochers me soufflent les notes.",
       "rules": {"songs": ["AB", "BAA"]},
       "chapters": ["Imiter le premier clocher", "Reprendre le deuxième chant", "Siffler les deux airs au pont"],
-      "ending": "Les notes s’impriment sur le papier. Je reconnais la chanson que maman nous chantait pour dormir. Le dernier couplet a été découpé aux ciseaux."
+      "ending": "Je siffle la berceuse de Jeanne. Basile ouvre la bouche pour chanter la fin. Rien. Quelqu’un a découpé la dernière ligne."
     },
     {
       "id": "soar",
@@ -48,11 +48,11 @@
       "place": "Les pins de la pointe",
       "hero": "Lise",
       "companion": "Merle",
-      "story": "Le vent me soulève avec mon aile de toile. En bas, les musiciens du dimanche s’installent. Peut-être que l’un d’eux saura finir la chanson.",
+      "story": "Merle me confie sa partition. Au port, la pianiste a connu maman. Sur le bac, le petit violoniste sait jouer tout ce qu’il entend.",
       "chapters": ["Passer sous les arches", "Choisir le piano ou les violons", "Livrer la partition"],
-      "finaleTitles": ["La main gauche", "Le violon de poche"],
-      "ending": "La pianiste joue de la main gauche. Sa droite me tend un billet de train. « À la gare du Four, il y a un géant qui la chante toute la nuit. »",
-      "alternate": "Sur le bac, un garçon joue sur un violon guère plus long que sa main. « La suite, c’est le géant de la gare du Four qui me l’a apprise. Viens. »"
+      "finaleTitles": ["La touche usée", "La voix de cuivre"],
+      "ending": "La pianiste me montre une touche usée. « Jeanne jouait ici pour le géant de la gare du Four. » Elle me glisse son billet de train.",
+      "alternate": "Le garçon joue la berceuse. Au dernier silence, une voix de cuivre répond au loin. « Le géant ! Il habite à la gare du Four. »"
     },
     {
       "id": "beat",
@@ -61,10 +61,10 @@
       "place": "La ligne du Four",
       "hero": "Roux",
       "companion": "Lise",
-      "story": "Roux, le renard du chef de gare, saute aux commandes. À chaque arrêt, il faut prendre un musicien. Le géant ne sort que pour les concerts.",
+      "story": "Roux pose les pattes sur les manettes. Le géant ne sort que pour les concerts. À nous de prendre les musiciens à chaque arrêt.",
       "rules": {"tempo": 94, "tracks": "UDDUUDUDU", "instruments": "102"},
       "chapters": ["Prendre le rythme du train", "Aiguiller le train vers le duo", "Réunir les trois instruments"],
-      "ending": "Au terminus, une oreille de bronze se colle à la voie. Le géant chante. « Dors, mon petit Basile. » Mon frère me lâche la main et court vers lui."
+      "ending": "Une oreille de bronze se colle au rail. « Dors, mon petit Basile. » Mon frère me lâche la main. « Lise, il a la voix de maman ! »"
     },
     {
       "id": "fold",
@@ -73,9 +73,9 @@
       "place": "Le viaduc plié",
       "hero": "Lise",
       "companion": "Basile",
-      "story": "Sous le poids du géant, le pont se replie comme un mètre de menuisier. De l’autre côté, j’aperçois la manche jaune de Basile au bord du vide.",
+      "story": "Le pont se plie sous les pas du géant. Sur la dernière arche, une manche jaune bat au vent. Je crie le nom de Basile.",
       "chapters": ["Fixer la première arche", "Raccorder la seconde arche", "Rétablir le passage du pont"],
-      "ending": "Je serre contre moi un ciré vide. Du fond du ravin monte un aboiement de renard. Roux gratte la glace d’un jardin où flotte une petite botte."
+      "ending": "Le ciré est vide. En bas, Roux gratte la verrière d’une serre. Je frappe deux coups sur le verre. Un coup me répond."
     },
     {
       "id": "bloom",
@@ -84,11 +84,11 @@
       "place": "Les serres de givre",
       "hero": "Roux",
       "companion": "Basile",
-      "story": "Basile dort au milieu des feuilles gelées. Partout où Roux pose la patte, une fleur perce la glace. Il faudra les faire éclore jusqu’à la dernière.",
+      "story": "Sous la glace, Basile a refermé les yeux. Les fleurs qui poussent sous les pattes de Roux lui rendent des forces. Encore un peu…",
       "chapters": ["Fleurir les feuilles libres", "Traverser les lys sans recouper", "Finir seul ou à deux"],
-      "finaleTitles": ["La poche de Roux", "Le nœud des racines"],
-      "ending": "Roux ramène Basile sur son dos. Dans la poche de sa veste, le renard a glissé un portrait de maman en bleu de travail, à cheval sur le cœur du géant.",
-      "alternate": "Basile et Roux tirent ensemble sur une racine. Il en sort une plaque de cuivre. « Cœur du géant. Construit par Jeanne Solal. » Le nom de maman."
+      "finaleTitles": ["La photo de la serre", "La plaque de cuivre"],
+      "ending": "Roux ramène Basile et une photo prise dans la serre. Maman, en bleu de travail, visse une oreille immense sur la tête du géant.",
+      "alternate": "Basile dégage une plaque que Roux déterre. Il suit les lettres du doigt. « Fabriqué par Jeanne Solal. » Maman a construit le géant !"
     },
     {
       "id": "reef",
@@ -97,9 +97,9 @@
       "place": "L’atelier des fonds blancs",
       "hero": "Lise",
       "companion": "Basile",
-      "story": "Papa disait que maman réparait des montres. Son atelier est sous la gare, par six mètres de fond. Deux tortues se débattent dans les filets de la porte.",
+      "story": "Papa disait que maman réparait des montres. Son atelier est sous la gare, par six mètres de fond. Deux tortues ont pris leurs pattes dans un filet.",
       "chapters": ["Renvoyer les premiers tirs", "Briser les mailles du filet", "Guider les tortues au refuge"],
-      "ending": "Sous une tortue, un cahier ciré. « En cas de naufrage, mon géant prendra pour une nuit les souvenirs de la mer. Les familles pourront dormir. »"
+      "ending": "Une tortue dégage un cahier ciré. « Après un naufrage, le géant peut garder nos souvenirs de la mer. Une nuit. Juste de quoi dormir. »"
     },
     {
       "id": "moon",
@@ -108,9 +108,9 @@
       "place": "Les ardoises de la rue Haute",
       "hero": "Suie",
       "companion": "Puce",
-      "story": "Une page manque au cahier. En haut de la gouttière, un chaton la mâchonne. Sa mère, Suie, bondit sur les ardoises. La nuit a éteint les lanternes.",
+      "story": "Puce a volé la page suivante. Un coin dépasse de sa gueule. Sa mère, Suie, le suit de toit en toit. Les lanternes s’éteignent.",
       "chapters": ["Rallumer les lanternes du toit", "Garder des étoiles en chemin", "Ramener Puce au refuge"],
-      "ending": "Puce recrache la page sur mon lit. « Au matin, chanter le dernier couplet pour tout leur rendre. » Le papier gondolé porte une seconde écriture."
+      "ending": "Puce lâche la page. « Au réveil, chanter la fin de la berceuse. Chacun reprendra ses souvenirs. » Quelqu’un a ajouté un mot au crayon."
     },
     {
       "id": "fog",
@@ -119,10 +119,10 @@
       "place": "Le poste de la Haute-Corniche",
       "hero": "Lise",
       "companion": "Papa",
-      "story": "« Encore une nuit, Jeanne. » C’est l’écriture de papa. Il est remonté chercher les derniers voisins. Sa cabine pend dans le brouillard. Je saisis le micro.",
+      "story": "« Encore une nuit, Jeanne. » Je reconnais les lettres de papa. Sa cabine est prise dans le brouillard. « Papa, tu m’entends ? »",
       "rules": {"coil": 3, "frequency": -4},
       "chapters": ["Alimenter le poste de secours", "Trouver la fréquence de papa", "Guider les secours vers papa"],
-      "ending": "Papa sort ses ciseaux de couture. « Hier, après l’enterrement, j’ai coupé la chanson. J’avais peur de vous dire chaque matin que maman s’était noyée. »"
+      "ending": "Papa sort ses ciseaux. « Après l’enterrement, j’ai coupé la chanson. Je ne voulais plus que vous revoyiez le bateau de maman couler. »"
     },
     {
       "id": "soar",
@@ -131,12 +131,12 @@
       "place": "La baie des couturières",
       "hero": "Lise",
       "companion": "Papa",
-      "story": "Papa découd la doublure de son manteau. Quatre notes sur un carré de papier, tout contre son cœur. Il faut que le géant les entende avant la nuit.",
+      "story": "Papa découd son manteau. Quatre notes sur un carré de papier. « Si on les joue, on se rappellera tout. » Basile me tend mon aile.",
       "rules": {"wind": 2},
       "chapters": ["Traverser les arches en vol", "Viser le port ou le bac", "Confier les quatre notes"],
-      "finaleTitles": ["Les cordes du port", "À hauteur de joue"],
-      "ending": "On roule le piano jusqu’au bord de l’eau. Aux quatre notes, le géant ouvre la bouche. Des milliers de voix d’enfants s’échappent du four allumé.",
-      "alternate": "Les violonistes du bac jouent debout sur les bancs. Le géant pose la joue sur le pont. Dans sa gorge, un four rouge aspire déjà nos voix."
+      "finaleTitles": ["Le rire de papa", "Les oreilles de Basile"],
+      "ending": "La pianiste joue. Papa se souvient le premier. « Elle chantait faux, les enfants. Si faux ! » Il rit et pleure dans le même souffle.",
+      "alternate": "Les violons jouent. Basile se bouche les oreilles, puis les découvre. « Je veux entendre sa voix à elle. Même si ça fait mal. »"
     },
     {
       "id": "forge",
@@ -145,11 +145,11 @@
       "place": "La poitrine du géant",
       "hero": "Lise",
       "companion": "Veilleur",
-      "story": "Sur le bronze brûlant, maman a gravé son nom à lui, Veilleur. Basile me tend le marteau. « Si tu le casses, Lise, qui se souviendra de lui ? »",
+      "story": "Nos souvenirs cognent dans la poitrine de Veilleur. Quatre coups de marteau le feront taire à jamais. Quatre notes lui rendront la parole.",
       "chapters": ["Repousser les scarabées", "Ouvrir les quatre verrous", "Briser ou sauver Veilleur"],
-      "finaleTitles": ["Un morceau de bronze", "La voix du matin"],
-      "ending": "Le bronze se fend. La mer nous revient d’un coup, et le naufrage aussi. Sur la tombe de maman, Basile pose une oreille du géant. On lui raconte tout.",
-      "alternate": "À la quatrième note, Veilleur ferme le four. On se souvient du naufrage. Papa pleure enfin. Tous les matins depuis, le géant nous lit la marée."
+      "finaleTitles": ["La cloche de la jetée", "Le serment de Veilleur"],
+      "ending": "Le bronze cède. La mer nous revient, le naufrage aussi. Papa fait du métal une cloche pour la jetée. Deux coups du large, un de la maison.",
+      "alternate": "Veilleur nous rend la mer et le souvenir du naufrage. Il promet de demander avant de prendre un chagrin. Ce soir, on garde le nôtre."
     }
   ]
 }

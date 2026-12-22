@@ -28,6 +28,99 @@ try{
  await page.goto(pathToFileURL(join(dir,'Pocket-Studio.html')).href);
  try{
  await ready('Le courrier des alizés');await page.screenshot({path:'atelier.png',fullPage:true});
+ // The original shelf allowed omissions. Keep the saved copy intact.
+ const legacy=JSON.stringify(['soar','swim'].map(id=>({name:id,mode:'library',missions:[{id}]})));
+ const older=await browser.newPage({offline:true});watch(older);
+ await older.goto(pathToFileURL(join(dir,'Pocket-Studio.html')).href);
+ await older.evaluate(raw=>localStorage.setItem('pocket.studio.v5.shelf',raw),legacy);
+ await older.reload();await older.click('#saves');await older.click('#composePack');
+ for(const [i,id] of ['soar','swim'].entries()){
+  const row=older.locator('#packQueue li').nth(i);
+  const title=compile({mode:'library',name:id,missions:[{id}]}).games[0].title;
+  assert((await row.innerText()).includes(title));
+  assert.equal(await row.locator('[data-step="-1"]').getAttribute('aria-label'),'Monter · '+title);
+ }
+ const [oldPlan]=await Promise.all([older.waitForEvent('download'),older.click('#packRecipe')]);
+ const buffer=read(await oldPlan.path());
+ assert(JSON.parse(buffer).missions.every(m=>m.title&&m.seed&&m.color&&m.difficulty));
+ await older.click('#close');await older.click('#saves');
+ await older.setInputFiles('#upload',{name:'old.json',mimeType:'application/json',buffer});
+ await older.locator('#packQueue input:checked').first().waitFor();
+ assert.equal(await older.evaluate(()=>localStorage.getItem('pocket.studio.v5.shelf')),legacy);
+ await older.click('#close');await older.click('#saves');
+ const small={projectId:'pocket-six',lang:'en',name:'Pocket Six',mode:'library',missions:[{id:'race'},{id:'swim'},{id:'soar',rules:{wind:1}}]};
+ await older.setInputFiles('#upload',{name:'six.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(small))});
+ await older.locator('#packQueue input:checked').first().waitFor();
+ const titles=compile(small).games.map(g=>g.title);
+ const cards=older.locator('#packQueue li');
+ for(const [i,title] of titles.entries()){
+  assert((await cards.nth(i).innerText()).includes(title));
+  assert.equal(await cards.nth(i).locator('[data-step="-1"]').getAttribute('aria-label'),'Monter · '+title);
+ }
+ await cards.nth(1).locator('[data-step="-1"]').click();
+ const [compact]=await Promise.all([older.waitForEvent('download'),older.click('#packRecipe')]);
+ const [one,two,three]=small.missions;
+ assert.deepEqual(JSON.parse(read(await compact.path())),{...small,missions:[two,one,three]});
+ await older.close();
+ // Keep the new default separate from old cartridge recipes.
+ {
+  const page=await browser.newPage({offline:true,acceptDownloads:true});
+  watch(page);
+  const story=()=>Promise.all(['story','ending','alternate'].map(f=>page.inputValue('#'+f)));
+  async function recipe(){
+   const [file]=await Promise.all([page.waitForEvent('download'),page.click('#recipe')]);
+   return JSON.parse(await read(await file.path(),'utf8'));
+  }
+  async function open(project){
+   await page.click('#saves');
+   await page.setInputFiles('#upload',{name:'swim.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
+   await page.waitForSelector('#library',{state:'hidden'});
+  }
+  await page.goto(pathToFileURL(join(dir,'Pocket-Studio.html')).href+'?lang=fr#swim');
+  await page.waitForSelector('#rescue');
+  assert.equal(await page.inputValue('#rescue'),'expedition');
+  assert.match(await page.textContent('#guide'),/lampe/);
+  const fr=await story(),fresh=await recipe();
+  assert.deepEqual(fresh.missions[0].rules,{current:2,rescue:'expedition'});
+  for(const text of fr)assert.doesNotMatch(text,/\{(hero|companion)\}/);
+  await page.selectOption('#language','en');
+  assert.equal(await page.textContent('#rescue option[value=free]'),'Free dive');
+  assert.match(await page.textContent('#guide'),/lamp/);
+  assert.deepEqual(await story(),fr);
+  await page.selectOption('#gameLang','en');
+  const en=await story();
+  en.forEach((text,i)=>assert.notEqual(text,fr[i]));
+  await page.click('#storyBox summary');
+  await page.fill('#ending','A quiet return.');
+  await page.selectOption('#rescue','free');
+  const free=await story();
+  assert.equal(free[1],'A quiet return.');
+  assert.notEqual(free[0],en[0]);
+  assert.notEqual(free[2],en[2]);
+  await page.selectOption('#gameLang','fr');
+  await page.selectOption('#rescue','expedition');
+  assert.deepEqual(await story(),[fr[0],'A quiet return.',fr[2]]);
+  const old=structuredClone(fresh);
+  delete old.missions[0].rules;
+  await open(old);
+  assert.equal(await page.inputValue('#rescue'),'free');
+  await page.click('[data-id="soar"]');
+  assert.equal(await page.isVisible('#rescue'),false);
+  await page.click('[data-id="swim"]');
+  assert.doesNotMatch(await page.textContent('#guide'),/lamp/);
+  assert.deepEqual(await recipe(),old);
+  await page.click('#save');
+  fresh.missions[0].rules={rescue:'expedition'};
+  await open(fresh);
+  assert.deepEqual(await recipe(),fresh);
+  await page.reload();
+  await page.click('#saves');
+  await page.click('#shelf button');
+  assert.equal(await page.inputValue('#rescue'),'free');
+  assert.deepEqual(await recipe(),old);
+  await page.close();
+ }
+
  await page.fill('#title','La baie de Lune');await page.fill('#seed','533');await page.selectOption('#value','3');
  await page.click('#apply');await ready('La baie de Lune');
  await page.click('#save');const recipe=JSON.parse(read(await down('recipe'))),key=saveKey(compile(recipe));
@@ -60,6 +153,35 @@ try{
  await page.reload();await ready('Le courrier des alizés');await page.click('#saves');
  assert.equal(await page.locator('#shelf button').count(),3);
  const pack=await down('pack');
+ // Order, choose, then reopen without modifying the shelf or current draft.
+ await page.click('#saves');
+ assert.equal(await page.locator('#composePack:visible').count(),1,'Missing collection editor');
+ await page.click('#composePack');
+ await page.fill('#packName','Duo des îles');
+ const rows=page.locator('#packQueue li');
+ assert.equal(await rows.count(),3);
+ await rows.last().locator('[data-step="-1"]').press('Enter');
+ await rows.nth(1).locator('input').press('Space');
+ assert.equal(await page.locator('#packQueue :checked').count(),2);
+ await rows.nth(1).locator('input').uncheck();
+ assert(await page.isDisabled('#pack'));
+ await rows.nth(1).locator('input').check();
+ await rows.nth(1).locator('[data-step="-1"]').click();
+ const plan=JSON.parse(read(await down('packRecipe')));
+ assert.equal(plan.name,'Duo des îles');
+ assert.deepEqual(plan.missions.map(m=>m.id),['bloom','forge']);
+ assert.equal(plan.missions[1].hero,'Alta');
+ const custom=read(await down('pack'),'utf8');
+ assert(custom.includes('data-key="'+saveKey(compile(plan))+'"'));
+ await page.setViewportSize({width:320,height:680});
+ await page.click('#saves');
+ await page.setInputFiles('#upload',{name:'pack.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
+ await page.locator('#packQueue input:checked').first().waitFor();
+ assert.deepEqual(JSON.parse(read(await down('packRecipe'))),plan);
+ assert(await page.locator('#library').evaluate(d=>d.scrollWidth<=d.clientWidth));
+ await page.screenshot({path:'atelier-collection-320.png'});
+ await page.click('#close');
+ await page.setViewportSize({width:1366,height:900});
  await page.click('#saves');await page.locator('#shelf button').last().click();await ready('La baie de Lune');
  await page.fill('#title','</script>');await page.click('#apply');await page.waitForSelector('#note.error');
  for(const [path,n] of [[solo,1],[pack,3]]){

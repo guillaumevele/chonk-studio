@@ -1,0 +1,21 @@
+{
+  "projectId": "pocket-lou-sky-run",
+  "lang": "en",
+  "name": "Lou’s Sky Run",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": {"wind": 1},
+      "id": "soar",
+      "title": "Lou’s Sky Run",
+      "hero": "Lou",
+      "companion": "Grandpa",
+      "color": "#dc4633",
+      "story": "Lou, Grandpa wrote a waltz for your first flight. Fly his music across the islands. Who plays the last note, the pianist or the ferry band?",
+      "ending": "One last note floats across the harbour. Grandpa whistles it back. Ever since your first flight, Lou, that’s the sound your engine makes.",
+      "alternate": "On the ferry, the first violin hands you the bow. You play the final note. For once, nobody minds missing the tide.",
+      "seed": 263,
+      "difficulty": 1
+    }
+  ]
+}

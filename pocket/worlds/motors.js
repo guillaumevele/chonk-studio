@@ -73,7 +73,10 @@ export function motor(T,color,kart,hero){
     const a=pi*i/3;
     b(chrome,span,.11*Math.cos(a),.11*Math.sin(a),.012,.154,.043,a);
   }
+  // Polished lip and locked centre. One batched mesh shared by all four wheels.
+  part(loop,steel,span+.006,0,0,radius*1.44,radius*1.44,.37,0,q);
   d(amber,span+.007,0,0,.13,.015,.13,0,0,q);
+  d(ink,span+.018,0,0,.064,.018,.064,0,0,q);
   const wheel=finish(),wheels=[];
   for(const k of sides)for(const j of sides){
     const pivot=new T.Group(),rim=wheel.clone();
@@ -85,6 +88,14 @@ export function motor(T,color,kart,hero){
     shell(paint,[[-1.48,.37,.22,.41],[-1.15,.42,.23,.49],[-.55,.29,.26,.81],[-.43,.28,.24,.77]]);
     b(ink,0,.18,-1.37,1.77,.16,.25);
     b(paint,0,.284,-1.37,1.76,.088,.24);
+    b(low,0,.135,-1.474,1.75,.041,.087);
+    b(ink,0,.305,-1.486,.52,.085,.037);
+    for(const k of sides){
+      b(milk,k*.46,.282,-1.497,.258,.022,.018);
+      b(paint,k*.867,.263,-1.354,.061,.2,.29,-.09);
+      b(steel,k*.85,.235,-1.519,.025,.039,.018);
+      b(milk,k*.216,.552,-1.036,.044,.015,.762,-.505);
+    }
     roundel(0,.649,-.875,.405,pi,-1.081);
     b(ink,0,.61,.489,.72,.69,.19,-.2);
     b(ink,0,.36,.15,.78,.2,.79);
@@ -98,6 +109,10 @@ export function motor(T,color,kart,hero){
       b(paint,k*.702,.366,0,.46,.39,1.06);
       b(milk,k*.704,.517,0,.467,.05,1.08);
       b(low,k*.697,.31,.53,.411,.21,.04);
+      for(let j=0;j<3;j++)b(ink,k*.936,.331,.25+j*.084,.02,.146,.039,-.24);
+      b(low,k*.709,.179,0,.47,.055,1.07);
+      b(steel,k*.401,.293,-.92,.17,.04,.025);
+      b(chrome,k*.37,.299,-.93,.07,.07,.02);
       roundel(k*.937,.36,0,.29,k*q);
       b(steel,k*.517,.31,-.92,.47,.088,.098);
       b(amber,k*.684,.31,-1.431,.22,.077,.11);

@@ -2,7 +2,7 @@
 // les mêmes attributs de couleur, sans modifier la géométrie animée du personnage.
 export function outfit(T,hero,c){
   if(c.id!=='village'&&c.id!=='escale')return;
-  const garden=c.id==='village',basile=c.hero==='Basile',cat=c.kind==='cat';
+  const garden=c.id==='village',basile=c.hero==='Basile',cat=c.kind==='cat',bird=c.kind==='bird';
   const train=c.kind==='fox'&&!garden,flight=c.kind==='pilot',work=c.kind==='mechanic';
   const pi=Math.PI,ivory=0xffefc4,ink=0x232340,brass=0xf9ae35,leather=0x833e28;
   const jade=0x126b53,sea=0x166480,berry=0xc52c47,violet=0x6a3b91,leaf=0x80b930;
@@ -79,6 +79,7 @@ export function outfit(T,hero,c){
     put('oval',berry,0,.665,.389,.072,.072,.023);
   }
   const bib=sew(0);
+  if(bird)bib.position.z=.087;
 
   // Coordonnées locales de la tête, avant l’agrandissement appliqué par actor.js.
   if(garden){
@@ -94,6 +95,10 @@ export function outfit(T,hero,c){
     flower(-.296,1.974,.29,.357);
     for(const sign of [-1,1])put('oval',jade,sign*.096,1.93,-.422,.242,.145,.108,0,0,sign*.35);
     put('oval',brass,0,1.929,-.467,.11,.117,.089);
+    for(const sign of [-1,1]){
+      put('box',jade,sign*.094,1.895,-.486,.084,.026,.188,-.13,-sign*.82);
+      put('box',leaf,sign*.139,1.888,-.528,.088,.029,.03,-.13,-sign*.82);
+    }
   }else if(work){
     // Lampe sur arceau et rosette dentée de cuivre.
     put('band',fabric,0,1.787,-.04,.92,.123,.865);
@@ -127,6 +132,15 @@ export function outfit(T,hero,c){
     put('dome',cap,0,y,-.041,train?.663:1.006,.348,.922,0,0,train?0:-.068);
     put('band',fabric,0,y-.103,-.012,train?.653:.96,.132,.896);
     put('band',trim,0,y-.148,-.012,train?.663:.964,.024,.91);
+    if(c.kind==='keeper'||train){
+      put('oval',ink,0,y-.174,.34,.756,.068,.408,.075);
+      put('oval',brass,0,y-.189,.353,.726,.041,.395,.075);
+      for(const sign of [-1,1]){
+        put('box',trim,sign*.102,y-.093,-.454,.209,.029,.039,0,sign*.24,-sign*.24);
+        put('oval',brass,sign*.39,y-.109,.227,.072,.077,.071);
+      }
+      put('oval',brass,0,y-.116,-.472,.083,.086,.055);
+    }
     if(basile)clock(-.12,y+.029,.426,.321);
     else if(train){
       for(const sign of [-1,1])for(let i=0;i<3;i++)
@@ -141,25 +155,16 @@ export function outfit(T,hero,c){
     }
   }
   const hat=sew(1.116);
-  const base=hero.children[0];
-  let geometry,scale;
-  function update(t,moving){
-    // Le premier anneau du vêtement reste horizontal. Sa largeur donne le
-    // facteur de normalisation même quand animate remplace le costume de base.
-    if(base.geometry!==geometry){
-      geometry=base.geometry;
-      const p=geometry.attributes.position;
-      let radius=0;
-      for(let i=0;i<960;i++)radius=Math.max(radius,Math.abs(p.getX(i)));
-      scale=c.kind==='bird'?.905:radius/(.736*.495);
-      bib.scale.setScalar(scale);hat.scale.setScalar(scale*1.135);
-    }
-    const {mood,speed}=hero.userData,k=moving?1:Math.min(1,speed||0);
-    const breath=Math.sin(t*2.7),glad=mood==='glad',listen=mood==='listen';
-    bib.position.y=.048*k*Math.abs(Math.sin(t*9.6))+.009*breath;
-    hat.position.y=(garden?1.005:1.116)*scale+bib.position.y+(glad?.035*Math.abs(Math.sin(t*5)):0);
-    hat.rotation.set(.048*Math.sin(t*2)+(listen?-.08+.053*Math.sin(t*5.7):glad?-.12:0),
-      .116*Math.sin(t*1.52)*(1-k*.7),.038*breath+(listen?-.145:glad?.08:0));
+  // Pose exacte du cou, conservée quand le personnage change de stade.
+  const anchors=hero.children[0].userData;
+  anchors.headPose=new T.Matrix4();
+  const crown=garden?1.005:cat?1.049:train?1.04:bird?1.02:c.kind==='keeper'?1.027:1.116;
+  function update(){
+    const {unitScale:scale,headPose,rise}=anchors;
+    bib.scale.setScalar(scale);hat.scale.setScalar(scale*1.135);
+    bib.position.y=rise||0;
+    hat.position.set(0,crown*scale,0).applyMatrix4(headPose);
+    hat.quaternion.setFromRotationMatrix(headPose);
   }
   update(0,false);
   return update;

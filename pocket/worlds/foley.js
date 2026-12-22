@@ -95,6 +95,31 @@ export function foley(ac,output){
       v.pan?.pan.setTargetAtTime(clamp(s.x/22),now,.07);
     });
   }
+  // Le tir qui fait changer d’arme garde le timbre de l’arme de départ.
+  function discharge(gun){
+    if(gun===1){
+      // Culasse courte. Même à quinze coups par seconde, pas de longue traîne.
+      play('grain',4050,740,.057,.19,0,0,.002);
+      play('triangle',294,107,.061,.17,0,0,.002);
+      play('sine',1350,815,.032,.066,.12,.021,.002);
+    }else if(gun===2){
+      // Deux chambres, puis la glissière du garde-main.
+      play('grain',1820,170,.216,.22,-.17,0,.002);
+      play('grain',2490,300,.145,.16,.17,.012,.003);
+      play('sine',137,46,.231,.196,0,0,.003);
+      play('triangle',530,207,.086,.061,.09,.122,.003);
+    }else if(gun===3){
+      // Claquement net, résonance étroite et retour bref depuis le quai.
+      play('grain',5140,820,.13,.245,0,0,.002);
+      play('sine',224,69,.158,.205,0,0,.003);
+      play('triangle',1850,1010,.242,.067,0,.006,.003);
+      play('grain',2080,480,.15,.076,-.26,.105,.006);
+    }else{
+      play('grain',3200,290,.137,.24,0,0,.002);
+      play('sine',178,51,.149,.22,0,0,.003);
+      play('triangle',922,501,.055,.05,.22,.041);
+    }
+  }
   function step(id,s,prev){
     const p=clamp((s.x||0)/16);
     if(id==='race'&&s.mode==='race'){
@@ -107,6 +132,16 @@ export function foley(ac,output){
       if(s.clash&&!last.clash)thud(p);
       if(s.boost>0&&!last.boost)play('grain',260,3240,.42,.18,p,0,.09);
       last.clash=s.clash;last.boost=s.boost;
+    }
+    if(id==='watch'){
+      if(s.fire===6){
+        discharge(s.firedWeapon??s.weapon);
+        if(s.hit===12)play('sine',1240,635,.084,.085,0,.024);
+      }
+      if(s.wave===26){
+        play('grain',164,2900,.37,.19,0,0,.021);
+        play('sine',72,342,.4,.21,0,0,.025);
+      }
     }
     if(id==='pulse'){
       if(s.delay>(last.delay??0)&&s.shots.length){

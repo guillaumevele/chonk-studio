@@ -41,6 +41,6 @@ try{
  const roman=await call('world_create',{project:JSON.parse(read('roman-long.json'))});
  const story=await call('world_export',{draft:roman.draft,console:true});
  assert.equal(story.report.runs.length,64);
- deposit(story,'La-ville-qui-oubliait-la-mer-VII');
+ deposit(story,'La-ville-qui-oubliait-la-mer-VIII');
  console.log('OK cinq jeux, dix routes, huit chapitres étendus, roman et soixante-quatre parcours.');
 }finally{await client.close()}

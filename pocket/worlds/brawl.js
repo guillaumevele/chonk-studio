@@ -1,4 +1,12 @@
-export {view} from './brawl-view.js';
+import {view as arena} from './brawl-view.js';
+// One footprint for the ground signal, advice and hit detection. The attacker
+// is already facing the committed direction when the wind-up begins.
+const lane={back:-.4,front:2.5,half:1.18,opening:20};
+export function inLane(s,p){
+  const x=(s.x-p.x)*p.face;
+  return x>=lane.back&&x<lane.front&&Math.abs(s.z-p.z)<lane.half;
+}
+export function view(options){return arena({...options,lane})}
 
 export const template={
   title:'Les gants de minuit',gear:['Gants','Parade','Gong'],place:'Le marché des lucioles',hero:'Tao',kind:'fox',companion:'Basile',
@@ -101,13 +109,13 @@ function enemies(s,c){
     const dx=s.x-p.x,dz=s.z-p.z;
     if(p.wind){
       // Le coup part dans la direction annoncée. Esquiver à temps coince le bras.
-      if(p.big&&p.wind<=20&&s.dash&&dist(s,p)<6){
+      if(p.big&&p.wind<=lane.opening&&s.dash&&dist(s,p)<6){
         p.wind=0;p.arm=18;p.open=83;p.rest=98;
         burst(s,p,'hit');tone(s,330,660);continue;
       }
       if(!--p.wind){
         p.rest=58;p.arm=14;
-        if(!s.hurt&&!s.dash&&dx*p.face>=-.4&&dx*p.face<2.5&&abs(dz)<1.18){
+        if(!s.hurt&&!s.dash&&inLane(s,p)){
           s.life=max(0,s.life-(p.big?2:1));s.hurt=c.trait==='steady'?70:51;
           s.x=clamp(s.x+p.face*1.35,s.left,s.right);
           burst(s,s,'ouch');tone(s,117,73);
@@ -171,12 +179,19 @@ export function hud(s,c){
   if(s.mode==='choice')return {stat:'La cloche',hint:'Sonne le gong ou rends la cloche à '+c.companion,a:'Gong',b:'Rendre'};
   const alive=s.foes.filter(p=>p.hp);
   const guard=alive.find(p=>p.big);
+  const incoming=alive.find(p=>p.wind&&inLane(s,p));
+  const canDodge=!s.rest&&!s.held;
+  const opening=guard?.wind&&guard.wind<=lane.opening&&dist(s,guard)<6;
   const hint=s.retry?'Reprends ton souffle…':s.mode==='go'?'Avance vers la droite pour continuer':
-    guard?.wind?(guard.wind<=20?'B maintenant ! Passe sous son gant':'Prépare B quand les rayures virent au blanc'):
+    s.dash&&!guard?.open?'Esquive en cours':
+    opening&&canDodge?'B maintenant ! Passe sous son gant':
+    incoming&&!canDodge?'Sors de la flèche avec haut ou bas':
+    incoming?.big?'Au signal blanc, esquive avec B':
+    incoming?'Esquive le poing avec B':
     guard?.open?'Garde ouverte ! Enchaîne les frappes avec A':
-    guard&&alive.length===1?'Approche du bouclier pour provoquer son coup':
+    guard&&alive.length===1&&!guard.wind?'Approche du bouclier pour provoquer son coup':
     s.charge>=27?'Relâche A pour balayer autour de toi':
-    alive.some(p=>p.wind)?'Zone rayée : direction + B pour esquiver':
+    alive.some(p=>p.wind)?'Hors de portée · Prépare ta riposte':
     s.heal?'Caisse brisée · Vie restaurée':s.charge>7?'Maintiens A pour charger le balayage':
     s.life<5&&s.boxes.some(p=>p.hp)?'Brise une caisse avec A pour te soigner':
     s.tick<310?'Aligne-toi avec haut et bas · Tape A trois fois':

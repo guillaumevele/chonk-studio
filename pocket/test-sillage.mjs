@@ -47,7 +47,7 @@ console.log('Reprise OK',touched,'avant',final.initial,'après',final.stable,'su
 assert.equal(probes.stable,probes.probes);
 const clean=({done,chapters,total,revised,initial,stable,probes})=>({done,chapters,total,revised,initial,stable,probes});
 write(join(report,'production.json'),JSON.stringify({lots:[start,...logs].map(clean),contreEpreuve:clean(probes)},null,2));
-const stem='La-ville-qui-oubliait-la-mer-VII';
+const stem='La-ville-qui-oubliait-la-mer-VIII';
 const outgame=join(out,'Jeux',stem+'.html');
 copy(final.output.page,outgame);
 copy(final.output.console,join(out,'Pocket-Stick',stem+'.html'));

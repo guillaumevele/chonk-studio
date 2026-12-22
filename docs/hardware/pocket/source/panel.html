@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:">
+<title>Pocket 01 · Pocket Studio</title>
+<style>
+@font-face{font-family:DM;src:url(data:font/woff2;base64,FONT14)}
+:root{color:#172834;background:#faf9f5;font-family:DM,system-ui,sans-serif;--line:#162d391f;--sun:#f66429;--ink:#172834}
+*{box-sizing:border-box}body{margin:0 auto;width:min(1440px,94%);padding:0 12px 24px}button,a,input{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}button{border:none;background:none;min-height:44px;font-weight:650}a{text-underline-offset:4px;text-decoration-color:#8f9697}button:focus-visible,a:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #185fb1;outline-offset:3px}
+header,footer,.top,.group,#controls,#choices,.title{display:flex;align-items:center;gap:12px}
+header{height:74px;border-bottom:1px solid var(--line);font-size:14px}header strong{display:flex;align-items:center;font-size:19px;letter-spacing:-.7px;gap:9px;margin-right:auto}
+header svg{width:26px;height:24px}header a{font-weight:620;text-decoration:none;padding:12px}#lang{padding-right:0}
+.top{justify-content:space-between;margin:24px 0 16px}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,4vw,62px);letter-spacing:-.062em;line-height:1;font-weight:680}h1 span{color:#db5017}
+.eyebrow{letter-spacing:.1em;font-size:11px;font-weight:750;text-transform:uppercase}
+.group{gap:1px;padding:4px;border:1px solid var(--line);border-radius:16px;background:#fff;flex-wrap:wrap}
+.group button, #choices button{padding:0 18px;font-size:14px;border-radius:12px}
+button:hover{background:#e8e7e2}button[aria-pressed=true]{color:white;background:var(--ink)}
+#viewport{border-radius:25px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 42% 34%,#f9f8f2,#e3e3da 108%);border:1px solid #162d3910}
+#stage{height:clamp(345px,47vh,640px);position:relative}
+canvas{display:block;width:100%;height:100%;position:relative;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#shade{position:absolute;height:9%;bottom:3%;left:50%;transform:translateX(-50%);background:radial-gradient(ellipse,#1c2033,transparent 71%);filter:blur(8px)}
+#fallback,#lost{padding:28px;position:absolute;inset:10%;text-align:center;background:#fff;z-index:2;border-radius:16px}
+#controls{justify-content:center;gap:32px;position:relative;padding:4px 16px 13px;font-size:13px;font-weight:640}
+label{display:flex;align-items:center;gap:10px}label:has(input:disabled){opacity:.42}
+input{width:clamp(90px,14vw,208px);height:34px;accent-color:var(--ink)}
+#reset{width:44px;padding:9px;border-radius:50%;background:#fff;display:grid;place-items:center}
+#choices{gap:4px;padding-block:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#choices button{font-weight:600;flex:auto;padding:0 10px}
+#choices button:before{content:attr(data-index);font:500 11px DM;margin-right:8px;opacity:.73;font-variant-numeric:tabular-nums}
+#info{display:grid;grid-template-columns:1fr 1.65fr auto;align-items:center;gap:22px;padding:22px 4px;line-height:1.45}
+.title{align-items:baseline}h2{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.046em;font-weight:660;line-height:1.13}
+#count{font-size:13px;color:#a13913;font-weight:700}#dims{font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.016em}
+#desc{color:#485662;text-wrap:pretty;max-width:70ch;font-size:15px}
+footer{padding-top:18px;border-top:1px solid var(--line);font-size:13px;flex-wrap:wrap;gap:18px}
+footer span{margin-right:auto;display:flex;align-items:center;gap:8px;font-weight:600}
+footer span:before{content:'';border-radius:50%;width:7px;height:7px;background:var(--sun)}
+[hidden]{display:none!important}
+@media(max-width:930px){
+ #info{grid-template-columns:1fr auto;gap:12px}#desc{grid-row:2;grid-column:1/-1}
+ #choices{display:grid;grid-template-columns:repeat(4,1fr)}#choices button{padding:2px 6px}
+ .group button{padding:0 12px}
+}
+@media(max-width:690px){
+ body{padding:0 0 18px}header{height:56px;gap:0}header strong{font-size:16px;gap:5px}
+ .top{margin:15px 0 12px;align-items:flex-start;flex-direction:column}
+ .group{width:100%;padding:2px;border-radius:13px}.group button{font-size:13px;padding:0 6px;flex:1}
+ #stage{height:clamp(210px,36svh,360px)}#viewport{border-radius:16px}
+ #controls{gap:6px;justify-content:space-around;font-size:12px;padding:0 6px 6px}
+ input{width:clamp(55px,17vw,110px)}label{gap:3px}#reset{width:36px;min-height:36px;padding:5px}
+ #choices{padding:9px 0;gap:2px}#choices button:before{display:none}#choices button{font-size:clamp(11px,3.2vw,14px);padding:1px 2px}
+ #info{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:15px 4px}
+ #dims{font-size:13px}#desc{font-size:14px;order:3}h2{font-size:20px}.title{gap:6px}
+ footer{gap:12px}footer span{width:100%}footer a{padding:6px 0}
+}
+</style></head>
+<body>
+<header><strong><svg viewBox="0 0 32 26" aria-hidden="true"><rect fill="#f66429" y="1" width="32" height="24" rx="7"/><path fill="#faf9f5" d="M7 9h6v8H7zm12 0h6v8h-6z"/></svg>Pocket Studio</strong><a id="return" href="index.html" data-en="Finishes">Coloris</a><a id="lang" href="?lang=en" data-en="FR">EN</a></header>
+<main>
+<div class="top"><h1>Pocket <span>01</span></h1>
+<div class="group"><button data-mode="front" data-en="Front">Face</button><button data-mode="back" data-en="Back">Dos</button><button data-mode="inside" data-en="Inside">Intérieur</button><button data-mode="open" data-en="Exploded">Éclaté</button></div></div>
+<div id="viewport"><div id="stage">
+<div id="shade"></div>
+<canvas id="canvas" tabindex="0" aria-label="Pocket 01 · 3D" aria-describedby="hint"></canvas>
+<p id="fallback" hidden data-en="This viewer needs WebGL 2. Open Finishes for three static views or read the assembly guide.">La vue 3D nécessite WebGL 2. Ouvre Coloris pour les trois vues fixes ou consulte le guide de montage.</p>
+<p id="lost" hidden data-en="Restoring the 3D view…">Restauration de la vue 3D…</p>
+</div>
+<div id="controls">
+<label><span data-en="Spacing">Écart</span><input id="space" type="range" min="0" max="100" value="100"></label>
+<label>Zoom<input id="zoom" type="range" min="75" max="220" value="100"></label>
+<button id="reset" aria-label="Reset / Recentrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h7"/></svg></button>
+</div></div>
+<div id="choices"></div>
+<section id="info" aria-live="polite">
+<div class="title"><span id="count"></span><h2 id="heading"></h2></div><p id="desc"></p><span id="dims"></span>
+</section>
+</main>
+<footer><span data-en="Digital prototype · Physical build pending">Prototype numérique · Montage physique à vérifier</span>
+<a href="assembly.txt" data-en="Assembly guide">Montage</a>
+<a href="CONTROLE.md" data-en="Fit checks (FR)">Vérifications</a>
+<a href="pocket.zip" download data-en="Print files">Fichiers 3D</a></footer>
+<p id="hint" style="font-size:12px;color:#58626a;margin:15px 0" data-en="Drag or use the arrow keys to rotate. Select a part to inspect it. Only the base colours are shown.">Glisse ou utilise les flèches pour tourner. Sélectionne une pièce pour l’isoler. Seules les couleurs de base sont affichées.</p>
+<script>MAIN14</script></body></html>

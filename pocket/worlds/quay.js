@@ -37,6 +37,9 @@ export function view(ctx){
   const mitten=mesh(new T.SphereGeometry(.158,16,12),0xef2235);
   const thumb=mesh(new T.SphereGeometry(.072,12,10),0xd22d3d);
   const wrap=document.createElement('div');
+  // The player sets the cartridge language before it opens any world.
+  const english=document.documentElement.lang==='en';
+  const say=(fr,en)=>english?en:fr;
   wrap.id='crossingPanel';wrap.hidden=true;
   wrap.innerHTML=`<style>
     #crossingPanel{position:absolute;inset:0;pointer-events:none;color:#fff4d9;font-size:26px;line-height:1.15;font-weight:720}
@@ -70,15 +73,15 @@ export function view(ctx){
     #crossingPanel .winch em{display:block;width:100%;height:5px;margin-top:10px;background:#ffffff20}
     #crossingPanel .winch em i{display:block;background:var(--gold);height:100%}
   </style>
-  <section class="winch"><strong>Le treuil de secours</strong><span></span><div class="tension"><i></i></div><em><i></i></em>
-  <div class="ways"><button data-hold="a"><b>A</b>Tirer</button><button data-hold="b"><b>B</b>Freiner</button></div></section>
+  <section class="winch"><strong>${say('Le treuil de secours','Rescue winch')}</strong><span></span><div class="tension"><i></i></div><em><i></i></em>
+  <div class="ways"><button data-hold="a"><b>A</b>${say('Tirer','Pull')}</button><button data-hold="b"><b>B</b>${say('Freiner','Brake')}</button></div></section>
   <div class="guide"><b></b><span></span></div>
-  <section class="choice"><strong></strong><div>Sa nageoire est prise dans le filet. Si on le libère, est-ce qu’on arrivera à temps pour ta sœur ?</div>
-  <div class="ways"><button><b>A</b>Libérer le petit</button><button><b>B</b>Foncer vers le bac</button></div></section>
-  <section class="beat"><button aria-label="Répondre au signal"><b></b><i></i><i></i></button><div class="tune"><strong></strong><span></span><div class="score"></div></div></section>`;
+  <section class="choice"><strong></strong><div>${say('Sa nageoire est prise dans le filet. Si on le libère, est-ce qu’on arrivera à temps pour ta sœur ?','Its fin is caught in the net. If we free the calf, will we reach your sister in time?')}</div>
+  <div class="ways"><button><b>A</b>${say('Libérer le petit','Free the calf')}</button><button><b>B</b>${say('Foncer vers le bac','Race to the ferry')}</button></div></section>
+  <section class="beat"><button aria-label="${say('Répondre au signal','Answer the call')}"><b></b><i></i><i></i></button><div class="tune"><strong></strong><span></span><div class="score"></div></div></section>`;
   document.getElementById('screen').append(wrap);
   const at=sel=>wrap.querySelector(sel),chooser=at('.choice'),band=at('.beat'),guide=at('.guide');
-  at('.choice strong').textContent=c.companion+'  /  Plongeuse';
+  at('.choice strong').textContent=c.companion+'  /  '+say('Plongeuse','Diver');
   const btn=at('.beat button');
   let action='',last='',camX=4;
   const held=new Set();
@@ -105,7 +108,10 @@ export function view(ctx){
     chooser.hidden=s.mode!=='choice';band.hidden=hauling(s)||!['song','final'].includes(s.mode);
     at('.winch').hidden=!hauling(s);
     if(hauling(s)){
-      at('.winch span').textContent=s.stall?'Le câble a glissé !':s.load>73?'Freine avec B !':s.load<37?'Maintiens A pour tendre le câble':'Garde l’aiguille dans le vert';
+      at('.winch span').textContent=s.stall?say('Le câble a glissé !','The cable slipped!'):
+        s.load>73?say('Freine avec B !','Press B to brake!'):
+        s.load<37?say('Maintiens A pour tendre le câble','Hold A to tighten the cable'):
+        say('Garde l’aiguille dans le vert','Keep the needle in the green');
       at('.tension i').style.left=s.load+'%';at('.winch em i').style.width=s.haul+'%';
     }else{held.clear();ticks=0}
     const l=s.platforms[s.safe],d=l.right-s.x,grap=spans.includes(s.safe);
@@ -114,13 +120,14 @@ export function view(ctx){
       guide.style.left=Math.min(815,480+40*(l.right-camX)+75)+'px';
       guide.style.top=(300+40*(3.3-l.y)-106)+'px';
       at('.guide b').textContent=grap?'B':'A';guide.classList.toggle('low',grap);
-      at('.guide span').textContent=grap?'Maintenir':'Sauter';
+      at('.guide span').textContent=grap?say('Maintenir','Hold'):say('Sauter','Jump');
     }
     if(!band.hidden){
       const {key,list,target,delta,inside}=cue(s,c);
       const song=s.mode==='song';
-      at('.beat strong').textContent=song?'Le chant du petit':'L’appel de la mère';
-      at('.tune span').textContent=s.wait?'Écoute…':inside?'Maintenant !':song?'Réponds au petit':'Guide le bac';
+      at('.beat strong').textContent=song?say('Le chant du petit','The calf’s song'):say('L’appel de la mère','The mother’s call');
+      at('.tune span').textContent=s.wait?say('Écoute…','Listen…'):inside?say('Maintenant !','Now!'):
+        song?say('Réponds au petit','Answer the calf'):say('Guide le bac','Guide the ferry');
       btn.classList.toggle('hit',inside);btn.classList.toggle('low',key==='B');
       btn.firstChild.textContent=key;btn.setAttribute('aria-label','Note '+key);
       btn.lastChild.style.transform='scale('+(1+.53*delta/target)+')';

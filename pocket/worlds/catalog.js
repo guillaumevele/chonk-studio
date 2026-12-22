@@ -1,5 +1,7 @@
 import {z} from 'zod';
 import {identityOf} from './identity.js';
+import {defaultsFor,tracksEN} from './stories-en.js';
+import {template as watch} from './watch.js';
 import {adventure,chapter,quick,normalize} from './author.js';
 
 export const outfits = {
@@ -71,11 +73,13 @@ import {template as bloom} from './bloom.js';
 import {template as forge} from './forge.js';
 import {escale,variants} from './stops.js';
 import {template as village} from './village.js';
-import {template as swim} from './swim.js';
+import {template as swim,rescueStory} from './swim.js';
 import {template as pulse} from './pulse.js';
 import {template as brawl} from './brawl.js';
 import {template as race} from './race.js';
-export const adventures={soar,bloom,forge,escale,village,swim,pulse,brawl,race};
+import {circuitNames} from './circuits.js';
+export const raceTitle=(circuit=1)=>circuit===1?race.title:circuitNames[circuit-1];
+export const adventures={soar,bloom,forge,escale,village,swim,pulse,brawl,race,watch};
 export const engineIds=[...ids,'rpg','crossing',...Object.keys(adventures)];
 const line=n=>z.string().trim().min(1).max(n).regex(/^[^<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+$/u);
 const hex=z.string().regex(/^#[0-9a-f]{6}$/i);
@@ -85,7 +89,7 @@ const persona={
   trait:z.enum(['agile','steady','swift']).optional()
 };
 export const switches={
-  race:['turbo'],swim:['current'],village:['climate'],brawl:['supplies'],pulse:['volley'],
+  race:['turbo','circuit','snow'],swim:['current','rescue'],village:['climate'],brawl:['supplies'],pulse:['volley'],watch:['horde','arsenal','station','survival'],
   soar:['wind'],bloom:['garden'],forge:['armor','style'],crossing:['signal'],fog:['coil','frequency','grip'],fold:['arches'],reef:['firstShot','shelter'],
   beat:['tempo','tracks','instruments'],moon:['healing'],echo:['songs'],tide:['water']
 };
@@ -93,13 +97,20 @@ const side=z.enum(['high','low']);
 const level=z.number().int().min(1).max(3);
 const settings=z.object({
   turbo:level.optional().describe('race · durée du turbo des caisses, courte, classique ou longue'),
+  snow:z.literal('tracks').optional().describe('race · traces sur neige, avec circuit 2 uniquement'),
+  circuit:level.optional().describe('race · 1 Corniche des agrumes (par défaut), 2 Col des sapins, 3 Baie des néons'),
+  rescue:z.literal('expedition').optional().describe('swim · expédition avec amarrage, appel de la raie et escorte. Omettre pour la plongée classique.'),
   current:level.optional().describe('swim · courant faible, changeant ou puissant'),
   climate:level.optional().describe('village · soleil, alternance ou pluie avec double récolte'),
   supplies:level.optional().describe('brawl · vie rendue par une caisse'),
+  horde:level.optional().describe('watch · 1 slow, 2 mixed, 3 fast zombies'),
+  arsenal:z.enum(['classic','ladder','rapid','scatter','precision']).optional().describe('watch · carbine, switch weapon on each elimination, automatic, spread or precision'),
+  station:z.enum(['platform','hall']).optional().describe('watch · platform alone or platform with a ticket hall'),
+  survival:z.boolean().optional().describe('watch · one life, no second chance'),
   volley:level.optional().describe('pulse · salves verticales, alternées ou en éventail'),
   wind:level.optional().describe('soar · force du vent'),
   garden:level.optional().describe('bloom · taille des bassins'),
-  style:z.enum(['choice','pulse','guard']).optional().describe('forge · choix en partie, onde ou garde'),
+  style:z.enum(['choice','pulse','guard','dodge']).optional().describe('forge · choix en partie, onde, garde ou esquive obligatoire'),
   armor:level.optional().describe('forge · résistance'),
   signal:z.string().regex(/^[AB]{3,6}$/).optional().describe('crossing · notes de la baleine à renvoyer en rythme, de 3 à 6 touches A ou B.'),
   grip:z.number().int().min(0).max(8).optional().describe('fog · tolérance aux relâchements accidentels de A ou B, en trames'),
@@ -133,9 +144,12 @@ const mission=z.object({
   }).strict()).max(2).optional().describe('Campagne. Omettre pour continuer dans l’ordre. Tableau vide pour une fin.')
 }).strict();
 export const schema=z.object({
+  lang:z.enum(['fr','en']).optional().describe('Langue des commandes et récits intégrés. Les textes fournis par l’auteur restent intacts.'),
   projectId:z.string().regex(/^[a-zA-Z0-9_-]{1,60}$/).optional().describe('Identité persistante de la sauvegarde. Conserver en cas de révision.'),
   prior:z.object({key:z.string().regex(/^[a-f0-9]{32}$/),mode:z.enum(['library','campaign']),
-    slots:z.array(z.object({at:z.number().int().min(0).max(23),id:z.enum(engineIds),stamp:z.string().regex(/^[a-f0-9]{32}$/)}).strict()).min(1).max(23)}).strict().optional(),
+    pulseUpgradeKeys:z.array(z.object({key:z.string().regex(/^[a-f0-9]{32}$/),resetStops:z.boolean()}).strict()).max(2).optional(),
+    raceUpgradeKeys:z.array(z.object({key:z.string().regex(/^[a-f0-9]{32}$/),resetStops:z.boolean()}).strict()).max(6).optional(),
+    slots:z.array(z.object({at:z.number().int().min(0).max(23),id:z.enum(engineIds),circuit:z.number().int().min(1).max(3).optional(),stamp:z.string().regex(/^[a-f0-9]{32}$/)}).strict()).min(1).max(23)}).strict().optional(),
   name:line(32),mode:z.enum(['library','campaign']),...persona,
   missions:z.array(mission).min(1).max(24)
 }).strict();
@@ -157,15 +171,16 @@ export function canonical(project){
 // Both the shelf and the MCP compare playable courses, independent of title or paint.
 export function courseKey(game){
   const {id,seed,rules={}}=game;
-  const settings=switches[id]?.map(k=>rules[k]??(
-    k==='wind'?1+seed%3:k==='style'?'choice':k==='signal'?(seed%2?'BAAB':'ABBA'):
-    ['turbo','current','climate','supplies','volley','armor','garden'].includes(k)?2:null
+  const settings=switches[id]?.filter(k=>k!=='snow'||rules.snow!==undefined).map(k=>rules[k]??(
+    k==='arsenal'?'classic':k==='station'?'platform':k==='survival'?false:k==='circuit'?1:k==='wind'?1+seed%3:k==='style'?'choice':k==='signal'?(seed%2?'BAAB':'ABBA'):
+    ['turbo','current','climate','supplies','volley','horde','armor','garden'].includes(k)?2:null
   ));
   return identityOf({games:[{...game,rules:settings,carry:undefined,routes:[]}]});
 }
 export function compile(project){
   if(project.mode==='rpg')project=normalize(quick.parse(project));
-  const {projectId,name,mode,missions,prior,...defaults}=canonical(project);
+  const {projectId,name,mode,missions,prior,lang,...defaults}=canonical(project);
+  const en=lang==='en';
   const seen=new Set([1]),exact=new Set();
   const games=missions.map((m,i)=>{
     if(m.carry&&m.id!=='escale')throw Error('Seules les escales peuvent transmettre un trait.');
@@ -175,17 +190,24 @@ export function compile(project){
     if(m.id!=='rpg'&&m.episode)throw Error('Le champ episode est réservé aux RPG.');
     if(m.id==='rpg'&&['companion','story','ending','chapters'].some(k=>m[k]!==undefined))throw Error('Écrire les dialogues, le récit et les deux fins dans episode.');
     if(Object.keys(m.rules||{}).some(p=>!switches[m.id]?.includes(p)))throw Error('Règle incompatible avec '+m.id);
+    if(m.rules?.snow&&m.rules.circuit!==2)throw Error('rules.snow nécessite le Col des sapins (rules.circuit = 2).');
     if(m.rules?.songs?.[0]&&m.rules.songs[0]===m.rules.songs[1])throw Error('Deux chants distincts attendus.');
-    const base=m.id==='rpg'?chapter({hero:defaults.hero,color:defaults.color,kind:defaults.kind,...m.episode}):m.id==='crossing'?crossing:adventures[m.id]||atlas[m.id], kind=base.saga?base.kind:m.kind||defaults.kind||base.kind;
+    const source=m.id==='rpg'?chapter({hero:defaults.hero,color:defaults.color,kind:defaults.kind,...m.episode}):m.id==='crossing'?crossing:adventures[m.id]||atlas[m.id], standard=defaultsFor(m.id,source,lang);
+    const base=m.rules?.rescue?{...standard,...rescueStory(lang)}:standard;
+    const kind=base.saga?base.kind:m.kind||defaults.kind||base.kind;
     if(mode==='library'&&m.routes)throw Error('Les embranchements demandent le mode campaign.');
-    const routes=m.routes??(mode==='campaign'&&i+1<missions.length?[{to:i+2,label:'Continuer',gift:missions[i+1].trait||defaults.trait||'agile'}]:[]);
+    const routes=m.routes??(mode==='campaign'&&i+1<missions.length?[{to:i+2,label:en?'Continue':'Continuer',gift:missions[i+1].trait||defaults.trait||'agile'}]:[]);
     if(new Set(routes.map(r=>r.to)).size!==routes.length||new Set(routes.map(r=>r.label)).size!==routes.length)throw Error('Deux choix doivent être distincts.');
     if(routes.some(r=>r.when)&&(!adventures[m.id]||routes.length!==2||!routes.every(r=>r.when)||routes[0].when===routes[1].when))throw Error('Indiquer une route main et une route alt sur une aventure à deux fins.');
     for(const r of routes){
       if(r.to<=i+1||r.to>missions.length)throw Error('Destination absente ou retour en arrière.');
       seen.add(r.to);
     }
-    const c={difficulty:2,trait:'agile',...base,...defaults,...m,gear:m.gear||defaults.gear||base.gear||outfits[kind],routes};
+    const c={difficulty:2,trait:'agile',...base,...defaults,...m,...(lang?{lang}:{}),gear:m.gear||defaults.gear||base.gear||outfits[kind],routes};
+    if(c.id==='race'&&c.rules?.circuit>1){
+      c.title=m.title??(en?tracksEN[c.rules.circuit-1]:raceTitle(c.rules.circuit));
+      c.place=m.place??(en?(c.rules.circuit===2?'Summit Grand Prix':'Midnight Grand Prix'):c.rules.circuit===2?'Le Grand Prix des cimes':'Le Grand Prix de minuit');
+    }
     if(c.alternate){
       const person=t=>t.replace(/\{(hero|companion)\}/g,(_,key)=>c[key]);
       // Only resolve proper names in the stock stories. Custom text is literal except for tokens.
@@ -204,5 +226,5 @@ export function compile(project){
   });
   if(mode==='campaign'&&seen.size!==games.length)throw Error('Une mission de la campagne est inaccessible.');
   if(prior&&prior.slots.some(({at},i)=>!games[at]||(i&&at<=prior.slots[i-1].at)))throw Error('Transfert de chapitres incohérent.');
-  return {projectId,name,mode,games,...(prior?{prior}:{})};
+  return {projectId,name,mode,games,...(lang?{lang}:{}),...(prior?{prior}:{})};
 }

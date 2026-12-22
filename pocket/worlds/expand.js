@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {readFileSync as read} from 'node:fs';
 import {canonical,compile,schema} from './catalog.js';
 import {normalize} from './author.js';
-import {saveKey,stamp} from './render.js';
+import {saveKey,stamp,priorRaces,priorPulse} from './render.js';
 import {variants} from './stops.js';
 const example=file=>JSON.parse(read(new URL('../'+file,import.meta.url),'utf8'));
 const page=schema.shape.missions.element.pick({title:true,place:true,story:true,chapters:true,hero:true,kind:true,companion:true,color:true,ending:true,alternate:true,finaleTitles:true,stop:true,difficulty:true,seed:true});
@@ -83,8 +83,13 @@ export function expand(input,{name,seed,before,pages}={}){
  }
  const old=input?config:compile(example('roman-v.json'));
  const prior={key:saveKey(old),mode:old.mode,slots:old.games.map((g,i)=>({
-   id:g.id,at:remap(i+1)-1+Number(targets.includes(i+1)),stamp:stamp(g)
+   id:g.id,at:remap(i+1)-1+Number(targets.includes(i+1)),stamp:stamp(g),
+   ...(g.id==='race'?{circuit:g.rules?.circuit??1}:{})
  }))};
+ const priorKeys=priorRaces(old);
+ const pulseKeys=priorPulse(old);
+ if(pulseKeys.length)prior.pulseUpgradeKeys=pulseKeys;
+ if(priorKeys.length)prior.raceUpgradeKeys=priorKeys;
  const project=canonical({...p,prior,name:name||p.name,mode:'campaign',missions});
  compile(project);return project;
 }

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Studio</title>
+<style>
+*{box-sizing:border-box}
+@font-face{font-family:DM;font-weight:100 1000;src:url('./node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2')}
+:root{--ink:#182d39;--ivory:#fffae8;color:var(--ink);background:#f8f7f2;font:500 17px/1.2 DM,Arial,sans-serif}
+body{margin:0;display:grid;place-items:center;min-height:100svh}
+form{width:min(87vw,550px);padding:26px 0}
+h1{font-size:clamp(29px,6vw,46px);font-weight:780;letter-spacing:-.052em;line-height:1.08;margin:0 0 27px}
+#types{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+#types label{position:relative;cursor:pointer;min-width:0}
+#types label,[type=radio],button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[type=radio]{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+span{display:flex;flex-direction:column;align-items:center;font-size:17px;letter-spacing:-.025em;font-weight:690;gap:8px;padding:17px 0;border-radius:16px;border:1px solid #d0d5d2;background:#fffdf9}
+@media(hover:hover){:not(:checked)[type=radio]:hover+span{background:#e9ece8;border-color:#aab8bb}}
+:checked+span{color:var(--ivory);background:var(--ink);border-color:var(--ink)}
+:checked+span svg{color:#ffd27c}
+[value=swim]:checked+span svg{color:#82d8d1}
+[value=village]:checked+span svg{color:#b6df94}
+[value=brawl]:checked+span svg{color:#ffac99}
+@media(forced-colors:active){:checked+span{border-color:Highlight;text-decoration:underline}}
+:focus-visible+span,:focus-visible{outline:3px solid #285f73;outline-offset:3px}
+svg{width:37px;height:37px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#label{display:block;font-weight:600;letter-spacing:-.035em;font-size:19px;margin-bottom:9px}
+#title,button{width:100%;padding:17px;border-radius:16px;color:inherit;font:inherit;letter-spacing:-.035em}
+#title{background:white;border:2px solid #bec7c8;font-size:24px;caret-color:var(--ink)}
+#title:focus{border-color:#285f73;outline:0;box-shadow:0 0 0 4px #285f731a}
+button{color:var(--ivory);font-size:21px;font-weight:720;cursor:pointer;background:var(--ink);border:0;margin-top:23px}
+button:hover:enabled{background:#2b4859}
+button:enabled:active,button:disabled{background:#345266}
+button:disabled{cursor:progress}
+output{display:block;font-size:15px;margin-top:12px}
+@media(max-width:520px){form{width:92vw}#types{gap:5px}span{font-size:14px;padding-block:12px}svg{width:29px;height:29px}}
+@media(max-height:590px) and (min-width:520px){
+ form{padding:10px 0}
+ h1{font-size:30px;margin-bottom:12px}
+ #types{margin-bottom:13px;gap:6px}
+ span{font-size:15px;gap:4px;padding-block:8px}
+ svg{width:29px;height:29px}
+ #label{font-size:16px;margin-bottom:6px}
+ #title,button{padding:11px;font-size:19px;border-radius:12px}
+ button{margin-top:13px}
+ output:empty{display:none}
+}
+@media(max-height:460px) and (min-width:640px){
+ form{width:min(94vw,760px)}
+ #types{grid-template-columns:repeat(8,1fr)}
+ span{font-size:14px}
+}
+</style></head>
+<body><form autocomplete="off">
+<h1>Nouvelle cartouche</h1>
+<div id="types" role="radiogroup" aria-label="Jeu"></div>
+<label id="label" for="title">Titre du jeu</label>
+<input id="title" type="text" required maxlength="32" autofocus spellcheck="false">
+<button type="submit">Créer et tester</button>
+<output role="status"></output>
+</form>
+<script>
+const en=navigator.language.startsWith('en');
+const form=document.querySelector('form'), field=document.querySelector('#title'), btn=form.querySelector('button');
+const rows=[
+ ['soar','Vol','Flight','M12 2c1 0 1.5 2 1.5 4v3l8 5v2l-8-2v4l3 2v2L12 21l-4.5 1v-2l3-2v-4l-8 2v-2l8-5V6c0-2 .5-4 1.5-4Z'],
+ ['watch','Zombies','Zombies','M6 17c-2-1-3-4-3-6a9 9 0 1118 0c0 3-1 5-4 6v4H7v-4ZM7 10l3 1m4 0 3-1M10 18v3m4-3v3M8 3l2 3-2 1'],
+ ['pulse','Tir','Shooter','M12 3 3 19l9-4 9 4ZM12 17v4M3 3v5m18-5v5'],
+ ['bloom','Énigme','Puzzle','M12 20C3 20 2 14 2 10q8 0 10 10ZM12 20q0-10 10-10 0 10-10 10ZM7 11Q7 6 12 3q5 3 5 8'],
+ ['race','Course','Race','M4 13 6 8Q6.5 6 9 6h6q2.5 0 3 2l2 5M3 17v2h3v-2m12 0v2h3v-2M3 11l-1-1m19 1 1-1M2 14q0-3 3-3h14q3 0 3 3v3H2zM5 14h2m10 0h2'],
+ ['swim','Plongée','Dive','M2 15q2.5-2 5 0t5 0 5 0 5 0M2 19q2.5-2 5 0t5 0 5 0 5 0M4 11l6-5 4 5m5-6a2 2 0 1 0 .1 0'],
+ ['village','Village','Village','M3 11 12 3l9 8M6 9v11h12V9M10 20v-6h4v6M16 6V4h2v4'],
+ ['brawl','Combat','Brawl','M8 18 5 14 3 9q-.6-2 2-3l1-.3 2 4-2-4q-1-2 1-3l9-1q3 0 4 4l1 5-2 5-11 2zM8 18l1 4 11-2-1-4M10 8l-1-4m5 3-1-4m5 4-1-4']
+];
+if(en){
+ document.documentElement.lang='en';
+ form.querySelector('h1').textContent='New cartridge';
+ form.querySelector('#types').setAttribute('aria-label','Game');
+ form.querySelector('#label').textContent='Game title';btn.textContent='Build and test';
+}
+for(const [id,fr,eng,d] of rows){
+ const label=document.createElement('label');
+ label.innerHTML='<input type="radio" name="game" value="'+id+'"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+(en?eng:fr)+'</span>';
+ label.firstChild.checked=id==='race';
+ document.querySelector('#types').append(label);
+}
+const idle=btn.textContent;
+field.oninput=()=>field.setCustomValidity('');
+window.recover=()=>{
+ btn.disabled=false;btn.textContent=idle;
+ form.querySelector('output').textContent=en?'Build failed. Check the terminal, then try again.':'Échec de la création. Vérifie le terminal, puis réessaie.';
+ field.focus();
+};
+form.onsubmit=e=>{
+ e.preventDefault();
+ if(btn.disabled)return;
+ const title=field.value.trim();
+ if(!title||/[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(title)){
+  field.setCustomValidity(en?'Choose a plain text title.':'Choisis un titre en texte simple.');field.reportValidity();return;
+ }
+ window.recipe={id:form.elements.game.value,title,lang:en?'en':'fr'};
+ btn.disabled=true;btn.textContent=en?'Testing…':'Test en cours…';
+};
+</script></body></html>

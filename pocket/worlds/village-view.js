@@ -1,4 +1,5 @@
 import {animate} from './actor.js';
+import {placeLabel} from './game-en.js';
 
 export function view({scene,camera,hero,actor,THREE:T,c}){
   const {sin,cos,abs,PI}=Math,tau=2*PI,sides=[-1,1];
@@ -11,11 +12,13 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
   const lights=scene.children.filter(o=>o.isLight).map(o=>[o,o.intensity]);
   const portrait=new T.PerspectiveCamera(39,1.6,.15,90);
   const haze=new T.Fog(0xffdd9d,17,34),backdrop=scene.background,sky=new T.Color(0xffdd9d);
+  const distance=new T.Fog(0xffebbc,46,66);
+  let ground;
   for(const [l] of lights)if(l.isDirectionalLight&&l.position.z>0){
     l.color.setHex(0xffd69a);l.position.set(-7,7,5);
   }
   const shapes={
-    b:new T.BoxGeometry(),o:new T.SphereGeometry(.5,10,7),r:new T.DodecahedronGeometry(.5),
+    b:new T.BoxGeometry(),o:new T.SphereGeometry(.5,7,5),r:new T.DodecahedronGeometry(.5),
     d:new T.CylinderGeometry(.5,.5,1,18),p:new T.ConeGeometry(.5,1,9),
     a:new T.TorusGeometry(.48,.02,6,40),s:new T.OctahedronGeometry(.5),
     petal:new T.OctahedronGeometry(.5),bulb:new T.SphereGeometry(.5,8,6)
@@ -37,7 +40,7 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
     return {put,reset(){for(const m of Object.values(pool))m.count=0},
       flush(){for(const m of Object.values(pool))if(m.count)m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}};
   }
-  const land=layer({b:780,r:540,o:760,d:210,p:800,petal:5200,bulb:24}),live=layer({b:350,r:180,o:510,d:80,p:90,a:12,s:360});
+  const land=layer({b:850,r:540,o:760,d:210,p:800,petal:5200,bulb:24}),live=layer({b:350,r:180,o:510,d:80,p:90,a:24,s:360});
   const fixed=land.put,draw=live.put;
   function paper(w,h){
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -67,6 +70,8 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
     halos.count=0;scene.add(halos);
     function lantern(x,z,h){
       wash(x,z,.81,.56,'#281438b0','#28143800');
+      oval(x+.88,z-.65,1.15,.079,'#43295040',-.64);
+      oval(x+1.79,z-1.31,.34,.26,'#43295040');
       wash(x,z+.4,1.86,1.68,'#ffdd658e','#ffc45700');
       fixed('d',ink,x,h*.5,z,.105,h,.105);
       fixed('d',ink,x,.18,z,.3,.36,.3);
@@ -96,7 +101,7 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
       for(let l=0;l<6;l++)fixed('o',l%2?red:gold,x+cos(l*1.7)*1.57,2.45+.45*sin(l),z+sin(l*1.7)*1.44,.36,.38,.36);
     }
     function border(x,z,size,n){
-      wash(x,z,size+.58,.82,'#28402689','#24342600');
+      wash(x,z,size+.58,.82,'#284026bd','#24342600');
       const shade=pick([0xf86566,0xff9638,0xe68cce,0xadb4ff]);
       for(let i=0;i<n;i++){
         const a=i*2.4,r=Math.sqrt((i+.5)/n);
@@ -110,9 +115,11 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
         fixed('o',gold,u,h+.052,v,.105,.094,.105);
       }
     }
-    p.fillStyle='#82b970';p.fillRect(-32,-24,64,48);
-    p.fillStyle='#acd477';p.beginPath();p.roundRect(-16,-12,32,24,1.3);p.fill();
-    for(let i=0;i<1300;i++)oval(rand()*60-30,rand()*44-22,.4+rand(),.32+rand()*.45,pick(['#f8ff9229','#396c7112']),rand()*PI);
+    p.fillStyle='#388475';p.fillRect(-32,-24,64,48);
+    const meadow=p.createLinearGradient(-7,-12,5,12);
+    for(const [t,col] of [[0,'#308662'],[.32,'#83ba53'],[.65,'#82bd59'],[1,'#398669']])meadow.addColorStop(t,col);
+    p.fillStyle=meadow;p.beginPath();p.roundRect(-16,-12,32,24,1.3);p.fill();
+    for(let i=0;i<1300;i++)oval(rand()*60-30,rand()*44-22,.4+rand(),.32+rand()*.45,pick(['#f8ff9215','#396c7112']),rand()*PI);
     p.lineCap='round';
     function path(x,z,u,v,endX,endZ,width,tint){
       p.lineWidth=width;p.strokeStyle=tint;p.beginPath();p.moveTo(x,z);p.quadraticCurveTo(u,v,endX,endZ);p.stroke();
@@ -122,24 +129,56 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
       path(k*21,-24,k*15,1,k*23,24,5.1,'#58c8c0');
       path(k*21,-24,k*15,1,k*23,24,3.8,'#34adc2');
     }
-    for(const [w,col] of [[2.25,'#d6b66e'],[2.05,'#f8d795']]){
+    for(const [w,col] of [[2.58,'#47794142'],[2.35,'#65593085'],[2.25,'#b67c56'],[2.08,'#ebbc80']]){
       path(0,-8,-.25,0,0,8,w,col);
       path(-11,-3,0,-1.8,11,3,w,col);
       path(-5,0,-1,2.4,5,0,w,col);
+      // Fill the narrow wedge between the two paths at the centre bed.
+      path(-5,0,-2,-.12,0,0,w,col);
     }
     for(const n of s.nodes){
-      oval(n.x,n.z,n.kind==='party'?2.8:1.75,n.kind==='party'?2.8:1.7,'#f8d795');
+      if(n.kind!=='plot')oval(n.x,n.z,n.kind==='party'?2.8:1.75,n.kind==='party'?2.8:1.7,'#ebbc80');
       const spread=n.kind==='friend'?1.1:n.kind==='home'?3.74:2.06;
       wash(n.x+.24,n.z-.27,spread,spread*.79,'#43304f6e','#32173300');
-      if(n.kind==='friend')oval(n.x,n.z,.69,.54,'#2f24533a');
+      if(n.kind==='friend'){
+        oval(n.x,n.z,.69,.54,'#2f24533a');
+        wash(n.x+.65,n.z-.53,1.26,.84,'#35234084','#31152e00');
+      }
+      if(n.kind==='home')wash(n.x+1.12,n.z-.6,4.7,1.93,'#311837b9','#31183700');
       if(n.kind==='party')oval(n.x+.23,n.z-.25,1.58,1.47,'#38254847');
-      if(n.kind==='plot'){p.fillStyle='#82393148';p.fillRect(n.x-1.07,n.z-1.28,2.37,2.39)}
+      if(n.kind==='plot'){
+        p.fillStyle='#75393362';p.fillRect(n.x-1.08,n.z-1.31,2.43,2.42);
+        wash(n.x+.24,n.z-.22,2.13,2.04,'#5a282478','#5a282400');
+      }
     }
-    for(let i=0;i<6500;i++)oval(rand()*34-17,rand()*26-13,.048+rand()*.15,.06,pick(['#fff9b771','#6c533826','#fff8d73c']),rand()*PI);
-    wash(-5,2,18,16,'#ffe58040','#ffe58000');
+    // Pierres à joints décalés. Leur tranche suit la direction du soleil.
+    for(let row=0;row<20;row++){
+      const z=-6.68+row*.63;
+      if(abs(z)<1.86)continue;
+      const widths=row%2?[.44,.95,.44]:[.91,.92];
+      let x=-.97+.026*sin(row);
+      for(const w of widths){
+        for(const [dy,col] of [[-.065,'#8e573d'],[0,row%3?'#f5d399':'#efc88b'],[.48,'#ffeabd']]){
+          p.fillStyle=col;p.beginPath();p.roundRect(x,z+dy,w,dy===.48?.062:.55,.12);p.fill();
+        }
+        x+=w+.054;
+      }
+    }
+    for(let i=0;i<6500;i++)oval(rand()*34-17,rand()*26-13,.03+rand()*.092,.033,pick(['#fff9b73e','#6c533826','#fff8d732']),rand()*PI);
+    wash(-5,2,16,12,'#ffe58042','#ffe58000');
+    wash(2,-8,6,2.4,'#42315db5','#2a335800');
+    for(const k of sides){
+      for(const [x,z,r] of [[4.64,-12.39,4.2],[15.65,-1.69,5],[11,10,5.4],[14,-9,4.5]]){
+        wash(x*k,z,r,r*.79,'#1235558b','#12355500');
+        for(let i=0;i<46;i++){
+          const a=i*2.4,d=r*Math.sqrt(i/46);
+          oval(x*k+d*cos(a),z+.72*d*sin(a),.53+.22*sin(i),.31,'#20345720',a);
+        }
+      }
+    }
     for(const k of sides){
       lantern(k*2.35,-7.11,1.96);
-      lantern(k*5.73,-.73,1.71);
+      lantern(k*6.98,-1.79,1.71);
       lantern(k*15.65,5.25,2.38);
       lantern(k*15.65,-5.25,2.38);
       border(k*2.39,3.98,.97,15);
@@ -172,11 +211,22 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
     for(let i=0;i<330;i++){
       const x=rand()*31-15.5,z=rand()*22-11;
       if(abs(x)<6.65&&abs(z)<2||abs(x)<2||abs(z-x*.28)<1.65)continue;
+      oval(x+.14,z-.087,.23,.082,'#24402a56',-.49);
       fixed('p',leaf,x,.15,z,.17,.33,.15,.37);
       fixed('p',lime,x+.12,.14,z,.14,.29,.12,-.36);
       if(i%2)fixed('o',pick([gold,white,red,0xfa87af]),x,.3,z,.21,.18,.21);
     }
-    const ground=new T.Mesh(new T.PlaneGeometry(64,48),new T.MeshBasicMaterial({map:map(p)}));
+    for(const k of sides){
+      for(let j=0;j<130;j++){
+        const x=13*k+sin(j*3.1)*2.92,z=sin(j*23)*11.5;
+        oval(x,z,.76,.53,'#2846320c',j);
+      }
+      for(let j=0;j<37;j++){
+        const x=k*(19.5+sin(j*7.7)),z=j*.63-11;
+        oval(x,z,.37+.15*cos(j),.052,'#ecffff99',.04*sin(j));
+      }
+    }
+    ground=new T.Mesh(new T.PlaneGeometry(64,48),new T.MeshBasicMaterial({map:map(p)}));
     ground.rotation.x=-PI/2;scene.add(ground);
   }
   function house(x,z,k){
@@ -185,19 +235,36 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
     fixed('b',wood,x,.23,z,4.99,.46,3.88);
     fixed('b',wood,x,1,z+1.96,1.39,2.02,.16);
     fixed('d',wood,x,2,z+1.96,1.39,.16,1.39,0,PI/2);
+    for(let i=-3;i<=3;i++){
+      const h=1.98+Math.sqrt(.35-i*i*.032);
+      fixed('b',i%2?0x2e7274:0x266567,x+.169*i,h/2,z+2.047,.159,h,.036);
+    }
+    fixed('d',ink,x,1.91,z+2.082,.59,.056,.59,0,PI/2);
+    fixed('d',gold,x,1.91,z+2.119,.46,.045,.46,0,PI/2);
+    fixed('b',wood,x,1.91,z+2.158,.048,.5,.043);
+    fixed('b',wood,x,1.91,z+2.158,.5,.048,.043);
+    fixed('b',ink,x,.93,z+2.09,.49,.18,.047);
+    fixed('b',gold,x,.97,z+2.126,.41,.055,.047);
     fixed('o',gold,x+.38,.87,z+2.09,.18,.18,.18);
     fixed('d',ink,x,3.39,z+1.91,1.09,.13,1.09,0,PI/2);
     fixed('d',gold,x,3.39,z+2,.84,.13,.84,0,PI/2);
     fixed('b',wood,x+1.68,3.96,z-.79,.68,2.65,.67);
     fixed('b',ink,x+1.68,5.29,z-.79,.84,.24,.87);
     for(const j of sides){
+      for(let i=0;i<4;i++)fixed('b',i%2?oak:0xbc7355,x+j*(.95+i*.43),.232,z+1.966,.411,.36,.076);
+      fixed('b',wood,x+j*.71,1.29,z+2,.093,2.52,.146);
+      fixed('b',ink,x+j*.21,3.39,z+2.08,.054,.78,.062);
+      fixed('b',ink,x,3.39+j*.21,z+2.08,.78,.054,.062);
       fixed('b',wood,x+j*2.27,1.5,z+1.9,.2,2.88,.18);
       fixed('b',ink,x+j*1.49,1.62,z+1.94,1.16,1.27,.14);
       fixed('b',0xffd26c,x+j*1.49,1.62,z+2,.94,1.07,.08);
       fixed('b',wood,x+j*1.49,1.62,z+2.09,.08,1.08,.1);
       fixed('b',wood,x+j*1.49,1.62,z+2.09,.97,.08,.1);
       fixed('b',oak,x+j*1.49,.97,z+2.09,1.23,.25,.38);
-      for(let i=-1;i<=1;i++)fixed('r',leaf,x+j*1.49+i*.33,1.15,z+2.15,.45,.39,.45);
+      for(let i=-1;i<=1;i++){
+        fixed('r',leaf,x+j*1.49+i*.33,1.15,z+2.15,.45,.39,.45);
+        fixed('o',i?0xff6487:cream,x+j*1.49+i*.33,1.28,z+2.31,.18,.18,.14);
+      }
       fixed('b',wood,x+j*1.36,3.86,z,3.94,.26,4.5,-j*PI/4);
     }
     if(k)roof(x,z,k,fixed);
@@ -236,9 +303,13 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
     draw('d',wood,0,.47,7,.83,.94,.83);
     draw('d',oak,0,.91,7,3.07,.2,3.07);
     draw('d',s.ready?red:cream,0,1.02,7,3.11,.1,3.11);
+    draw('a',s.ready?cream:0xcd6046,0,1.076,7,3.02,3.02,.16,0,PI/2);
     for(let i=0;i<6;i++){
       const a=i*tau/6,x=cos(a)*1.09,z=7+sin(a)*1.09;
-      draw('d',white,x,1.09,z,.61,.09,.61);
+      draw('b',s.ready?cream:0xc1483d,x,1.083,z,.61,.018,.55,0,0,-a+.28);
+      draw('d',blue,x,1.108,z,.55,.04,.55);
+      draw('d',white,x,1.131,z,.495,.026,.495);
+      draw('b',0x907455,x-.39*sin(a),1.094,z+.39*cos(a),.44,.032,.05,0,0,-a);
       if(s.ready||i<s.stage*2)draw('o',i%2?gold:red,x,1.22,z,.42,.3,.43);
     }
     if(!s.ready)return;
@@ -296,13 +367,29 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
       const f=(t*.28+j/6)%1,w=.65*sin(f*PI);
       draw('r',cream,1.68+f*f*2,5.46+3*f,-9.79,w,w,w);
     }
+    if(!rain)for(let j=0;j<7;j++){
+      const phase=t*1.66+j*1.3,x=(j%2?-1:1)*(2.38+j*.91)+.61*sin(phase);
+      const z=(j%3===0?3.96:-3.46)+.45*cos(phase),y=.82+.17*sin(phase*1.37);
+      const beat=.64+.51*sin(t*16+j);
+      draw('o',ink,x,y,z,.048,.059,.21);
+      for(const k of sides)draw('r',j%2?0xff8745:0x70cfff,x+k*.123*cos(beat),y+.115*sin(beat),z,.29,.038,.253,k*beat);
+    }
+    if(rain&&!reduced?.matches)for(let i=0;i<10;i++){
+      const f=(t*1.35+i*.41)%1,x=sin(i*7.26)*12,z=cos(i*13.9)*8;
+      if(f<.73)draw('a',0xb7dcce,x,.025,z,.21+.56*f,.21+.56*f,.2,0,PI/2);
+    }
     for(let i=0;i<(rain?245:44);i++){
       const f=(i*.279+t*(rain?1.7:.17))%1,x=(i*17.37%37)-18,z=(i*13.642%27)-13;
       if(rain)draw('s',0xe1ffff,x-1.6*f,8*(1-f),z,.046,.64,.046,-.2);
       else draw('s',0xfffcab,x+sin(t+i),.24+f*3,z,.08,.17,.08,t);
     }
     banquet(s,t);
-    for(const [l,power] of lights)l.intensity=power*(rain?.77:1);
+    ground.material.color.setHex(rain?0xb2d0e7:0xfffbea);
+    distance.color.setHex(rain?0x9ebad5:0xffe6aa);
+    for(const [l,power] of lights){
+      l.intensity=power*(rain?.88:1);
+      if(l.isHemisphereLight)l.color.setHex(rain?0xcadfff:0xfff6dd);
+    }
   }
   function badge(text){
     const p=paper(256,72);
@@ -326,7 +413,7 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
   function build(s){
     terrain(s);house(0,-9,0);house(-9,-14.5,blue);house(9,-14.5,red);
     for(const n of s.nodes){
-      const label=badge(n.label);
+      const label=badge(placeLabel(c.lang,n.kind,n.label));
       let npc;
       if(n.kind==='friend'){
         npc=actor(n.x<0?'cat':'keeper',n.x<0?'#bb5250':'#3595bd');
@@ -346,17 +433,18 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
     }
     const size=n.kind==='party'?3.88:n.kind==='plot'?3.41:2.28;
     if(goal||near)draw('a',near?white:0xffc225,n.x,.081,n.z,size+.1*sin(t*4),size,.62,0,PI/2);
-    const y=npc?2.54:n.kind==='home'?3.08:n.kind==='party'?2.5:1.55;
+    const y=npc?3.12:n.kind==='home'?4.44:n.kind==='party'?3.8:2.68;
     pos.set(n.x,y,n.z).project(camera);
-    const inside=abs(pos.x)<.87&&abs(pos.y)<.625;
-    label.visible=play&&inside&&(goal||near||!!npc);
+    const inside=abs(pos.x)<.87&&abs(pos.y)<.71;
+    label.visible=play&&inside&&(goal||near&&n.kind!=='plot'||!!npc);
     if(label.visible){
       if(n.z>s.z&&abs(n.x-s.x)<1.9&&n.z-s.z<3.6)pos.x+=pos.x>0?-.165:.165;
       label.position.copy(pos).unproject(camera);
     }
     if(play&&goal&&!inside){
-      pos.set(n.x,0,n.z).project(camera);
-      const k=Math.max(abs(pos.x)/.915,abs(pos.y)/.595);
+      // Project the same anchor used for the sign. A doorway can be on
+      // screen while its raised name sits just behind the top HUD.
+      const k=Math.max(abs(pos.x)/.86,abs(pos.y)/.595);
       if(k>1){
         pointer.visible=true;pointer.material.rotation=-Math.atan2(pos.x*1.6,pos.y);
         pointer.position.set(pos.x/k,pos.y/k,0).unproject(camera);
@@ -373,9 +461,9 @@ export function view({scene,camera,hero,actor,THREE:T,c}){
     const x=cx*.85,z=cz*.86-.69;
     if(camera.zoom!==.94){camera.zoom=.94;camera.updateProjectionMatrix()}
     camera.position.set(x,35,z+26);camera.lookAt(x,.72,z);camera.updateMatrixWorld();
-    scene.fog=cover?haze:null;scene.background=cover?sky:backdrop;
+    scene.fog=cover?haze:distance;scene.background=cover?sky:backdrop;
     if(cover){
-      portrait.position.set(-1.32,2.96,10.35);portrait.lookAt(-2.31,1.23,2.6);
+      portrait.position.set(-1.77,3.55,9.78);portrait.lookAt(-2.34,1.22,2.6);
       hero.position.set(0,0,3);hero.rotation.y=-.34;
     }else{
       hero.position.set(s.x,0,s.z);

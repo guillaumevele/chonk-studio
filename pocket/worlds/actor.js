@@ -8,14 +8,14 @@ const navy=0x17223f, coal=0x171629, blue=0x304875, milk=0xfff0ce, ice=0xe6fcff,
 const rigs=new WeakMap()
 // Spun, bevelled pieces keep one draw per figure. All pivots remain in
 // the authored space, including those used by the low resolution exporter.
-const spun=profile=>new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),24).toNonIndexed()
+const spun=profile=>new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),20).toNonIndexed()
 const unit={
   cap:spun([[0,-.50],[.39,-.49],[.46,-.34],[.5,-.05],[.48,.21],[.42,.37],[.28,.47],[0,.5]]),
   band:spun([[0,-.5],[.436,-.5],[.49,-.40],[.5,-.27],[.5,.27],[.49,.4],[.436,.50],[0,.5]]),
   coat:spun([[0,-.5],[.43,-.5],[.493,-.437],[.495,-.35],[.447,-.15],[.468,.14],[.46,.31],[.36,.45],[.19,.49],[0,.5]]),
   block:new T.BoxGeometry().toNonIndexed(),
   soft:new T.SphereGeometry(.5,20,13).toNonIndexed(),
-  round:new T.SphereGeometry(.5,10,7).toNonIndexed(),
+  round:new T.SphereGeometry(.5,10,6).toNonIndexed(),
   cone:new T.ConeGeometry(.5,1,8).toNonIndexed(),
   disc:new T.CylinderGeometry(.5,.5,1,12).toNonIndexed(),
   flare:new T.CylinderGeometry(.38,.5,1,10).toNonIndexed(),
@@ -24,7 +24,9 @@ const unit={
 function sculpture(){
   const coords=[],colors=[],parts=[],smooth=[],matrix=new T.Matrix4(),e=new T.Euler(),v=new T.Vector3(),rgb=new T.Color()
   function joint(name,x,y,z=0){
-    parts.push({name,x,y,z,start:coords.length})
+    const part={name,x,y,z,start:coords.length}
+    parts.push(part)
+    return part
   }
   function shape(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
     matrix.makeRotationFromEuler(e.set(rx,ry,rz)).scale(v.set(w,h,d)).setPosition(x,y,z)
@@ -37,7 +39,7 @@ function sculpture(){
       colors.push(rgb.r,rgb.g,rgb.b)
     }
   }
-  function finish(){
+  function finish(crownHeight=0){
     // Scale around the collar before normalization. The mesh, facial pivots
     // and discrete eye anchors used by the pixel atlas keep the same transform.
     const crown=parts.findIndex(p=>p.name==='head'),pivot=parts[crown].y,size=1.135
@@ -60,19 +62,19 @@ function sculpture(){
     geo.attributes.normal.setUsage(T.DynamicDrawUsage)
     geo.computeBoundingBox()
     // Normalize the crown of the tallest accessory, keeping the soles at zero.
-    const scale=1.8/geo.boundingBox.max.y
+    const scale=1.8/Math.max(geo.boundingBox.max.y,crownHeight)
     geo.scale(scale,scale,scale)
     for(const part of parts){ part.x*=scale;part.y*=scale;part.z*=scale }
     geo.boundingSphere=new T.Sphere(new T.Vector3(0,.85,0),2.3)
     return {geo,parts,scale}
   }
-  return {joint,finish,cap:shape.bind(null,unit.cap),band:shape.bind(null,unit.band),
+  return {joint,finish,cursor:()=>coords.length,cap:shape.bind(null,unit.cap),band:shape.bind(null,unit.band),
     shell:shape.bind(null,unit.coat),soft:shape.bind(null,unit.soft),box:shape.bind(null,unit.block),orb:shape.bind(null,unit.round),
     disc:shape.bind(null,unit.disc),cone:shape.bind(null,unit.cone),
     rim:shape.bind(null,unit.rim),flare:shape.bind(null,unit.flare)}
 }
 
-function outfit(kind,color,stage,medal){
+function outfit(kind,color,stage,medal,tailored){
   const kit=sculpture(), {joint,box,orb,cone,disc,rim,band,cap,shell,soft}=kit
   const keeper=kind==='keeper',fox=kind==='fox',cat=kind==='cat',bird=kind==='bird',
     pilot=kind==='pilot',diver=kind==='diver',mech=kind==='mechanic',animal=fox||cat||bird
@@ -81,9 +83,10 @@ function outfit(kind,color,stage,medal){
   const paint=new T.Color(color)
   const deep=paint.clone().lerp(new T.Color(0x261834),.64)
   const trim=paint.clone().lerp(new T.Color(0xffe6c6),.42)
-  const hair=keeper?0x512737:pilot?0x422337:cocoa
+  const hair=keeper?0x492035:pilot?0x382139:0x71322c
+  const streak=keeper?0xa64838:pilot?0x88405a:0xbf5c32
   const coat=elite?(keeper?paint.clone().lerp(new T.Color(orange),.26):pilot?milk:diver||mech?deep:color):pro?blue:color
-  const scarf=elite?brass:pro?color:fox?teal:bird?color:milk
+  const scarf=elite?brass:pro?color:fox?0x00766b:cat?0xf66b58:bird?color:milk
   joint('torso',0,.63)
   if(bird){
     orb(color,0,.76,0,.74,.85,.67)
@@ -92,6 +95,13 @@ function outfit(kind,color,stage,medal){
     shell(coat,0,.787,0,.736,.70,.61)
     band(keeper?accent:navy,0,.502,0,.748,.073,.626)
     box(navy,0,.797,.275,.032,.50,.037)
+    if(!pro&&!mech&&!diver){
+      for(const s of signs){
+        box(deep,s*.208,.677,.229,.141,.15,.053,0,s*.54)
+        box(trim,s*.208,.734,.244,.145,.034,.057,0,s*.54)
+        orb(brass,s*.22,.697,.258,.03,.03,.027)
+      }
+    }
     if(pilot){
       for(const s of signs){
         box(deep,s*.148,.963,.242,.085,.202,.048,0,s*.32,-s*.45)
@@ -138,8 +148,10 @@ function outfit(kind,color,stage,medal){
     orb(accent,-.132,1.06,.276,.151,.139,.118)
     if(fox||pilot||bird||elite){
       joint('ribbon',0,1.102,-.19)
-      box(scarf,-.062,1.031,-.451,.234,.067,.536,-.29,.21)
-      box(accent,-.113,.984,-.631,.237,.073,.079,-.29,.21)
+      box(scarf,-.128,1.031,-.486,.232,.067,.582,-.29,.4)
+      box(accent,-.202,.974,-.664,.237,.073,.073,-.29,.4)
+      box(scarf,-.205,1.023,-.377,.129,.054,.507,-.345,.84)
+      box(accent,-.337,.965,-.494,.136,.061,.055,-.345,.84)
     }
   }
   joint('pack',0,.833)
@@ -153,6 +165,10 @@ function outfit(kind,color,stage,medal){
     box(fox?cocoa:navy,0,.794,-.307,.691,.555,.267)
     box(color,0,.965,-.34,.73,.208,.282)
     for(const s of signs) box(accent,s*.203,.821,-.478,.073,.254,.046)
+    for(const s of signs)box(cocoa,s*.203,.778,-.503,.076,.066,.027)
+    box(milk,0,.85,-.469,.242,.132,.025)
+    for(const s of signs)box(cocoa,s*.052,.878,-.489,.134,.015,.017,0,0,-s*.55)
+    orb(orange,0,.846,-.498,.061,.061,.026)
   }
   if((pilot||bird||diver)&&pro){
     // Separate hinged winglets. A curved leading edge and overlapping enamel
@@ -241,33 +257,48 @@ function outfit(kind,color,stage,medal){
         for(let i=0;i<3;i++) orb(i===1?color:teal,(i-1)*.119,1.758,-.08,.136,.346,.176,-.67,0,(1-i)*.54)
       }else{
         for(const s of signs){
+          orb(cat?0x9673b3:0xffae51,s*.166,1.441,.255,.222,.261,.162,0,s*.392,-s*.235)
           soft(milk,s*.108,1.293,.292,.321,.225,.208,0,s*.308)
-          orb(cat?0xe190b1:0xcf4834,s*.246,1.356,.295,.118,.053,.041,0,s*.59)
+          orb(cat?0xff94af:0xe0503d,s*.254,1.345,.295,.14,.065,.044,0,s*.59)
           for(const j of [0,1]) orb(cocoa,s*(.123+j*.035),1.323-j*.025,.392-j*.009,.019,.019,.017)
         }
         orb(cat?pink:coal,0,1.351,.407,.124,.092,.088)
-        if(fox) for(const s of signs) cone(fur,s*.358,1.328,.022,.303,.332,.323,0,0,-s*1.78)
+        if(fox)for(const s of signs){
+          cone(fur,s*.358,1.328,.022,.303,.332,.323,0,0,-s*1.78)
+          cone(milk,s*.346,1.299,.106,.166,.275,.232,0,0,-s*1.96)
+        }
+        if(cat)for(const s of [-1,0,1])orb(0x392859,s*.077,1.63,.285,.044,.153,.049,-.69,0,-s*.23)
       }
     }else{
       for(const s of signs){
         soft(skin,s*.396,1.38,0,.134,.173,.108)
         orb(0xdd735f,s*.413,1.379,.032,.073,.10,.079)
-        soft(0xf58d79,s*.226,1.337,.292,.121,.049,.036,0,s*.538)
+        orb(0xf77a6d,s*.241,1.341,.293,.147,.061,.041,0,s*.59)
       }
       orb(0xf28b61,0,1.358,.367,.085,.065,.066)
-      if(keeper||pilot){
+      if(keeper||pilot||mech){
         // A swept fringe under the brim, short side locks and a tied ponytail.
         soft(hair,0,1.37,-.128,.889,.724,.677)
         for(const s of signs){
           soft(hair,s*.347,1.494,.086,.165,.33,.31,0,s*.19,-s*.22)
-          orb(keeper?0x783c36:0x602738,s*.367,1.493,.154,.079,.273,.17,.08,s*.13,-s*.21)
+          orb(streak,s*.367,1.476,.165,.072,.237,.148,.08,s*.13,-s*.21)
           soft(hair,s*.196,1.611,.264,.344,.154,.145,0,s*.63,-s*.28)
           if(keeper){
             soft(hair,s*.357,1.22,-.089,.247,.272,.297)
             orb(brass,s*.414,1.294,.047,.061,.071,.061)
           }
         }
-        soft(hair,-.071,1.615,.324,.307,.13,.166,.21,-.31,.29)
+        orb(hair,-.083,1.602,.325,.322,.127,.158,.21,-.31,.29)
+        orb(streak,-.103,1.613,.392,.179,.033,.036,.21,-.31,.29)
+        if(keeper||mech){
+          // La nuque reste lisible de dos, même sous le bord du casque.
+          for(let j=-2;j<=2;j++){
+            const x=j*.143,z=-.405+j*j*.022
+            orb(j%2?hair:0x622838,x,1.338,z,.222,.373,.164,-.23,-j*.21,j*.12)
+            orb(streak,x-.03,1.363,z-.077,.035,.16,.022,-.23,-j*.21,j*.12)
+          }
+          if(mech)for(const s of signs)orb(hair,s*.373,1.315,-.207,.235,.251,.235)
+        }
         if(pilot){
           band(accent,0,1.351,-.462,.197,.193,.196,pi/2)
           for(let j=0;j<3;j++)
@@ -283,7 +314,7 @@ function outfit(kind,color,stage,medal){
     }
   }
 
-  if(keeper||mech){
+  if((keeper&&!tailored)||mech){
     if(keeper&&elite){
       band(navy,0,1.676,0,.907,.146,.843)
       cap(milk,0,1.813,-.031,1.045,.279,.984,-.09,0,-.058)
@@ -315,11 +346,11 @@ function outfit(kind,color,stage,medal){
       band(accent,s*.526,1.433,-.046,.234,.054,.234,0,0,pi/2)
       band(navy,s*.55,1.433,-.046,.147,.042,.147,0,0,pi/2)
       band(mint,s*.565,1.433,-.046,.083,.022,.083,0,0,pi/2)
-      if(elite)for(let j=0;j<3;j++)
+      if(elite&&!tailored)for(let j=0;j<3;j++)
         orb(j===0?milk:trim,s*(.441+.016*j),1.702-.067*j,-.098,.097,.117,.376-.042*j,.52-.10*j,0,0)
     }
   }
-  if(pilot||fox&&pro||cat&&stage===1){
+  if(pilot||(!tailored&&(fox&&pro||cat&&stage===1))){
     const y=animal?1.691:1.703
     band(navy,0,y,animal?.079:-.021,animal?.69:.929,.107,animal?.586:.855)
     box(brass,0,y,.407,.22,.053,.064)
@@ -333,12 +364,12 @@ function outfit(kind,color,stage,medal){
       orb(milk,s*.169+.034,y+.065,.448,.026,.026,.019)
     }
   }
-  if(pro&&(diver||keeper&&!elite||mech)){
+  if(pro&&!tailored&&(diver||keeper&&!elite||mech)){
     disc(navy,0,1.714,.318,.242,.226,.242,pi/2)
     disc(accent,0,1.714,.432,.178,.035,.178,pi/2)
     disc(ice,0,1.714,.459,.124,.033,.124,pi/2)
   }
-  if(elite&&animal){
+  if(elite&&animal&&!tailored){
     disc(brass,0,1.728,.073,.483,.121,.443)
     for(const i of [-1,0,1]) cone(brass,i*.164,1.848,.11,.196,i?.243:.346,.202,0,0,-i*.209)
     orb(mint,0,1.754,.291,.094,.116,.064)
@@ -355,29 +386,35 @@ function outfit(kind,color,stage,medal){
       for(const dy of signs)box(milk,s*.326,1.304+dy*.049,.302,.277,.017,.022,0,s*.19,s*dy*.176)
     }
     const x=s*(diver?.155:.15), z=diver?.466:bird?.37:.352
-    joint(side+'Eye',x,1.425,z)
-    const iris=cat?0x7ddfc3:fox?brass:pilot?0x46c5b7:0x67a8d7
-    orb(diver?mint:coal,x,1.425,z,.119,.149,.084,0,s*.27)
-    orb(diver?ice:iris,x-s*.005,1.393,z+.034,.069,.043,.018,0,s*.28)
-    orb(diver?mint:0x101226,x,1.425,z+.032,.072,.089,.031,0,s*.28)
-    orb(ice,x-.019,1.451,z+.045,.041,.044,.023)
-    orb(milk,x+.018,1.397,z+.042,.014,.014,.01)
+    const eye=joint(side+'Eye',x,1.425,z)
+    const iris=cat?0x6ae7a2:fox?brass:pilot?0x32d4b8:keeper?0x479bdb:mech?0xff9858:0x70bfe8
+    orb(diver?mint:coal,x,1.429,z,.156,.174,.083,0,s*.27)
+    orb(diver?0x0d7885:0xfff6df,x,1.421,z+.012,.145,.153,.082,0,s*.27)
+    eye.focus=kit.cursor()
+    orb(diver?mint:coal,x-s*.005,1.425,z+.038,.115,.149,.06,0,s*.27)
+    orb(diver?ice:iris,x-s*.006,1.407,z+.056,.098,.101,.034,0,s*.27)
+    orb(diver?mint:0x101226,x-s*.005,1.435,z+.064,cat?.058:.081,.095,.037,0,s*.27)
+    orb(ice,x-.02,1.459,z+.082,.047,.046,.023)
+    orb(milk,x+.019,1.401,z+.076,.022,.022,.014)
     joint(side+'Brow',x,1.53,z-.013)
-    orb(diver?mint:cat?milk:bird?navy:0x4a2631,x,1.53,z-.013,.141,.029,.035,0,s*.34,-s*.062)
+    orb(diver?mint:cat?milk:bird?navy:0x4a2631,x,1.537,z-.012,.15,.035,.036,0,s*.34,-s*.062)
   }
   const mouthY=diver?1.311:bird?1.292:animal?1.264:1.291
   const mouthZ=diver?.474:bird?.499:animal?.412:.357
   joint('mouth',0,mouthY,mouthZ)
-  orb(diver?mint:coal,0,mouthY,mouthZ,.148,.025,.024)
+  orb(diver?mint:coal,0,mouthY,mouthZ,.151,.031,.029)
+  if(!diver&&!bird)orb(0xe56870,0,mouthY-.007,mouthZ+.012,.077,.011,.008)
   if(bird){
     joint('beak',0,1.296,.361)
     cone(0xf48e20,0,1.272,.438,.178,.224,.089,pi/2)
   }
-  return kit.finish()
+  // La coiffe cousue séparément fait partie du gabarit à tous les stades.
+  return kit.finish(tailored&&!pilot&&!mech?2.135:0)
 }
 
 function dress(r,stage){
-  const {geo,parts,scale}=outfit(r.kind,r.color,stage,r.medal)
+  r.tailored=!!r.mesh?.userData.headPose
+  const {geo,parts,scale}=outfit(r.kind,r.color,stage,r.medal,r.tailored)
   r.scale=scale
   r.parts=parts
   r.stage=stage
@@ -388,12 +425,14 @@ function dress(r,stage){
     r.mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.64}))
     r.mesh.castShadow=true
   }
+  r.mesh.userData.unitScale=scale
   r.base=null
   r.normals=null
 }
-export function actor(kind='keeper',color='#fdac37',medal=null){
+export function actor(kind='keeper',color='#fdac37',medal=null,phase){
   const group=new T.Group(), r={kind,color,medal}
   dress(r,0)
+  r.phase=phase??(new T.Color(color).getHex()%101)*.046
   group.add(r.mesh)
   group.userData.speed=0
   group.userData.pose='stand'
@@ -416,7 +455,7 @@ export function animate(hero,stage,t){
   const r=rigs.get(hero)
   if(!r)return
   const level=stage>=2?2:stage>=1?1:0
-  if(level!==r.stage) dress(r,level)
+  if(level!==r.stage||r.tailored!==!!r.mesh.userData.headPose) dress(r,level)
   const {pose,speed,mood}=hero.userData
   const face=Object.hasOwn(expressions,mood)?expressions[mood]:expressions.idle
   const glad=mood==='glad', hurt=mood==='hurt', doubt=mood==='doubt', brave=mood==='brave', listen=mood==='listen'
@@ -425,7 +464,13 @@ export function animate(hero,stage,t){
   const reach=hero.userData.reach||0,brace=hero.userData.brace||0
   const cycle=t*9.6, swing=Math.sin(cycle)*k*(1-reach), breath=Math.sin(t*2.7)
   const lift=walking?Math.abs(swing)*.048:0
-  const blink=glad||hurt?1:Math.min(1,.09+Math.abs((t+.83)%3.68-1.84)*13)
+  // Blend out sole contact as the walk becomes a run.
+  const walk=pose==='stand'&&k>0&&k<.75?Math.min(1,(.75-k)/.3):0
+  const contact=walk*walk*(3-2*walk)*(1-reach)*(1-brace)
+  const blink=glad||hurt?1:Math.min(1,.09+Math.abs((t+r.phase)%4.97-2.51)*13)
+  const glance=glad||hurt||guard?0:.012*r.scale*blink*(1-k*.7)*Math.tanh(3*Math.sin(t*1.94+r.phase))
+  const anchors=r.mesh.userData
+  anchors.rise=lift+.009*breath
   const a=r.mesh.geometry.attributes.position
   const base=r.base??=a.array.slice()
   const out=a.array
@@ -469,7 +514,7 @@ export function animate(hero,stage,t){
       rz=side*(.053*beat+k*.17+.31*reach+(glad?.18:hurt?-.19:0))
       ry=side*(.055+.093*k)
     }else if(name==='tail'){
-      ry=.32*Math.sin(t*3.48)+.22*swing
+      ry=(glad?.5:.32)*Math.sin(t*3.48+r.phase)+.22*swing
       rx=.085*breath
     }else if(name==='ribbon'){
       rx=.26*k+.138*Math.sin(t*6)
@@ -496,7 +541,7 @@ export function animate(hero,stage,t){
         y=(doubt?-side*.031:listen?.023:brave?-.026:glad?.009:hurt?-.024:0)*r.scale
       }else if(mouth){
         sx=listen?.41:glad?1.25:doubt?.77:1
-        sy=face.jaw
+        sy=face.jaw*(listen?.84+.29*Math.sin(t*11):1)
         curve=face.bend
         rz=doubt?-.22:brave?.104:0
         y=(glad?-.024:hurt?.009:0)*r.scale
@@ -506,14 +551,24 @@ export function animate(hero,stage,t){
         rz=side*(glad?.246:brave?.103:hurt?-.21:.036*breath)
       }else if(name.endsWith('Ear')){
         rz=side*(hurt?-.93:brave?-.387:glad?.154:doubt&&side<0?-.63:listen?.139:0)
-        rx=.07*Math.sin(t*3)*side
+        rx=.07*Math.sin(t*3)*side+.21*Math.max(0,Math.sin(t*2.35+side+r.phase))**18
       }
     }
     const e=m.makeRotationFromEuler(rotation.set(rx,ry,rz)).elements
     e[12]=p.x-e[0]*p.x-e[4]*p.y-e[8]*p.z
     e[13]=p.y+y-e[1]*p.x-e[5]*p.y-e[9]*p.z
     e[14]=p.z-e[2]*p.x-e[6]*p.y-e[10]*p.z
-    if(name==='head'){head.copy(m);facial=true}
+    if(contact&&name.endsWith('Leg')){
+      // The toe rotates below ground, especially with fins. Lift the rigid leg
+      // by the measured penetration, keeping the resting sole clearance.
+      let sole=Infinity
+      for(let j=p.start;j<end;j+=3)sole=Math.min(sole,e[5]*base[j+1]+e[9]*base[j+2]+e[13])
+      e[13]+=contact*Math.max(0,.004*r.scale-sole)
+    }
+    if(name==='head'){
+      head.copy(m);facial=true
+      anchors.headPose?.copy(m)
+    }
     else if(facial)m.premultiply(head)
     const bend=curve/((mouth?.074:.057)**2*r.scale)
     for(let j=p.start;j<end;j+=3){
@@ -521,7 +576,7 @@ export function animate(hero,stage,t){
       const z=base[j+2]
       if(eye||mouth){
         const dx=x-p.x
-        x=p.x+sx*dx
+        x=p.x+sx*dx+(eye&&j>=p.focus?glance:0)
         v=p.y+sy*(v-p.y)+dx*dx*bend
       }
       const nx=src[j],ny=src[j+1],nz=src[j+2]

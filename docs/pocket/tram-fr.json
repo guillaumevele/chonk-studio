@@ -1,0 +1,97 @@
+{
+  "lang": "fr",
+  "projectId": "tram-5-modes-v14",
+  "name": "Le dernier tram",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": {
+        "horde": 2,
+        "arsenal": "ladder",
+        "station": "hall"
+      },
+      "id": "watch",
+      "title": "La relève",
+      "place": "Armes évolutives · Billetterie",
+      "gear": [
+        "Rotation",
+        "Relais",
+        "Bobine double"
+      ],
+      "story": "Chaque élimination change ton arme. Tiens le quai, puis entre dans la billetterie pour rallumer la balise de Jo.",
+      "seed": 613,
+      "difficulty": 2
+    },
+    {
+      "rules": {
+        "horde": 1,
+        "arsenal": "precision",
+        "station": "platform",
+        "survival": true
+      },
+      "id": "watch",
+      "title": "Une seule vie",
+      "place": "Précision · Quai",
+      "gear": [
+        "Précision",
+        "Relais",
+        "Bobine double"
+      ],
+      "story": "La rame est à découvert. Garde tes distances et aligne chaque tir. Si tu tombes, la partie est terminée.",
+      "seed": 613,
+      "difficulty": 2
+    },
+    {
+      "rules": {
+        "horde": 2
+      },
+      "id": "watch",
+      "title": "Le dernier tram",
+      "place": "Classique · Quai",
+      "gear": [
+        "Carabine",
+        "Relais",
+        "Bobine double"
+      ],
+      "story": "Jo tient la cabine. Protège le quai à la carabine, puis rejoins chaque balise dorée. Maintiens A pour tirer et recharge avec B.",
+      "seed": 613,
+      "difficulty": 2
+    },
+    {
+      "rules": {
+        "horde": 3,
+        "arsenal": "rapid",
+        "station": "hall"
+      },
+      "id": "watch",
+      "title": "En rafale",
+      "place": "Automatique · Billetterie",
+      "gear": [
+        "Automatique",
+        "Relais",
+        "Bobine double"
+      ],
+      "story": "La horde accélère. Maintiens A, surveille ton chargeur et rejoins la billetterie. Une onde prête se libère avec B.",
+      "seed": 613,
+      "difficulty": 2
+    },
+    {
+      "rules": {
+        "horde": 2,
+        "arsenal": "scatter",
+        "station": "platform"
+      },
+      "id": "watch",
+      "title": "À bout portant",
+      "place": "Dispersion · Quai",
+      "gear": [
+        "Dispersion",
+        "Relais",
+        "Bobine double"
+      ],
+      "story": "Le brouillard a gagné les rails. Attire les zombies à moins de 6,5 m pour en toucher plusieurs en un tir.",
+      "seed": 613,
+      "difficulty": 2
+    }
+  ]
+}

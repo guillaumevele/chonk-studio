@@ -1,33 +1,36 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>Pocket Studio · Atelier</title>
 <meta name="description" content="Crée une cartouche dans ton navigateur. Personnalise un monde, teste les deux fins et emporte ton jeu hors ligne.">
-<meta name="theme-color" content="#f6f5f0">
+<meta name="theme-color" content="#f8f7f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fc6324' d='M3 3h20l6 6v8l-6 6h-9L3 30z'/%3E%3Cpath stroke='white' stroke-width='3' d='M7 13h10m-5-5v10'/%3E%3Ccircle cx='22' cy='12' r='2'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /*fonts*/
 *{box-sizing:border-box}
-:root{--ink:#212326;--tone:#fc6324;--line:#d8d6ce;--paper:#f6f5f0;color:var(--ink);font:500 15px DM,system-ui;background:var(--paper)}
+:root{--ink:#182d39;--ivory:#fffae8;--honey:#ffd27c;--line:#d0d5d2;--paper:#f8f7f2;--soft:#e9ece8;color:var(--ink);font:500 15px DM,system-ui;background:var(--paper)}
 body{margin:0}header,.row,.logo,.tabs,.bar,nav,footer{display:flex;align-items:center;gap:12px}
-header{height:80px;border-bottom:1px solid var(--line);justify-content:space-between}
+header{height:72px;border-bottom:1px solid var(--line);justify-content:space-between}
 header,.wrap{margin:auto;width:min(94%,1340px)}
 .logo{font-size:23px;letter-spacing:-1.1px;font-weight:900;gap:9px}
 .logo svg{width:32px;height:32px}
 button,input,textarea,select{font:inherit;color:inherit;max-width:100%;border:1px solid var(--line);border-radius:11px;background:#fff}
-button,select{cursor:pointer}button{font-weight:720;padding:11px 16px;transition:background .15s;border-color:transparent;background:#e8e7df}
-button:hover:not(:disabled){background:#deddd4}button:active{filter:brightness(.91)}
+button,select{cursor:pointer}button{font-weight:740;padding:11px 16px;transition:background .15s;border-color:transparent;background:var(--soft)}
+button:hover:not(:disabled){background:#dce3e0}button:active:not(:disabled){filter:brightness(.91)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #006f78;outline-offset:3px}
-#download,.ink,#gallery button[aria-pressed=true]{color:white;background:var(--ink)}
-#download:hover,.ink:hover:not(:disabled){background:#393a3b}
+#download{color:var(--ink);background:#fffdf9;border-color:#aab8bb}
+#download:hover:not(:disabled){background:var(--soft)}
+.primary,.ink,#gallery button[aria-pressed=true]{color:var(--ivory);background:var(--ink)}
+.primary:hover:not(:disabled),.ink:hover:not(:disabled){background:#2b4859;color:var(--ivory)}
 #count{color:#953812;margin-left:4px}
-nav{margin:25px 0 20px;gap:8px;flex-wrap:wrap}
-nav button{display:inline-flex;align-items:center;gap:10px;border-radius:26px;padding:11px 18px;font-size:15px}
+nav{margin:18px 0 22px;gap:8px;flex-wrap:wrap}
+nav button{display:inline-flex;align-items:center;gap:10px;border-color:var(--line);background:#fffdf9;font-size:15px}
 nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-nav button[aria-pressed=true] svg{stroke:#ff986b}
-main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start;gap:clamp(22px,3vw,52px)}
+nav button[aria-pressed=true]{border-color:var(--ink)}
+nav button[aria-pressed=true] svg{stroke:var(--honey)}
+main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(330px,1fr);align-items:start;gap:clamp(22px,2.5vw,36px)}
 section,aside{min-width:0}
-#frame{aspect-ratio:1.6;border-radius:19px;overflow:hidden;background:#0d1925;box-shadow:0 10px 24px #38312414}
+#frame{aspect-ratio:1.6;border-radius:19px;overflow:hidden;background:#0d1925;box-shadow:0 3px 0 var(--ink),0 10px 22px #182d3917}
 iframe{width:100%;height:100%;border:0;display:block}
 #frame:fullscreen{border-radius:0}
 .bar,footer{justify-content:space-between}
@@ -42,55 +45,158 @@ label :is(input,textarea,select){margin-top:5px;font-size:16px}
 .row{align-items:flex-end}
 .row>*{min-width:0}
 form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-input[type=color]{height:44px;padding:4px 6px}
+input[type=color]{height:44px;padding:5px;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
 .tint{flex:0 0 68px}
 #reroll{height:44px}
 fieldset{padding:0;margin:0;border:0}
 legend{margin-bottom:5px}
-.tabs{gap:4px;padding:4px;border-radius:13px;background:#e8e7df}
+.tabs{gap:4px;padding:4px;border-radius:13px;background:var(--soft)}
 .tabs button{flex:1;background:none;padding:8px 3px;font-size:14px}
-.tabs button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #0001}
+.tabs button[aria-pressed=true]{background:#fff;border-color:#c3ccc9;box-shadow:0 2px 3px #182d3914}
 textarea{resize:vertical;min-height:84px;line-height:1.35}
-summary{cursor:pointer;padding:9px 0}
+summary{cursor:pointer;padding:11px 0;border-block:1px solid var(--line)}
+summary::marker{color:#b64210}
 details label{margin:7px 0 12px}
 footer{padding:18px 0 30px;border-top:1px solid var(--line);flex-wrap:wrap;font-size:13px;color:#625f58}
 footer button{padding:9px 12px}
 aside{padding-bottom:22px}
-.primary{background:var(--tone);color:#211e19}
-.primary:hover:not(:disabled){background:#ff7e42}
+.primary{font-weight:770}
 .buttons>*{flex:1}
 #note{min-height:21px;font-size:14px;margin:0;color:#415c53;overflow-wrap:anywhere}
 #note.error{color:#a12716}
 dialog{background:var(--paper);color:inherit;border:0;border-radius:21px;width:min(525px,92%);padding:22px;max-height:85dvh}
-dialog::backdrop{background:#12131c85}
+dialog::backdrop{background:#182d3999}
 dialog h2{margin:0;letter-spacing:-.04em}
+#gift{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff3d9;border-color:#e4c990}
+#gift:hover{background:#ffebbe}
+#gift,#giftDialog button{-webkit-tap-highlight-color:transparent}
+#giftDialog{overscroll-behavior:contain}
+#giftDialog{width:min(476px,92%);max-height:92dvh;padding:clamp(16px,4vw,25px)}
+#giftDialog .bar{margin:0;align-items:center}
+#giftDialog h2{font-size:clamp(21px,5vw,25px);line-height:1.15;text-wrap:balance}
+#giftClose{font-size:14px;padding:10px 12px}
+#giftGame{display:flex;align-items:center;gap:12px;padding:14px 0;margin:13px 0 0;border-top:1px solid var(--line)}
+#giftChip{flex:none;position:relative;width:28px;height:32px;background:var(--ink);border-radius:4px 7px 4px 4px}
+#giftChip::before,#giftChip::after{content:'';position:absolute;inset:5px 4px 11px;background:var(--cover);border-radius:2px}
+#giftChip::after{inset:25px 7px 0;background:repeating-linear-gradient(90deg,var(--honey) 0 2px,transparent 2px 4px);border-radius:0}
+#giftName{font-weight:770;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+#giftInfo,#giftPrivacy{margin:0;color:#425967;font-size:14px;line-height:1.45}
+#giftInfo{margin-bottom:16px}
+#giftNames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px}
+#giftCount{float:right;font-weight:550;font-size:13px;font-variant-numeric:tabular-nums;color:#425967}
+#giftMessage{min-height:84px;margin-top:5px;font-size:16px}
+#giftPrivacy{font-size:13px}
+#giftError{color:#a12716;font-size:14px;margin:0}
+#giftError:empty{display:none}
 #importNote{font-size:14px;color:#625f58;margin:10px 0}
 #importNote.error{color:#a12716}
+#library{padding:clamp(14px,4vw,22px);overscroll-behavior:contain}
+#library .bar{margin:0 0 16px;align-items:center}
+#library h2{font-size:clamp(19px,5vw,23px)}
+#packActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#packActions button{flex:1 1 auto;padding-inline:10px;font-size:14px;min-height:44px}
+#library .row{align-items:stretch}
+#watchSettings{flex-wrap:wrap}
+#watchSettings label{flex:1 1 152px}
+#library .row button{padding-inline:10px}
+#library #composePack[aria-expanded=true]{background:none;padding:0;text-align:left;min-height:30px;text-decoration:underline;text-underline-offset:4px}
+#packName{margin-top:5px}
+#packBar:not([hidden]){position:sticky;bottom:-1px;z-index:1;background:var(--paper);padding:10px 0 0;box-shadow:0 -8px 12px -10px #182d3955}
+#packButtons{display:flex;flex-wrap:wrap;gap:7px}
+#packButtons button{flex:1 1 auto;padding:10px 8px;min-height:44px;font-size:14px}
+#packGift{background:#ffdf92;color:var(--ink)}
+#packGift:hover:not(:disabled){background:#ffd27c}
+#packQueue li{scroll-margin-block:14px 145px}
+#giftArt{display:block;width:93px;height:76px;flex:none;border-radius:10px;overflow:hidden}
+#giftArt svg{width:100%;height:100%;display:block}
+#giftRecipient{display:block;font-size:21px;line-height:1.04;font-weight:840;letter-spacing:-.03em;overflow-wrap:anywhere;margin:0 0 5px}
+#giftRecipient:empty{display:none}
+#giftPilot{display:flex;gap:9px;align-items:center;min-height:38px;line-height:1.3}
+#giftPilot input{width:20px;height:20px;margin:0;accent-color:var(--ink);flex:none}
+#giftPilot[hidden],#giftArt[hidden]{display:none}
+#giftGame>div{min-width:0}
+#giftPilot small{display:block;color:#425967;font-size:13px;font-weight:550;margin-top:3px}
+@media(max-height:520px){#packBar:not([hidden]){position:static}#packQueue li{scroll-margin-block:10px}}
+@media(max-width:370px){#packButtons button{font-size:13px;padding:7px 5px}#giftArt{width:70px;height:65px}}
+#packQueue{list-style:none;padding:0;display:grid;gap:7px;margin:14px 0}
+#packQueue li{display:flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:14px;padding:5px;background:white}
+#packQueue label{display:flex;align-items:center;gap:9px;padding:7px 4px;cursor:pointer;min-height:44px}
+#packQueue input{width:20px;height:20px;margin:0;accent-color:var(--ink);flex:none}
+#packQueue span{overflow-wrap:anywhere;line-height:1.3}
+#packQueue small{display:block;color:#415c53;font-weight:550;margin-top:3px}
+#packQueue button{display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none}
+#packQueue svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#packLabel:not([hidden]){display:block;margin-top:12px}
+#packHint,#packStatus{font-size:14px;color:#425967;margin:10px 0}
 #shelf{display:grid;gap:7px;margin:18px 0}
-#shelf button{text-align:left;overflow-wrap:anywhere;display:flex;gap:14px;align-items:center}
-#shelf i{width:17px;height:17px;border-radius:5px;flex:none}
-#shelf small{margin-left:auto;white-space:nowrap}p{line-height:1.5}
+#shelf button{text-align:left;overflow-wrap:anywhere;display:grid;grid-template-columns:17px minmax(0,1fr);gap:4px 11px;align-items:center}
+#shelf i{width:17px;height:17px;border-radius:5px;grid-row:span 2}
+#shelf small{font-weight:550;line-height:1.35;color:#415c53;text-wrap:balance}p{line-height:1.5}
+#shelf bdi{display:block}
+@media(min-width:520px){#shelf bdi{display:inline}#shelf bdi::before{content:' · '}}
 [hidden]{display:none!important}
 @media(min-width:901px){section{position:sticky;top:15px}}
 @media(min-width:611px){#gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}#gallery button{padding:10px 6px;justify-content:center;gap:6px}}
 @media(min-width:611px) and (max-width:760px){#gallery button{font-size:13px}}
 @media(max-width:900px){main{grid-template-columns:1fr;gap:0}.wrap,header{width:min(92%,700px)}header{height:65px}nav{margin:16px 0}#guide{font-size:14px}nav button{flex:1;padding:10px 6px;justify-content:center;gap:6px}.logo{font-size:19px}.logo svg{width:26px}.bar{margin:13px 0 20px}}
 @media(max-width:610px){header button{font-size:13px;padding:10px}nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}nav button{font-size:clamp(10px,2.85vw,13px);padding:8px 0;gap:4px;flex-direction:column;border-radius:12px;letter-spacing:-.03em}nav svg{width:20px;height:20px}#frame{border-radius:12px}.bar{align-items:center}#full{font-size:0;padding:13px}#full svg{margin:0}.row{gap:8px}.buttons button{padding-inline:6px}footer{gap:7px}}
-@media(pointer:coarse) and (orientation:portrait),(max-width:610px) and (orientation:portrait){#frame{aspect-ratio:auto;height:clamp(580px,72dvh,730px)}}
+@media(min-width:901px) and (max-height:800px){
+ header{height:60px}nav{margin:12px 0 16px}form{gap:10px}h1{margin-bottom:12px}
+ .bar{margin:12px 0 16px}
+}
+@media(max-width:610px){
+ .wrap,header{width:95%}header{height:58px}nav{margin:10px 0 14px}
+ nav button{font-size:clamp(10.5px,3vw,13px)}
+}
+@media(pointer:coarse) and (orientation:portrait),(max-width:610px) and (orientation:portrait){#frame{aspect-ratio:auto;height:clamp(460px,calc(100svh - 220px),730px)}}
+#language{width:auto;margin-left:auto;font-weight:740;padding:10px 8px}
+#languageNote{margin:0 0 12px;color:#425967;font-size:14px}
+html[lang=en] nav{margin-bottom:10px}
+@media(max-width:480px){
+ header{gap:6px}.logo span{position:absolute;width:1px;height:1px;overflow:hidden}
+ #language{padding:9px 5px;font-size:14px}#languageNote{font-size:12px;margin-bottom:8px}
+}
+@media(max-width:610px) and (orientation:portrait){
+ html[lang=en] #frame{height:clamp(430px,calc(100svh - 256px),730px)}
+}
+#gallery{grid-template-columns:repeat(30,minmax(0,1fr));display:grid}
+#gallery button{grid-column:span 5;min-width:0}
+#gallery button:nth-child(n+7){grid-column:span 6}
+.cartridge{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:12px}
+.cartridge h1{margin:0;font-size:clamp(22px,2.1vw,30px)}
+.cartridge label{flex:none;display:flex;align-items:center;gap:6px}
+#gameLang{margin:0;width:auto;padding:7px 6px;font-size:14px}
+@media(min-width:611px) and (max-width:855px){#gallery button{flex-direction:column;gap:2px}}
+@media(max-width:610px){#gallery button{font-size:clamp(10px,2.4vw,13px);padding-inline:0;letter-spacing:-.03em}#gallery{gap:3px}}
+@media(max-width:370px){.cartridge h1{font-size:20px}}
 </style></head>
 <body>
-<header><div class="logo"><!--logo-->Pocket Studio</div><button id="saves">Mes cartouches <span id="count"></span></button></header>
+<header><div class="logo"><!--logo--><span>Pocket Studio</span></div>
+<select id="language" aria-label="Langue de l’atelier"><option value="fr" lang="fr">FR</option><option value="en" lang="en">EN</option></select>
+<button id="saves">Mes cartouches <span id="count"></span></button></header>
 <div class="wrap">
 <nav id="gallery" aria-label="Choisir le type de jeu"></nav>
+<p id="languageNote" lang="en" hidden>Choose the game language on your cartridge. Your own writing stays as you wrote it.</p>
 <main><section><div id="frame"><iframe id="preview" title="Jeu en cours de création" allowfullscreen></iframe></div>
 <div class="bar"><p id="guide"></p><button id="full" aria-label="Plein écran"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg>Plein écran</button></div>
 </section>
-<aside><h1>Ta cartouche</h1>
+<aside><div class="cartridge"><h1>Ta cartouche</h1><label>Jeu<select id="gameLang"><option value="fr" lang="fr">FR</option><option value="en" lang="en">EN</option></select></label></div>
 <form id="settings">
-<div class="row"><label>Titre<input id="title" maxlength="32" required></label><label class="tint">Teinte<input type="color" id="tint"></label></div>
+<div class="row"><label>Titre<input id="title" spellcheck="false" maxlength="32" required></label><label class="tint">Teinte<input type="color" id="tint"></label></div>
 <div class="row"><label>Parcours<input id="seed" type="number" min="1" max="2147483647" required></label><button type="button" id="reroll">Autre parcours</button></div>
 <fieldset><legend>Difficulté</legend><div class="tabs" id="levels"><button type="button">Détente</button><button type="button">Normal</button><button type="button">Expert</button></div></fieldset>
-<div class="row" id="rulesBox"><label><span id="rule"></span><select id="value"></select></label><label id="styleBox">Technique<select id="style"><option value="choice">Choix en jeu</option><option value="pulse">Onde</option><option value="guard">Garde</option></select></label></div>
+<label id="circuitBox" hidden>Circuit<select id="circuit"></select></label>
+<div class="row" id="rulesBox"><label><span id="rule"></span><select id="value"></select></label>
+<label id="snowBox" hidden>Chaussée<select id="snow"><option value="dry">Sèche</option><option value="tracks">Neige évolutive</option></select></label>
+<label id="rescueBox" hidden>Mission<select id="rescue"><option value="expedition">Expédition</option><option value="free">Plongée libre</option></select></label>
+<label id="styleBox">Technique<select id="style"><option value="choice">Choix en jeu</option><option value="pulse">Onde</option><option value="guard">Garde</option><option value="dodge">Esquive et riposte</option></select></label></div>
+<div class="row" id="watchSettings" hidden>
+<label>Armement<select id="arsenal"><option value="classic">Carabine</option><option value="ladder">Rotation</option><option value="rapid">Automatique</option><option value="scatter">Dispersion</option><option value="precision">Précision</option></select></label>
+<label>Station<select id="station"><option value="platform">Quai</option><option value="hall">Quai et hall</option></select></label>
+<label>Défi<select id="survival"><option value="off">Classique</option><option value="on">Une seule vie</option></select></label>
+</div>
 <div class="row" id="stopSettings" hidden>
 <label>Paysage<select id="biome"><option value="bay">Baie</option><option value="forest">Forêt</option><option value="snow">Neige</option><option value="dusk">Crépuscule</option></select></label>
 <label>Mécanique<select id="variant"><option value="courier">Courrier</option><option value="memory">Mémoire</option><option value="relay">Relais</option><option value="duet">Duo</option></select></label>
@@ -113,9 +219,45 @@ dialog h2{margin:0;letter-spacing:-.04em}
 <label id="altBox">Seconde fin<textarea id="alternate" maxlength="155"></textarea></label>
 </details>
 <div class="row buttons"><button class="primary" id="apply">Essayer</button><button id="download" type="button">Exporter le jeu</button></div>
+<button id="gift" type="button" aria-haspopup="dialog" aria-controls="giftDialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C10 1 5 1 5 5.2 5 8 8.5 8 12 8Zm0 0c2-7 7-7 7-2.8C19 8 15.5 8 12 8Z"/></svg>Offrir</button>
 <p id="note" role="status"></p>
 </form>
 </aside></main>
 <footer><span>Flèches pour bouger · A et B pour agir · P pour la pause</span><div class="row"><button id="save">Garder une copie</button><button id="recipe">Projet MCP</button></div></footer></div>
-<dialog id="library"><div class="bar"><h2>Mes cartouches</h2><button id="close">Fermer</button></div><button id="load">Ouvrir un projet JSON</button><input id="upload" hidden type="file" accept=".json,application/json"><p id="importNote" role="status">Choisis le fichier créé avec « Projet MCP ». Garde une copie des changements en cours avant de le remplacer.</p><div id="shelf"></div><button id="pack" class="ink">Exporter la collection</button></dialog>
+<dialog id="library" aria-labelledby="libraryTitle">
+<div class="bar"><h2 id="libraryTitle">Mes cartouches</h2><button id="close">Fermer</button></div>
+<div id="packActions">
+<button id="load">Ouvrir un projet JSON</button><input id="upload" hidden type="file" accept=".json,application/json">
+<button id="starterPack">Personnaliser Pocket Six</button>
+<button id="composePack" aria-expanded="false" aria-controls="packQueue"></button>
+</div>
+<p id="importNote" role="status">Choisis le fichier créé avec « Projet MCP ». Garde une copie des changements en cours avant de le remplacer.</p>
+<div id="shelf"></div>
+<label id="packLabel" hidden><span></span><input id="packName" maxlength="32" required></label>
+<p id="packHint" hidden></p>
+<ol id="packQueue" hidden></ol>
+<div id="packBar"><div id="packButtons">
+<button id="pack" class="ink">Exporter la collection</button>
+<button id="packGift" aria-haspopup="dialog" aria-controls="giftDialog" hidden>Offrir</button>
+<button id="packRecipe" hidden>Garder le projet</button></div>
+<p id="packStatus" role="status" hidden></p></div>
+</dialog>
+<dialog id="giftDialog" aria-labelledby="giftHeading" aria-describedby="giftName giftInfo giftPrivacy">
+<div class="bar"><h2 id="giftHeading">Offrir ce jeu</h2><button id="giftClose" type="button">Annuler</button></div>
+<div id="giftGame"><i id="giftChip" aria-hidden="true"></i><span id="giftArt" hidden></span><div><span id="giftRecipient" dir="auto"></span><span id="giftName" lang="fr"></span></div></div>
+<p id="giftInfo">Un fichier HTML contient le jeu et une carte à imprimer.</p>
+<form id="giftForm" autocomplete="off">
+<div id="giftNames">
+<label>Pour<input id="giftTo" required maxlength="32" autocomplete="off" spellcheck="false" autofocus></label>
+<label>Signature (facultative)<input id="giftFrom" maxlength="32" autocomplete="off" spellcheck="false"></label>
+</div>
+<label id="giftPilot" hidden><input type="checkbox" id="asPilot"><span></span></label>
+<div><span id="giftCount">0 / 180</span><label for="giftMessage">Message (facultatif)</label>
+<textarea id="giftMessage" rows="3" maxlength="180" aria-describedby="giftCount" autocomplete="off" spellcheck="false"></textarea></div>
+<label id="giftTiming" hidden>Afficher le message<select id="giftReveal"><option value="start">Sur la carte</option><option value="first_goal">Après la première étape</option></select></label>
+<p id="giftPrivacy">Ces informations figurent uniquement dans le fichier cadeau. L’atelier les efface à la fermeture de cette fenêtre.</p>
+<p id="giftError" role="alert"></p>
+<button id="giftDownload" class="primary" type="submit">Télécharger le cadeau</button>
+</form>
+</dialog>
 <!--scripts--></body></html>

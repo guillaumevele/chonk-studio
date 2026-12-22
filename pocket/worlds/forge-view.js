@@ -215,18 +215,18 @@ export function view({scene,camera,hero,THREE:T,c}){
       const on=active&&a.k===s.arm,k=a.k,f=a.fist;
       const reach=on?smooth(t/52)*(1-smooth((t-188)/13)):0;
       // A successful parry sends the fist back up. Keep the player visible during the melody.
-      const recoil=tune&&s.cracked?smooth((t-100)/8)*(1-smooth((t-170)/17)):0;
+      const recoil=s.sealed||tune&&s.cracked?smooth((t-100)/8)*(1-smooth((t-170)/17)):0;
       const lift=on?recoil+smooth(t/52)*(1-smooth((t-87)/13))+smooth((t-185)/15):0;
       const idle=broken?0:1.04+.21*sin(time*3+k);
       f.position.set(k*5.2*(1-reach)+s.target.x*reach,idle*(1-reach)+lift*reach*4.25,
         -2.05*(1-reach)+s.target.z*reach);
-      f.rotation.z=k*.19*(1-reach);a.band.material.color.setHex(on&&t>=100?ice:flame);
+      f.rotation.z=k*.19*(1-reach);a.band.material.color.setHex(on&&t>=100&&!s.sealed?ice:flame);
       shoulder.set(k*2.83,4.18+body.position.y,-4.32);wrist.copy(f.position);wrist.y+=1.84;
       const e=a.elbow.position;e.lerpVectors(shoulder,wrist,.48);e.x+=k*1.72;e.y+=1.07;e.z-=.64;
       link(a.upper,shoulder,e);link(a.lower,e,wrist);
       a.shade.position.set(f.position.x,.032,f.position.z);
     }
-    target.position.set(s.target.x,0,s.target.z);target.visible=active&&t<189&&!s.cracked;
+    target.position.set(s.target.x,0,s.target.z);target.visible=active&&t<189&&!s.cracked&&!s.sealed;
     outer.material.color.setHex(cue||t>=100?ice:flame);
     timer.visible=t<100;timer.scale.x=timer.scale.y=4.7*(1-t/100);
     floor.material.color.copy(outer.material.color);

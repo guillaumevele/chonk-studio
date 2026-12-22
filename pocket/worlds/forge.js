@@ -102,9 +102,13 @@ function finish(s){
 function press(s,c){
   const t=++s.clock;
   if(t===1){s.arm*=-1;s.cracked=false;s.combo=0}
+  const dodge=s.style==='dodge'&&s.mode!=='tune';
+  if(dodge&&t===1)s.sealed=false;
   if(t<=46){s.target.x=s.x;s.target.z=s.z}
   const d=dist(s,s.target);
   if(t===100){
+    // A hit on the ground exposes a lock. Stepping out or dashing both work.
+    if(dodge)s.sealed=d<2.35;
     impact(s,s.target,0xff8a37);note(s,72,48);
     if(d<2.35){
       if(s.guard&&s.mode==='tune'){
@@ -114,7 +118,7 @@ function press(s,c){
       }else damage(s,s.target);
     }
   }
-  if(t>=102&&t<189&&!s.cracked&&s.mode!=='tune'&&s.attack===20&&d<(s.style==='pulse'?4.4:2.85)){
+  if(t>=102&&t<189&&!s.cracked&&!s.sealed&&s.mode!=='tune'&&s.attack===20&&d<(s.style==='pulse'?4.4:2.85)){
     s.combo++;impact(s,s.target,0x8effed);note(s,220,440);
     if(s.combo>=(c.rules?.armor??2)){
       s.cracked=true;
@@ -155,6 +159,9 @@ export function hud(s,c){
   const hint=choice?'Que faire de '+c.companion+' ? A brise, B sauve':
     !s.stage?(s.style==='guard'?'B sans bouger pour te soigner en parant':s.style==='pulse'?'Maintiens A pour frapper toute la zone':'Approche des scarabées et maintiens A'):
     s.cracked?(tune?c.companion+' reprend la mélodie…':'Le métal cède. Prépare la suite.'):
+    s.style==='dodge'&&!tune&&t<46?'Attends la cible, puis sors du cercle.':
+    s.style==='dodge'&&!tune&&t>=46&&t<100?'Sors du cercle maintenant !':
+    s.sealed?'Verrou fermé. Évite le prochain coup.':
     t>=100?(tune?'Reste dans le cercle au prochain coup':'Près du poing, maintiens A pour frapper'):
     tune?(t>=80?'Maintenant ! B sans bouger':'Reste au centre. Pare quand le cercle bleuit'):
     t>=46?'Sors du cercle avec le stick et B':'B seul pour parer, stick et B pour esquiver';

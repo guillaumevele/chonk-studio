@@ -1,0 +1,39 @@
+{
+  "lang": "fr",
+  "projectId": "trois-sapins-14",
+  "name": "La cloche du col",
+  "mode": "library",
+  "missions": [
+    {
+      "rules": {
+        "turbo": 1,
+        "snow": "tracks",
+        "circuit": 2
+      },
+      "id": "race",
+      "title": "La cloche du col",
+      "place": "Coupe des Trois Sapins",
+      "hero": "Lou",
+      "companion": "Alba",
+      "color": "#db3547",
+      "gear": [
+        "Pneus hiver",
+        "À la corde",
+        "Dernier élan"
+      ],
+      "chapters": [
+        "Remonter la file",
+        "Tenir les lacets",
+        "Garder le podium"
+      ],
+      "story": "Le vainqueur repart avec une coupe. Les trois premiers font sonner la cloche du village. Lou veut la faire entendre à son frère, de l’autre côté du col.",
+      "ending": "Le kart est si bas que Lou n’atteint pas la corde. Alba lui prête ses épaules. Trois coups. De la vallée monte un quatrième, minuscule.",
+      "alternate": "Lou grimpe sur le capot du coupé et tire la corde. Trois éclats percent la nuit sur le versant opposé. Son frère répond avec sa lampe.",
+      "seed": 247,
+      "finaleTitles": [
+        "À quatre mains",
+        "De l’autre côté"
+      ]
+    }
+  ]
+}
