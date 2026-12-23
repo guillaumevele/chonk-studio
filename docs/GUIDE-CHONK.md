@@ -2,11 +2,11 @@
 
 **Turn one sentence into a retro game you can play, test and share.** Chonk Studio is the first project in this repository, before Pocket Studio. [Back to Pocket Studio](../README.md) · [Français](GUIDE-CHONK.fr.md)
 
-<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="chonk-studio.gif" width="640" alt="Four Chonk Studio games in action, from the rings of Orbite to the rooftops of Neon Pier"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/pocket-studio/main/docs/chonk-studio.mp4"><img src="chonk-studio.gif" width="640" alt="Four Chonk Studio games in action, from the rings of Orbite to the rooftops of Neon Pier"></a></p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4">Download the demo with sound · 17 seconds</a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/pocket-studio/main/docs/chonk-studio.mp4">Download the demo with sound · 17 seconds</a></p>
 
-Describe a hero and a challenge to your AI agent. Chonk Studio adapts a tested platform course to your idea, lets a robot play it with the game's own physics, and exports a single HTML file that runs offline on a 3D handheld console in your browser. [Open the platformer workshop](https://guillaumevele.github.io/chonk-studio/).
+Describe a hero and a challenge to your AI agent. Chonk Studio adapts a tested platform course to your idea, lets a robot play it with the game's own physics, and exports a single HTML file that runs offline on a 3D handheld console in your browser. [Open the platformer workshop](https://guillaumevele.github.io/pocket-studio/).
 
 It works with Mistral Vibe, Claude Code, Claude Desktop, Codex and other stdio MCP clients. The server requires no model key.
 
@@ -23,8 +23,8 @@ The agent calls `start`, then `validate_creation` for the purple shell, `playtes
 Requires Node.js 20 or later.
 
 ```sh
-git clone https://github.com/guillaumevele/chonk-studio.git
-cd chonk-studio
+git clone https://github.com/guillaumevele/pocket-studio.git
+cd pocket-studio
 npm ci
 npm run demo
 ```
@@ -64,7 +64,7 @@ In the workshop, pick a weapon, a shell and a sky, watch the robot try your chan
 
 The sections below are the complete Chonk Studio documentation, as it stood at the repository root.
 
-[Platformer workshop](https://guillaumevele.github.io/chonk-studio/) · [Build a shell](https://guillaumevele.github.io/chonk-studio/hardware/pocket/index.html?lang=en) · [Connect an agent to Chonk Studio](CONNECTION.md)
+[Platformer workshop](https://guillaumevele.github.io/pocket-studio/) · [Build a shell](https://guillaumevele.github.io/pocket-studio/hardware/pocket/index.html?lang=en) · [Connect an agent to Chonk Studio](CONNECTION.md)
 
 **Play all four games.** Unzip the project, open a cartridge in your browser and press Enter or tap A. No server needed.
 

@@ -1,10 +1,10 @@
 # Pocket Studio
 
-[Create a cartridge](https://guillaumevele.github.io/chonk-studio/pocket/?lang=en#village) · [Play the campaign, in French](https://guillaumevele.github.io/chonk-studio/pocket/ville.html) · [Play on Pocket 01](https://guillaumevele.github.io/chonk-studio/pocket/reef-en.html)
+[Create a cartridge](https://guillaumevele.github.io/pocket-studio/pocket/?lang=en#village) · [Play the campaign, in French](https://guillaumevele.github.io/pocket-studio/pocket/ville.html) · [Play on Pocket 01](https://guillaumevele.github.io/pocket-studio/pocket/reef-en.html)
 
 Build a small game in your browser or connect an MCP client for longer stories. Open the local workshop with `npm ci` and `npm run studio:offline`, then open `Pocket-Studio.html` in your browser. The links above point to the published edition, which may have different features.
 
-[Play Lou’s Sky Run](https://guillaumevele.github.io/chonk-studio/pocket/sky.html) · [Edit the flight](https://guillaumevele.github.io/chonk-studio/pocket/?lang=en&remix=sky) · [Français](README.fr.md)
+[Play Lou’s Sky Run](https://guillaumevele.github.io/pocket-studio/pocket/sky.html) · [Edit the flight](https://guillaumevele.github.io/pocket-studio/pocket/?lang=en&remix=sky) · [Français](README.fr.md)
 
 ## Revisit existing games
 
@@ -54,9 +54,9 @@ Try this collection with `world_create`.
 
 In **Zombies**, combine horde speed, weapon and location. Set `arsenal` to `classic` for a carbine, `ladder` to switch weapons after every elimination, `rapid` for automatic fire, `scatter` for spread or `precision` for precision fire. Choose `platform` or `hall` for `station` to play on the platform alone or open the ticket hall too. The **One life** challenge (`"survival":true` in `rules`) removes the second chance with any weapon. Existing recipes keep the carbine, platform and second chance.
 
-- **[Last Tram](https://guillaumevele.github.io/chonk-studio/pocket/tram.html)**. Turn with left and right, move with up and down. Hold **A** to fire. **B** reloads and releases a shockwave when charged. Stand on the gold beacons between waves. [Edit the horde](https://guillaumevele.github.io/chonk-studio/pocket/?lang=en#watch).
-- **[Aurora Queen](https://guillaumevele.github.io/chonk-studio/pocket/aurora.html)**. Hold **B** to absorb enemy shots, then release for a counterattack. `rules.volley` changes the queen’s firing pattern.
-- **[Race the cup](https://guillaumevele.github.io/chonk-studio/pocket/cup.html)**. Pick a vehicle, collect an item and look back before using it.
+- **[Last Tram](https://guillaumevele.github.io/pocket-studio/pocket/tram.html)**. Turn with left and right, move with up and down. Hold **A** to fire. **B** reloads and releases a shockwave when charged. Stand on the gold beacons between waves. [Edit the horde](https://guillaumevele.github.io/pocket-studio/pocket/?lang=en#watch).
+- **[Aurora Queen](https://guillaumevele.github.io/pocket-studio/pocket/aurora.html)**. Hold **B** to absorb enemy shots, then release for a counterattack. `rules.volley` changes the queen’s firing pattern.
+- **[Race the cup](https://guillaumevele.github.io/pocket-studio/pocket/cup.html)**. Pick a vehicle, collect an item and look back before using it.
 
 ## Hide a secret, rebuild a hamlet
 
@@ -106,7 +106,7 @@ Send this to `world_create`. It holds a flight with a cave in it, a hamlet to re
 ## What can I make?
 
 - **Quick start** (`npm run quick`) lets you name a game and play it on the virtual console.
-- **Workshop** lets you tune the rules, characters and endings. Try a different course seed or create a collection. In [Pocket Six](https://guillaumevele.github.io/chonk-studio/pocket/six.html), each game has its own design. Choose any of the eleven faceplates in Settings or select **Auto** to match the current game.
+- **Workshop** lets you tune the rules, characters and endings. Try a different course seed or create a collection. In [Pocket Six](https://guillaumevele.github.io/pocket-studio/pocket/six.html), each game has its own design. Choose any of the eleven faceplates in Settings or select **Auto** to match the current game.
 - **MCP** lets a connected agent turn a brief into a project using the available game types and rules. Ask it to list the supported mechanics first, tell you which requests do not fit, test the routes and return the HTML and editable project. The server runs locally. Your choice of agent determines which services see your brief.
 
 Try this with a connected agent.
@@ -119,7 +119,7 @@ The simulator checks whether routes can be finished. It cannot tell you whether 
 
 Open **Challenges** (**Défis** in French) on the game's title screen. Pick **Relaxed**, **Normal** or **Expert** and enter a nickname. Each mission keeps separate attempts by difficulty. Returning to a level resumes its unfinished run. A local top ten keeps each player's best winning result at that level. The nickname and scores stay in the browser, outside the gift and project files. File URLs and private browsing may not retain them. This is a shared-device challenge, with no online leaderboard.
 
-**[Fly the mail plane](https://guillaumevele.github.io/chonk-studio/pocket/vol.html)**. Steer with the arrow keys, use **A** to accelerate and **B** to brake. Before each arch, press **L**, the right shoulder button, or **Looping** when it appears. The three optional loops add 300 points each. Start with 3,000 points, lose 10 per second and 200 per missed attempt. Land to the left with **B**, or release the parcel above the ferry on the right with **A**. The simulator tests the harbour route without tricks and the ferry route with three loops. Both routes are open to either play style.
+**[Fly the mail plane](https://guillaumevele.github.io/pocket-studio/pocket/vol.html)**. Steer with the arrow keys, use **A** to accelerate and **B** to brake. Before each arch, press **L**, the right shoulder button, or **Looping** when it appears. The three optional loops add 300 points each. Start with 3,000 points, lose 10 per second and 200 per missed attempt. Land to the left with **B**, or release the parcel above the ferry on the right with **A**. The simulator tests the harbour route without tricks and the ferry route with three loops. Both routes are open to either play style.
 
 ## Race on three tracks
 

@@ -1,8 +1,8 @@
 # Pocket Studio · Connecter un agent
 
-[Retour au projet](../README.fr.md) · [English](README.md) · [Atelier](https://guillaumevele.github.io/chonk-studio/pocket/#race) · [Campagne](https://guillaumevele.github.io/chonk-studio/pocket/ville.html)
+[Retour au projet](../README.fr.md) · [English](README.md) · [Atelier](https://guillaumevele.github.io/pocket-studio/pocket/#race) · [Campagne](https://guillaumevele.github.io/pocket-studio/pocket/ville.html)
 
-Tu peux [créer une course personnalisée](https://guillaumevele.github.io/chonk-studio/pocket/gift.html?lang=fr) sans installer le serveur. Dans l’atelier, ouvre le fichier JSON avec **Mes cartouches → Ouvrir un projet JSON**. Clique sur **Essayer** puis sur **Exporter le jeu**. Offre le HTML et conserve le JSON.
+Tu peux [créer une course personnalisée](https://guillaumevele.github.io/pocket-studio/pocket/gift.html?lang=fr) sans installer le serveur. Dans l’atelier, ouvre le fichier JSON avec **Mes cartouches → Ouvrir un projet JSON**. Clique sur **Essayer** puis sur **Exporter le jeu**. Offre le HTML et conserve le JSON.
 
 ## Reprendre un jeu existant
 
@@ -44,7 +44,7 @@ Dans l’atelier, ouvre **Mes cartouches** puis **Personnaliser Pocket Six**. S�
 
 ## Choisir la langue du jeu
 
-[Jouer à Lou’s Sky Run en anglais](https://guillaumevele.github.io/chonk-studio/pocket/sky.html) · [Personnaliser le vol](https://guillaumevele.github.io/chonk-studio/pocket/?lang=en&remix=sky)
+[Jouer à Lou’s Sky Run en anglais](https://guillaumevele.github.io/pocket-studio/pocket/sky.html) · [Personnaliser le vol](https://guillaumevele.github.io/pocket-studio/pocket/?lang=en&remix=sky)
 
 Le sélecteur en haut de page règle la langue de l’atelier et de la carte. Le menu **Jeu** près de **Ta cartouche** change les commandes et le récit intégré. Les textes que tu as écrits restent intacts.
 
@@ -62,7 +62,7 @@ Essaie cette collection dans `world_create`.
 
 Dans **Zombies**, combine le rythme de la horde avec un armement et un lieu. Avec `arsenal`, choisis la carabine (`classic`), la rotation à chaque élimination (`ladder`), le tir automatique (`rapid`), la dispersion (`scatter`) ou la précision (`precision`). Avec `station`, choisis le quai (`platform`) ou ouvre aussi la billetterie (`hall`). Le défi **Une seule vie** (`"survival":true` dans `rules`) retire la seconde chance avec tout armement. Les anciennes recettes gardent la carabine, le quai et la seconde chance.
 
-Dans [Pocket Six](https://guillaumevele.github.io/chonk-studio/pocket/six-fr.html), utilise gauche et droite à l’accueil pour passer d’un jeu à l’autre. Dans les réglages, choisis l’un des onze motifs pour le garder, ou **Auto** pour que la console s’habille aux couleurs de chaque jeu.
+Dans [Pocket Six](https://guillaumevele.github.io/pocket-studio/pocket/six-fr.html), utilise gauche et droite à l’accueil pour passer d’un jeu à l’autre. Dans les réglages, choisis l’un des onze motifs pour le garder, ou **Auto** pour que la console s’habille aux couleurs de chaque jeu.
 
 ## Cacher un secret, relever un hameau
 
@@ -148,10 +148,10 @@ Les autres jeux apparaissent avec `checked: false`. Personne ne les a regardés,
 
 Ouvre **Défis** sur la couverture. Choisis **Détente**, **Normal** ou **Expert** et entre un pseudo. Chaque niveau garde sa partie en cours. Le classement local retient les dix meilleurs joueurs, avec une seule victoire par pseudo, celle qui a donné le meilleur résultat. Les scores et pseudos restent dans ce navigateur et ne partent pas avec le cadeau. Le stockage peut être temporaire en navigation privée ou si tu ouvres directement un fichier.
 
-- **[Le dernier tram](https://guillaumevele.github.io/chonk-studio/pocket/tram-fr.html)**. Pivote avec gauche et droite, avance et recule avec haut et bas. Maintiens **A** pour tirer. **B** recharge et libère une onde si elle est prête. Rejoins les balises dorées. [Changer la horde](https://guillaumevele.github.io/chonk-studio/pocket/?lang=fr#watch).
-- **[La reine des aurores](https://guillaumevele.github.io/chonk-studio/pocket/aurora-fr.html)**. Maintiens **B** pour absorber les tirs, puis relâche pour riposter. Le réglage `rules.volley` change les salves de la reine.
-- **[Course](https://guillaumevele.github.io/chonk-studio/pocket/coupe.html)**. Choisis ton véhicule, attends le feu vert et accélère avec A. Maintiens R ou bas pour voir tes poursuivants. Utilise l’objet de ta caisse avec E ou A + haut. Seuls les temps réalisés sur le podium comptent.
-- **[Vol](https://guillaumevele.github.io/chonk-studio/pocket/vol.html)**. Pilote avec les flèches et accélère avec A. Avant chaque arche, presse L, la gâchette haute droite ou **Looping** quand le bouton apparaît. Tu pars avec 3 000 points. Une boucle en rapporte 300, une seconde de vol coûte 10 points et un échec en coûte 200. À gauche, amerris en freinant avec B. À droite, largue la partition avec A au-dessus du bac.
+- **[Le dernier tram](https://guillaumevele.github.io/pocket-studio/pocket/tram-fr.html)**. Pivote avec gauche et droite, avance et recule avec haut et bas. Maintiens **A** pour tirer. **B** recharge et libère une onde si elle est prête. Rejoins les balises dorées. [Changer la horde](https://guillaumevele.github.io/pocket-studio/pocket/?lang=fr#watch).
+- **[La reine des aurores](https://guillaumevele.github.io/pocket-studio/pocket/aurora-fr.html)**. Maintiens **B** pour absorber les tirs, puis relâche pour riposter. Le réglage `rules.volley` change les salves de la reine.
+- **[Course](https://guillaumevele.github.io/pocket-studio/pocket/coupe.html)**. Choisis ton véhicule, attends le feu vert et accélère avec A. Maintiens R ou bas pour voir tes poursuivants. Utilise l’objet de ta caisse avec E ou A + haut. Seuls les temps réalisés sur le podium comptent.
+- **[Vol](https://guillaumevele.github.io/pocket-studio/pocket/vol.html)**. Pilote avec les flèches et accélère avec A. Avant chaque arche, presse L, la gâchette haute droite ou **Looping** quand le bouton apparaît. Tu pars avec 3 000 points. Une boucle en rapporte 300, une seconde de vol coûte 10 points et un échec en coûte 200. À gauche, amerris en freinant avec B. À droite, largue la partition avec A au-dessus du bac.
 
 Le pilote automatique vérifie le port sans figure et le bac avec trois figures. Le joueur reste libre sur les deux trajets. Pour offrir le jeu, utilise **Offrir** dans l’atelier ou ajoute à **world_export** un objet **gift** avec **to** et, si tu le souhaites, **from**, **message** et **lang** (fr ou en). Toute personne qui reçoit le HTML cadeau peut lire la dédicace.
 

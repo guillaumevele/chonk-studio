@@ -1,6 +1,6 @@
 # Pocket 01 · From a file to an object
 
-[Back to Pocket Studio](../README.md) · [Français](BUILD.fr.md) · [Open the shell designer](https://guillaumevele.github.io/chonk-studio/hardware/pocket/index.html?lang=en)
+[Back to Pocket Studio](../README.md) · [Français](BUILD.fr.md) · [Open the shell designer](https://guillaumevele.github.io/pocket-studio/hardware/pocket/index.html?lang=en)
 
 **Start with the game.** Take a laptop to a friend’s place, disconnect from the network and open your exported HTML in a browser. Let them play a round. Keep the project JSON so you can change the next cartridge without rebuilding anything.
 
@@ -10,7 +10,7 @@
 
 The film shows the 3D model of Pocket 01. The parts in this repository make a **tabletop design with external power**. Its D-pad and two buttons are fixed decorations. The plan uses touch input. There is no battery, functional cartridge slot or automatic installer.
 
-**Status: digital prototype.** Fit, heat, touch alignment and frame rate on this hardware have yet to be verified on a physical build. Check the dimensions and availability before buying or printing anything. For a gift today, share the [game and postcard](https://guillaumevele.github.io/chonk-studio/pocket/gift.html). The open electronics and loose parts are for an adult-led prototyping project.
+**Status: digital prototype.** Fit, heat, touch alignment and frame rate on this hardware have yet to be verified on a physical build. Check the dimensions and availability before buying or printing anything. For a gift today, share the [game and postcard](https://guillaumevele.github.io/pocket-studio/pocket/gift.html). The open electronics and loose parts are for an adult-led prototyping project.
 
 ## Parts for one tabletop prototype
 
@@ -28,12 +28,12 @@ The film shows the 3D model of Pocket 01. The parts in this repository make a **
 
 1. **Check the electronics first.** Follow the [official display guide](https://www.raspberrypi.com/documentation/accessories/touch-display-2.html). Verify the screen and touch orientation in landscape and test the exported HTML in the Pi browser before fitting the shell.
 2. **Check one corner.** Read the [assembly notes](hardware/pocket/assembly.txt). Print [test-face](hardware/pocket/test-face.stl) and [test-rim](hardware/pocket/test-rim.stl) at actual size. Verify clearances with a dummy first. Stop if anything presses on the glass, board or cables.
-3. **Print matching parts.** [Get the parts ZIP](https://guillaumevele.github.io/chonk-studio/hardware/pocket/pocket.zip) and use the [orientation guide](hardware/pocket/guide.txt). Use the same revision of the face, cross and discs. For dimensions, see the [parametric source](hardware/pocket/pocket.py).
+3. **Print matching parts.** [Get the parts ZIP](https://guillaumevele.github.io/pocket-studio/hardware/pocket/pocket.zip) and use the [orientation guide](hardware/pocket/guide.txt). Use the same revision of the face, cross and discs. For dimensions, see the [parametric source](hardware/pocket/pocket.py).
 4. **Dry-fit with power disconnected.** Follow the assembly notes for mounting, insulation and cable clearance. Check stability, ventilation, thermal behaviour and touch responsiveness before longer sessions. Record any adjustments.
 5. **Change games.** Copy another trusted HTML file to the device and open it in the browser. The microSD running the OS stays in place. Keep your editable JSON separately.
 
 ## Smaller projects
 
-[Design a phone grip](https://guillaumevele.github.io/chonk-studio/hardware/grip/index.html?lang=en) · [Draw a charm](https://guillaumevele.github.io/chonk-studio/hardware/maker.html?lang=en) · [Print a microSD storage case](hardware/print/README.md)
+[Design a phone grip](https://guillaumevele.github.io/pocket-studio/hardware/grip/index.html?lang=en) · [Draw a charm](https://guillaumevele.github.io/pocket-studio/hardware/maker.html?lang=en) · [Print a microSD storage case](hardware/print/README.md)
 
 The grip and case are design studies. The case stores a loose card. Only the bare microSD fits into a reader.

@@ -2,11 +2,11 @@
 
 **Une phrase suffit pour créer un jeu rétro, le tester et le partager.** Chonk Studio est le premier projet de ce dépôt, avant Pocket Studio. [Retour à Pocket Studio](../README.fr.md) · [English](GUIDE-CHONK.md)
 
-<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4"><img src="chonk-studio.gif" width="640" alt="Quatre jeux Chonk Studio, des anneaux d’Orbite aux toits de Neon Pier"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/pocket-studio/main/docs/chonk-studio.mp4"><img src="chonk-studio.gif" width="640" alt="Quatre jeux Chonk Studio, des anneaux d’Orbite aux toits de Neon Pier"></a></p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/chonk-studio/main/docs/chonk-studio.mp4">Télécharger la démo en anglais avec le son · 17 s</a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/guillaumevele/pocket-studio/main/docs/chonk-studio.mp4">Télécharger la démo en anglais avec le son · 17 s</a></p>
 
-Décris un héros et son défi à ton agent. Chonk Studio adapte à ton idée un parcours de plateforme déjà éprouvé, le fait jouer par un robot qui suit la physique du jeu, puis l’exporte en un seul fichier HTML qui tourne hors ligne sur une console portable en 3D, dans ton navigateur. [Ouvrir l’atelier de plateforme](https://guillaumevele.github.io/chonk-studio/).
+Décris un héros et son défi à ton agent. Chonk Studio adapte à ton idée un parcours de plateforme déjà éprouvé, le fait jouer par un robot qui suit la physique du jeu, puis l’exporte en un seul fichier HTML qui tourne hors ligne sur une console portable en 3D, dans ton navigateur. [Ouvrir l’atelier de plateforme](https://guillaumevele.github.io/pocket-studio/).
 
 Il fonctionne avec Mistral Vibe, Claude Code, Claude Desktop, Codex et les autres clients MCP en stdio. Le serveur ne demande aucune clé de modèle.
 
@@ -23,8 +23,8 @@ L’agent appelle `start`, puis `validate_creation` pour la coque violette, `pla
 Il faut Node.js 20 ou plus récent.
 
 ```sh
-git clone https://github.com/guillaumevele/chonk-studio.git
-cd chonk-studio
+git clone https://github.com/guillaumevele/pocket-studio.git
+cd pocket-studio
 npm ci
 npm run demo
 ```
@@ -64,7 +64,7 @@ Dans l’atelier, choisis une arme, une coque et un ciel, regarde le robot essay
 
 Les sections ci-dessous reprennent toute la documentation de Chonk Studio, telle qu’elle figurait à la racine du dépôt.
 
-[Atelier de jeux de plateforme](https://guillaumevele.github.io/chonk-studio/?lang=fr) · [Préparer une coque](https://guillaumevele.github.io/chonk-studio/hardware/pocket/index.html?lang=fr) · [Connecter un agent à Chonk Studio](#branchement-du-client)
+[Atelier de jeux de plateforme](https://guillaumevele.github.io/pocket-studio/?lang=fr) · [Préparer une coque](https://guillaumevele.github.io/pocket-studio/hardware/pocket/index.html?lang=fr) · [Connecter un agent à Chonk Studio](#branchement-du-client)
 
 **Essaie les quatre jeux.** Décompresse le projet, ouvre une cartouche dans ton navigateur et appuie sur Entrée ou sur A. Aucun serveur requis.
 

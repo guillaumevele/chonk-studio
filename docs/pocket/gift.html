@@ -11,8 +11,8 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Pocket Studio · Game postcard">
 <meta property="og:description" content="Put someone behind the wheel. Enter a name, print the postcard and save their race project.">
-<meta property="og:url" content="https://guillaumevele.github.io/chonk-studio/pocket/gift.html">
-<meta property="og:image" content="https://guillaumevele.github.io/chonk-studio/pocket/share.jpg">
+<meta property="og:url" content="https://guillaumevele.github.io/pocket-studio/pocket/gift.html">
+<meta property="og:image" content="https://guillaumevele.github.io/pocket-studio/pocket/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -119,7 +119,7 @@ figcaption{margin-top:26px;font-size:14px;color:#415969;text-align:center}
 <button id="prepare" data-en="Save my race project (.json)" data-fr="Télécharger ma course (.json)"></button>
 <button id="print" data-en="Print or save as PDF" data-fr="Imprimer ou enregistrer en PDF"></button>
 <small id="result" role="status"></small>
-<small><a href="https://guillaumevele.github.io/chonk-studio/pocket/?lang=en#race" id="workshop" target="_blank" rel="noopener noreferrer" data-en="Open the workshop" data-fr="Ouvrir l’atelier"></a> · <span data-en="My games → Open a JSON project → Export game. Give them the HTML file and the postcard." data-fr="Mes cartouches → Ouvrir un projet JSON → Exporter le jeu. Offre le fichier HTML avec la carte."></span></small>
+<small><a href="https://guillaumevele.github.io/pocket-studio/pocket/?lang=en#race" id="workshop" target="_blank" rel="noopener noreferrer" data-en="Open the workshop" data-fr="Ouvrir l’atelier"></a> · <span data-en="My games → Open a JSON project → Export game. Give them the HTML file and the postcard." data-fr="Mes cartouches → Ouvrir un projet JSON → Exporter le jeu. Offre le fichier HTML avec la carte."></span></small>
 </aside>
 </main>
 <footer><strong data-en="Original sample · Lou’s Grand Prix" data-fr="Exemple original · Le Grand Prix de Lou"></strong>
@@ -182,7 +182,7 @@ function translate(){
  byId('lang').lang=lang==='fr'?'en':'fr';
  if(!personalised)byId('message').value=notes[lang];
  suggestTitle();
- byId('workshop').href='https://guillaumevele.github.io/chonk-studio/pocket/?lang='+lang+'#race';
+ byId('workshop').href='https://guillaumevele.github.io/pocket-studio/pocket/?lang='+lang+'#race';
  document.querySelectorAll('[data-sample]').forEach(a=>{
   a.href=(lang==='fr'?'lou':'lou-en')+a.dataset.sample;
   if(a.download)a.download=a.getAttribute('href');

@@ -5,7 +5,7 @@ import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const docs=fileURLToPath(new URL('../docs/',import.meta.url));
-const site='https://guillaumevele.github.io/chonk-studio/';
+const site='https://guillaumevele.github.io/pocket-studio/';
 const images={
  share:['pocket/share.jpg',1200,630],col:['pocket/col.jpg',960,600],tram:['pocket/tram.jpg',960,600],hamlet:['pocket/hamlet.jpg',1280,800],
  aurora:['pocket/aurora.jpg',960,600],lou:['pocket/lou.jpg',1280,860],louen:['pocket/lou-en.jpg',1280,860],
