@@ -4,9 +4,9 @@ I loved my Game Boy as a kid. Now I want to build a handheld for my nephew. Imag
 
 **[Play The Mountain Bell](https://guillaumevele.github.io/pocket-studio/pocket/col-en.html)** · **[Make a game for someone](https://guillaumevele.github.io/pocket-studio/pocket/gift.html)** · [Français](README.fr.md)
 
-[![Watch the 24-second film. A handheld snaps together. A kart race leads to a seaplane in a cave full of bells, a zombie king at the last tram stop, then the sea. One typed sentence becomes a snow race, first in English, then in French. A windmill goes up, the console comes apart and closes again, then twelve painted consoles spell Pocket Studio.](docs/pocket/film.webp)](https://guillaumevele.github.io/pocket-studio/pocket/Pocket-Studio.mp4)
+[![Watch the 22-second film. A handheld snaps together. A kart race leads to a seaplane in a cave full of bells, a zombie king at the last tram stop, then the sea. One typed sentence becomes a snow race with an ice cave. A windmill goes up, the console comes apart and closes again, then twelve painted consoles spell Pocket Studio.](docs/pocket/film.webp)](https://guillaumevele.github.io/pocket-studio/pocket/Pocket-Studio.mp4)
 
-[Watch the film (24 seconds, with sound)](https://guillaumevele.github.io/pocket-studio/pocket/Pocket-Studio.mp4)
+[Watch the film (22 seconds, with sound)](https://guillaumevele.github.io/pocket-studio/pocket/Pocket-Studio.mp4)
 
 **Pocket Studio** is an open-source workshop for making games you can give someone. Share **one HTML file** they can play offline. Keep the JSON project so you can change the story, tune the turbo and make a sequel. The browser workshop works without AI. You can also connect an AI assistant to the local MCP server.
 

@@ -4,9 +4,9 @@ Petit, j’adorais ma Game Boy. Aujourd’hui, j’aimerais construire une conso
 
 **[Jouer à La cloche du col](https://guillaumevele.github.io/pocket-studio/pocket/col-fr.html)** · **[Faire un jeu pour quelqu’un](https://guillaumevele.github.io/pocket-studio/pocket/gift.html?lang=fr)** · [English](README.md)
 
-[![Voir le film de 24 secondes, en anglais. Une console s’assemble. Une course de kart mène à un hydravion dans une grotte pleine de cloches, au roi zombie du dernier tram, puis à la mer. Une phrase tapée devient une course dans la neige, en anglais puis en français. Un moulin se relève, la console se démonte et se referme, puis douze consoles peintes écrivent Pocket Studio.](docs/pocket/film.webp)](https://guillaumevele.github.io/pocket-studio/pocket/Pocket-Studio.mp4)
+[![Voir le film de 22 secondes, en anglais. Une console s’assemble. Une course de kart mène à un hydravion dans une grotte pleine de cloches, au roi zombie du dernier tram, puis à la mer. Une phrase tapée devient une course dans la neige, avec une grotte de glace. Un moulin se relève, la console se démonte et se referme, puis douze consoles peintes écrivent Pocket Studio.](docs/pocket/film.webp)](https://guillaumevele.github.io/pocket-studio/pocket/Pocket-Studio.mp4)
 
-[Voir le film (24 secondes, avec le son, en anglais)](https://guillaumevele.github.io/pocket-studio/pocket/Pocket-Studio.mp4)
+[Voir le film (22 secondes, avec le son, en anglais)](https://guillaumevele.github.io/pocket-studio/pocket/Pocket-Studio.mp4)
 
 **Pocket Studio** est un atelier open source pour créer des jeux à offrir. Partage **un seul fichier HTML**, jouable hors ligne. Garde le projet JSON pour réécrire l’histoire, ajuster le turbo et inventer la suite. L’atelier fonctionne dans le navigateur, sans IA intégrée. Tu peux aussi connecter un assistant IA au serveur MCP local.
 
