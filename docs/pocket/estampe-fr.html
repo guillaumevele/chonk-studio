@@ -534,12 +534,13 @@ vSky=position;`),s.fragmentShader=s.fragmentShader.replace("#include <common>",`
 varying vec3 vSky;uniform vec3 high,low,warm,deep;`).replace("#include <color_fragment>",`vec3 w=normalize(vSky);float lift=clamp(w.y*1.75,0.,1.);vec3 tone=mix(low,high,lift*(2.-lift));
 ${r?"tone=mix(tone,deep,clamp(w.y-.3,0.,1.));":"tone=mix(tone,warm,.92*pow(clamp(w.z*.81-w.x*.58+w.y*.18,0.,1.),12.));"}
 diffuseColor.rgb*=tone;`)},e.add(o),o}function j3(t,e,n,{lit:i=16776438,shade:r=13029356}={}){let o=n.length,s=new t.PlaneGeometry(2,2),a=new t.InstancedBufferGeometry;a.index=s.index,a.setAttribute("position",s.attributes.position),a.instanceCount=o,a.setAttribute("at",new t.InstancedBufferAttribute(new Float32Array(n.flatMap(([c,f,u])=>[c,f,u])),3)),a.setAttribute("look",new t.InstancedBufferAttribute(new Float32Array(n.flatMap(([,,,c,f,u])=>[c/2,f/2,u])),3));let l=new t.Mesh(a,new t.ShaderMaterial({transparent:!0,depthWrite:!1,fog:!0,uniforms:{...t.UniformsUtils.clone(t.UniformsLib.fog),lit:{value:new t.Color(i)},shade:{value:new t.Color(r)},tone:{value:new t.Color(16777215)}},vertexShader:`#include <fog_pars_vertex>
-attribute vec3 at,look;varying vec2 v;varying vec2 k;varying float near;
+attribute vec3 at,look;varying vec2 v;flat varying vec2 k;varying float near;
 void main(){k=vec2(look.x/look.y,look.z);v=vec2(position.x*k.x,position.y);vec4 mvPosition=viewMatrix*vec4(at,1.);near=smoothstep(14.,40.,-mvPosition.z);mvPosition.xy+=position.xy*look.xy;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,fragmentShader:`#include <common>
 #include <fog_pars_fragment>
-uniform vec3 lit,shade,tone;varying vec2 v;varying vec2 k;varying float near;
+uniform vec3 lit,shade,tone;varying vec2 v;flat varying vec2 k;varying float near;
+// k stays flat: interpolated, its last bit would redraw the heaps on every frame.
 float dice(float n){return fract(sin(n*91.7+k.y*47.3)*43758.55);}
 void main(){
  vec2 q=v+.035*vec2(sin(v.y*8.+k.y),sin(v.x*7.+k.y*2.))+.014*vec2(sin(v.y*21.),cos(v.x*19.));

@@ -8,7 +8,7 @@
 
 ## What the files describe
 
-The film imagines a portable console with a stick. The parts in this repository belong to a **tabletop design with external power**. Its D-pad and two buttons are fixed decorations. The plan uses touch input. There is no battery, functional cartridge slot or automatic installer.
+The film shows the 3D model of Pocket 01. The parts in this repository make a **tabletop design with external power**. Its D-pad and two buttons are fixed decorations. The plan uses touch input. There is no battery, functional cartridge slot or automatic installer.
 
 **Status: digital prototype.** Fit, heat, touch alignment and frame rate on this hardware have yet to be verified on a physical build. Check the dimensions and availability before buying or printing anything. For a gift today, share the [game and postcard](https://guillaumevele.github.io/chonk-studio/pocket/gift.html). The open electronics and loose parts are for an adult-led prototyping project.
 

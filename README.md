@@ -4,9 +4,9 @@ I loved my Game Boy as a kid. Now I want to build a handheld for my nephew. Imag
 
 **[Play The Mountain Bell](https://guillaumevele.github.io/chonk-studio/pocket/col-en.html)** · **[Make a game for someone](https://guillaumevele.github.io/chonk-studio/pocket/gift.html)** · [Français](README.fr.md)
 
-[![Watch the 36-second film. A pit stop, a race, one request to the MCP server, seven games, six shells and the console taken apart in 3D.](docs/pocket/film.jpg)](https://guillaumevele.github.io/chonk-studio/pocket/Pocket-Studio.mp4)
+[![Watch the 24-second film. A handheld snaps together. A kart race leads to a seaplane in a cave full of bells, a zombie king at the last tram stop, then the sea. One typed sentence becomes a snow race, first in English, then in French. A windmill goes up, the console comes apart and closes again, then twelve painted consoles spell Pocket Studio.](docs/pocket/film.webp)](https://guillaumevele.github.io/chonk-studio/pocket/Pocket-Studio.mp4)
 
-[Watch the film (36 seconds, with sound)](https://guillaumevele.github.io/chonk-studio/pocket/Pocket-Studio.mp4)
+[Watch the film (24 seconds, with sound)](https://guillaumevele.github.io/chonk-studio/pocket/Pocket-Studio.mp4)
 
 **Pocket Studio** is an open-source workshop for making games you can give someone. Share **one HTML file** they can play offline. Keep the JSON project so you can change the story, tune the turbo and make a sequel. The browser workshop works without AI. You can also connect an AI assistant to the local MCP server.
 
@@ -63,7 +63,7 @@ You can also [dive](https://guillaumevele.github.io/chonk-studio/pocket/?lang=en
 
 [![Pocket 01 tabletop design, assembled and exploded views. Open the shell designer.](docs/pocket/pocket-01.jpg)](https://guillaumevele.github.io/chonk-studio/hardware/pocket/index.html?lang=en)
 
-**I haven’t built it yet.** Pocket 01 is a plug-in tabletop console with touch controls. The printed D-pad and buttons are decorative. The film shows a virtual handheld.
+**I haven’t built it yet.** Pocket 01 is a plug-in tabletop console with touch controls. The printed D-pad and buttons are decorative. The film shows the 3D model.
 
 | Part | Why it’s there |
 | --- | --- |

@@ -4,9 +4,9 @@ Petit, j’adorais ma Game Boy. Aujourd’hui, j’aimerais construire une conso
 
 **[Jouer à La cloche du col](https://guillaumevele.github.io/chonk-studio/pocket/col-fr.html)** · **[Faire un jeu pour quelqu’un](https://guillaumevele.github.io/chonk-studio/pocket/gift.html?lang=fr)** · [English](README.md)
 
-[![Voir le film de 36 secondes, en anglais. Un arrêt au stand, une course, une demande au serveur MCP, sept jeux, six coques et la console démontée en 3D.](docs/pocket/film-fr.jpg)](https://guillaumevele.github.io/chonk-studio/pocket/Pocket-Studio.mp4)
+[![Voir le film de 24 secondes, en anglais. Une console s’assemble. Une course de kart mène à un hydravion dans une grotte pleine de cloches, au roi zombie du dernier tram, puis à la mer. Une phrase tapée devient une course dans la neige, en anglais puis en français. Un moulin se relève, la console se démonte et se referme, puis douze consoles peintes écrivent Pocket Studio.](docs/pocket/film.webp)](https://guillaumevele.github.io/chonk-studio/pocket/Pocket-Studio.mp4)
 
-[Voir le film (36 secondes, avec le son, en anglais)](https://guillaumevele.github.io/chonk-studio/pocket/Pocket-Studio.mp4)
+[Voir le film (24 secondes, avec le son, en anglais)](https://guillaumevele.github.io/chonk-studio/pocket/Pocket-Studio.mp4)
 
 **Pocket Studio** est un atelier open source pour créer des jeux à offrir. Partage **un seul fichier HTML**, jouable hors ligne. Garde le projet JSON pour réécrire l’histoire, ajuster le turbo et inventer la suite. L’atelier fonctionne dans le navigateur, sans IA intégrée. Tu peux aussi connecter un assistant IA au serveur MCP local.
 
@@ -63,7 +63,7 @@ Tu peux aussi [plonger avec une raie](https://guillaumevele.github.io/chonk-stud
 
 [![Pocket 01 sur son support et en vue éclatée. Ouvrir le configurateur de coque.](docs/pocket/pocket-01.jpg)](https://guillaumevele.github.io/chonk-studio/hardware/pocket/index.html?lang=fr)
 
-**Je ne l’ai pas encore fabriquée.** Pocket 01 est une console de table, branchée sur secteur, avec des commandes tactiles. La croix et les boutons imprimés sont décoratifs. Le film montre une console virtuelle.
+**Je ne l’ai pas encore fabriquée.** Pocket 01 est une console de table, branchée sur secteur, avec des commandes tactiles. La croix et les boutons imprimés sont décoratifs. Le film montre le modèle 3D.
 
 | Pièce | À quoi elle sert |
 | --- | --- |

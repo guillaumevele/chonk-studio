@@ -22,13 +22,14 @@ export function clouds(T,scene,list,{lit=0xfffcf6,shade=0xc6cfec}={}){
  const mesh=new T.Mesh(geo,new T.ShaderMaterial({transparent:true,depthWrite:false,fog:true,
   uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),lit:{value:new T.Color(lit)},shade:{value:new T.Color(shade)},tone:{value:new T.Color(0xffffff)}},
   vertexShader:`#include <fog_pars_vertex>
-attribute vec3 at,look;varying vec2 v;varying vec2 k;varying float near;
+attribute vec3 at,look;varying vec2 v;flat varying vec2 k;varying float near;
 void main(){k=vec2(look.x/look.y,look.z);v=vec2(position.x*k.x,position.y);vec4 mvPosition=viewMatrix*vec4(at,1.);near=smoothstep(14.,40.,-mvPosition.z);mvPosition.xy+=position.xy*look.xy;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
   fragmentShader:`#include <common>
 #include <fog_pars_fragment>
-uniform vec3 lit,shade,tone;varying vec2 v;varying vec2 k;varying float near;
+uniform vec3 lit,shade,tone;varying vec2 v;flat varying vec2 k;varying float near;
+// k stays flat: interpolated, its last bit would redraw the heaps on every frame.
 float dice(float n){return fract(sin(n*91.7+k.y*47.3)*43758.55);}
 void main(){
  vec2 q=v+.035*vec2(sin(v.y*8.+k.y),sin(v.x*7.+k.y*2.))+.014*vec2(sin(v.y*21.),cos(v.x*19.));

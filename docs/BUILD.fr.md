@@ -8,7 +8,7 @@
 
 ## Ce que permettent les plans
 
-Le film imagine une console portable avec un joystick. Les pièces du dépôt correspondent à un **modèle de table sur secteur**. La croix et les deux boutons sont des décors fixes. Les commandes prévues sont tactiles. Il n’y a ni batterie, ni lecteur de cartouches fonctionnel, ni installation automatique.
+Le film montre le modèle 3D de Pocket 01. Les pièces du dépôt correspondent à un **modèle de table sur secteur**. La croix et les deux boutons sont des décors fixes. Les commandes prévues sont tactiles. Il n’y a ni batterie, ni lecteur de cartouches fonctionnel, ni installation automatique.
 
 **Le prototype est numérique.** L’ajustement des pièces, la température, l’alignement du tactile et la fluidité du jeu restent à vérifier sur un exemplaire physique. Vérifie les cotes et la disponibilité du matériel avant tout achat ou impression. Pour un cadeau aujourd’hui, privilégie [le jeu et sa carte](https://guillaumevele.github.io/chonk-studio/pocket/gift.html?lang=fr). Réserve la manipulation de l’électronique ouverte et des petites pièces au prototypage encadré par un adulte.
 
