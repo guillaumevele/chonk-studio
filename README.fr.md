@@ -1,6 +1,6 @@
 # Pocket Studio
 
-Petit, j’adorais ma Game Boy. Aujourd’hui, j’aimerais construire une console pour mon neveu. J’imagine sa tête en découvrant le jour de son anniversaire que le pilote du jeu, c’est lui. L’année suivante, je pourrai lui offrir une nouvelle aventure sur la même console.
+Petit, j’adorais ma Game Boy. Aujourd’hui, j’aimerais construire une console pour mon petit cousin. J’imagine sa tête en découvrant le jour de son anniversaire que le pilote du jeu, c’est lui. La fois d’après, je pourrai lui offrir une nouvelle aventure sur la même console.
 
 **[Jouer à La cloche du col](https://guillaumevele.github.io/pocket-studio/pocket/col-fr.html)** · **[Faire un jeu pour quelqu’un](https://guillaumevele.github.io/pocket-studio/pocket/gift.html?lang=fr)** · [English](README.md)
 

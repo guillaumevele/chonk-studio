@@ -1,6 +1,6 @@
 # Pocket Studio
 
-I loved my Game Boy as a kid. Now I want to build a handheld for my nephew. Imagine unwrapping a racing game on your birthday and finding out you’re the driver. Next year I can give him another adventure for the same console.
+I loved my Game Boy as a kid. Now I want to build a handheld for my little cousin. Imagine unwrapping a racing game on your birthday and finding out you’re the driver. Next time I see him, I can give him another adventure for the same console.
 
 **[Play The Mountain Bell](https://guillaumevele.github.io/pocket-studio/pocket/col-en.html)** · **[Make a game for someone](https://guillaumevele.github.io/pocket-studio/pocket/gift.html)** · [Français](README.fr.md)
 
